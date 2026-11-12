@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spacecraft Thermal Balance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#EEF2F1;--panel:#FFFFFF;--ink:#1E2B28;--ink2:#3D4C48;--muted:#5E6B68;--line:#D3DCD9;--amber:#C99700;--amber-t:#FFF5CC;--teal:#004E42;--teal-t:#E5F0EE;--red:#C8433E;--violet:#5E50D6;--good:#1E7A4A;--bad:#C8433E;--plotbg:#FBFCFC;--grid:#E1E8E6;--shadow:0 1px 2px rgba(0,40,34,.06),0 4px 14px rgba(0,40,34,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1F1B;--panel:#122B26;--ink:#E8F0EE;--ink2:#C3D2CE;--muted:#93A7A2;--line:#244640;--amber:#FFCD00;--amber-t:#3A3110;--teal:#4FB3A0;--teal-t:#123631;--red:#EE6B66;--violet:#9C92F5;--plotbg:#0F2622;--grid:#21403A;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+header .eyebrow{font:600 12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(34px,6vw,58px)/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.01em;margin:10px 0 10px}
+h2{font:700 26px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em}
+h3{font-size:17px;margin:14px 0 6px}
+.intro{max-width:760px;color:var(--ink2);font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;box-shadow:var(--shadow)}
+.station-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#FFCD00;font:700 15px "JetBrains Mono",monospace;margin-right:10px;vertical-align:middle}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+.mono,.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+canvas{width:100%;display:block;background:var(--plotbg);border-radius:10px;border:1px solid var(--line);touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px;margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);gap:8px}
+.ctl label b{font:600 13.5px "JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:2px 0;cursor:pointer;--p:50%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--amber) 0,var(--amber) var(--p),var(--line) var(--p),var(--line) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--amber)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--teal-t)}
+.ctl .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink2);min-height:34px}
+.ctl .top .lab{line-height:1.25}
+.ctl .top .val{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ctl input.num{width:96px;font:600 14px "JetBrains Mono",ui-monospace,monospace;text-align:right;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ctl input.num:focus{outline:2px solid var(--amber);outline-offset:0}
+.ctl .unit{font:12.5px "JetBrains Mono",monospace;color:var(--muted)}
+.ctl .hint{display:block;font:12.5px "JetBrains Mono",monospace;color:var(--teal);margin-top:-2px}
+.ctl select{width:100%}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+select,button,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--teal);border-color:var(--teal);color:#fff}button:hover{filter:brightness(1.05)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font:600 22px/1.2 "JetBrains Mono",monospace;margin-top:4px}
+.predict{background:var(--amber-t);border-radius:12px;padding:12px 14px;margin:12px 0}
+.predict .q{font-weight:700;margin-bottom:8px}
+.predict .opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict .opt{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14.5px}
+.predict .opt.right{border-color:var(--good);background:rgba(30,142,90,.12)}
+.predict .opt.wrong{border-color:var(--bad);background:rgba(200,67,62,.10)}
+.predict .fb{margin-top:8px;font-size:14.5px;display:none}
+details.math{background:var(--teal-t);border-radius:12px;padding:10px 14px;margin:12px 0}
+details.math summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.eq{display:inline-block;font:500 14.5px/1.4 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 8px;margin:2px 0}
+.yours{background:var(--panel);border-radius:9px;padding:8px 12px;margin-top:8px;font:13.5px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.u{border-bottom:1.5px dotted var(--amber);cursor:help;position:relative}
+.bubble{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--panel);padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.note{font-size:13.5px;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.warn{color:var(--bad);font-weight:700}
+footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cheat summary{cursor:pointer;font-weight:600}
+@media (max-width:520px){.panel{padding:14px}.tile .v{font-size:19px}}
+</style>
+<meta name="description" content="Balance sunlight, albedo, planetary infrared and internal power against thermal emission, and keep a spacecraft battery within limits through each orbit and eclipse.">
+<style>
+#br-sitebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;
+  padding:.5rem clamp(1rem,4vw,2rem);background:#f3f4f6;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,.08);
+  font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:50;margin:0 0 1rem;border-radius:6px}
+#br-sitebar a{color:#2563eb;text-decoration:none}
+#br-sitebar a:hover,#br-sitebar a:focus-visible{text-decoration:underline}
+#br-sitebar span{font-weight:400;opacity:.85}
+@media print{#br-sitebar{display:none}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-163ZQGF3WY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-163ZQGF3WY');</script>
+</head><body>
+<nav id="br-sitebar" aria-label="Site"><a href="../../resources.html">&larr; Teaching Resources</a><span><a href="../../index.html">Benjamin Roulston</a> </span></nav>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Space Environment · Thermal Environment · Physics-based simulation</div>
+  <h1>Spacecraft Thermal Balance</h1>
+  <p class="intro">In vacuum a spacecraft can only lose heat by radiating it away. Here you balance <b>sunlight</b>, <b>light reflected by the planet</b> (albedo), the <b>planet's own infrared glow</b> and <b>internal electronics</b> against the spacecraft's thermal emission. Then you watch the temperature swing through each orbit, in and out of eclipse. Your job: keep a battery between its limits.</p>
+  <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
+    <ul>
+      <li><b>α (solar absorptivity):</b> fraction of sunlight absorbed (0–1). <b>ε (IR emissivity):</b> how well the surface radiates heat (0–1).</li>
+      <li><b>S:</b> solar flux, <span class="u" data-t="1361 W/m² is the sunlight on 1 m² facing the Sun at Earth's distance: about the power of a microwave oven on every square meter.">1361 W/m²</span> at 1 AU, falling as 1/d².</li>
+      <li><b>Albedo a:</b> fraction of sunlight a planet reflects (Earth ≈ 0.30). <b>q_IR:</b> planet's emitted IR flux (Earth ≈ 237 W/m²).</li>
+      <li><b>β angle:</b> angle between the orbit plane and the Sun direction. β = 0 gives the longest eclipses; large |β| gives none.</li>
+      <li><b>Temperatures:</b> K − 273.15 = °C. A typical Li-ion battery likes 0 to 40 °C.</li>
+    </ul>
+  </details>
+</header>
+
+<section class="panel" id="explorer">
+  <h2>Explorer: your spacecraft and its orbit</h2>
+  <p class="sub">Set the environment and the spacecraft. The animation shows the orbit seen from above the Sun–planet line. The plot shows temperature through one full orbit after the spacecraft has settled into a repeating cycle.</p>
+  <div class="chips" id="presets">
+    <span class="chip" data-p="leo">CubeSat, 500 km LEO</span><span class="chip" data-p="iss">Smallsat, 600 km</span><span class="chip" data-p="geo">GEO comsat (equinox)</span><span class="chip" data-p="mars">Mars orbiter, 400 km</span><span class="chip" data-p="deep">Deep space, 1 AU</span>
+  </div>
+  <div class="row" style="align-items:stretch;gap:14px">
+    <canvas id="cvOrbit" height="260" style="flex:1 1 260px;max-width:360px"></canvas>
+    <canvas id="cvT" height="260" style="flex:3 1 380px"></canvas>
+  </div>
+  <div class="controls">
+    <div class="ctl"><div class="top"><span class="lab">Planet</span></div><select id="selPl"><option value="earth">Earth</option><option value="mars">Mars</option><option value="none">None (deep space)</option></select></div>
+    <div class="ctl" data-unit="AU" data-dec="2"><span class="lab">Distance from Sun</span><input type="range" id="sD" min="0.3" max="5.2" step="0.01" value="1"></div>
+    <div class="ctl" data-unit="km"><span class="lab">Altitude</span><input type="range" id="sH" min="200" max="40000" step="10" value="500"></div>
+    <div class="ctl" data-unit="°"><span class="lab">β angle</span><input type="range" id="sB" min="0" max="90" step="1" value="0"></div>
+    <div class="ctl"><div class="top"><span class="lab">Shape</span></div><select id="selShape"><option value="cube">Cube (Sun face + nadir face)</option><option value="sphere">Sphere</option></select></div>
+    <div class="ctl" data-unit="m" data-dec="2"><span class="lab">Size (edge or diameter)</span><input type="range" id="sS" min="0.1" max="3" step="0.05" value="0.1"></div>
+    <div class="ctl"><div class="top"><span class="lab">Surface finish</span></div><select id="selFin"><option value="custom">Custom α, ε</option><option value="white" selected>White paint (α .20, ε .90)</option><option value="black">Black paint (α .95, ε .90)</option><option value="al">Polished Al (α .10, ε .05)</option><option value="osr">OSR (α .08, ε .80)</option><option value="gold">Gold (α .25, ε .03)</option><option value="solar">Solar cells (α .90, ε .85)</option></select></div>
+    <div class="ctl" data-dec="2"><span class="lab">α (absorptivity)</span><input type="range" id="sA" min="0.02" max="1" step="0.01" value="0.2"></div>
+    <div class="ctl" data-dec="2"><span class="lab">ε (emissivity)</span><input type="range" id="sE" min="0.02" max="1" step="0.01" value="0.9"></div>
+    <div class="ctl" data-unit="W"><span class="lab">Internal power Q_int</span><input type="range" id="sQ" min="0" max="5000" step="1" value="2"></div>
+    <div class="ctl" data-unit="kg" data-dec="1"><span class="lab">Mass</span><input type="range" id="sM" min="0.5" max="5000" step="0.5" value="1.5"></div>
+    <div class="ctl"><div class="top"><span class="lab">Battery limits</span><span class="val"><input type="number" class="num" id="limLo" value="0" style="width:70px"><span class="unit">to</span><input type="number" class="num" id="limHi" value="40" style="width:70px"><span class="unit">°C</span></span></div></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Orbit period</div><div class="v" id="tP"></div></div>
+    <div class="tile"><div class="k">Eclipse fraction</div><div class="v" id="tF"></div></div>
+    <div class="tile"><div class="k">T max</div><div class="v" id="tMax"></div></div>
+    <div class="tile"><div class="k">T min</div><div class="v" id="tMin"></div></div>
+    <div class="tile"><div class="k">Orbit average</div><div class="v" id="tAvg"></div></div>
+    <div class="tile"><div class="k">Battery</div><div class="v" id="tVerdict" style="font-size:18px"></div></div>
+  </div>
+  <p class="note">Model assumptions (state these in your write-up): isothermal spacecraft (one temperature, no internal gradients); circular orbit; cylindrical planet shadow; albedo input ∝ cosine of the solar zenith angle below the spacecraft; planet IR constant around the orbit; cube keeps one face on the Sun and one on nadir; heat capacity of aluminum (900 J kg⁻¹ K⁻¹).</p>
+</section>
+
+<section class="panel" id="s1">
+  <h2><span class="station-num">1</span>Alone in sunlight: α/ε sets the temperature</h2>
+  <p class="sub">Choose <b>Deep space, 1 AU</b>. With no planet the temperature is steady, and it depends only on α/ε and geometry.</p>
+  <div class="predict" data-answer="c" data-why="Only the ratio α/ε matters: T = (α S A_sun / ε σ A_tot)^¼. White paint's α/ε ≈ 0.22 makes a sphere roughly 190 K; black paint's ≈ 1.06 gives ≈ 280 K. The ratio is about 4.8, and the fourth root gives about 1.48.">
+    <div class="q">A sphere painted black vs. one painted white, both at 1 AU with no internal power. The black one is hotter by about…</div>
+    <div class="opts"><span class="opt" data-k="a">The same: both are good emitters</span><span class="opt" data-k="b">~10%</span><span class="opt" data-k="c">~50% (in kelvin)</span><span class="opt" data-k="d">~5×</span></div>
+    <div class="fb"></div>
+  </div>
+  <details class="math"><summary>How the math works</summary>
+    <p>Steady state, sunlight only: <span class="eq">α S A_sun + Q_int = ε σ T⁴ A_tot</span> ⇒ <span class="eq">T = [(α S A_sun + Q_int) / (ε σ A_tot)]^¼</span>. Sphere: A_sun/A_tot = ¼. Cube with one face on the Sun: A_sun/A_tot = ⅙.</p>
+    <div class="yours" id="math1"></div>
+  </details>
+</section>
+
+<section class="panel" id="s2">
+  <h2><span class="station-num">2</span>Add the planet: albedo and Earth IR</h2>
+  <p class="sub">Pick <b>CubeSat, 500 km LEO</b>, then raise the altitude slowly to GEO (35,786 km).</p>
+  <div class="predict" data-answer="b" data-why="The planet fills a big part of the sky in LEO (view factor ≈ 0.86 for a nadir face at 500 km), so albedo and IR add a lot of heat. By GEO the Earth is a small disk (view factor ≈ 0.02), and those terms nearly vanish.">
+    <div class="q">Which heat input shrinks most as you climb from LEO to GEO?</div>
+    <div class="opts"><span class="opt" data-k="a">Direct sunlight</span><span class="opt" data-k="b">Albedo and planet IR</span><span class="opt" data-k="c">Internal power</span></div>
+    <div class="fb"></div>
+  </div>
+  <canvas id="cvQ" height="220"></canvas>
+  <p class="note">Orbit-average absorbed heat by source (W). The bars update as you change the orbit.</p>
+  <details class="math"><summary>How the math works</summary>
+    <p>View factor from a flat nadir face to the planet: <span class="eq">F = (R/(R+h))²</span>. For a sphere: <span class="eq">F = ½[1 − √(1 − (R/(R+h))²)]</span>.</p>
+    <p>Albedo: <span class="eq">Q_alb = α · a · S · F · A_p · cos(ζ)</span>, where ζ is the solar zenith angle below the spacecraft. IR: <span class="eq">Q_IR = ε · q_IR · F · A_p</span> (IR absorptivity = ε by Kirchhoff's law).</p>
+    <div class="yours" id="math2"></div>
+  </details>
+</section>
+
+<section class="panel" id="s3">
+  <h2><span class="station-num">3</span>Eclipse and the β angle</h2>
+  <p class="sub">Back at 500 km, sweep β from 0° to 90°. Watch the eclipse shrink, then vanish.</p>
+  <div class="predict" data-answer="a" data-why="At β = 0 the orbit passes straight behind the planet: longest eclipse, coldest minimum. Above the critical β* = asin(R/(R+h)) ≈ 68° at 500 km, the spacecraft never enters shadow, the hot case.">
+    <div class="q">Which β gives the coldest minimum temperature?</div>
+    <div class="opts"><span class="opt" data-k="a">β = 0°</span><span class="opt" data-k="b">β ≈ 45°</span><span class="opt" data-k="c">β = 90°</span></div>
+    <div class="fb"></div>
+  </div>
+  <details class="math"><summary>How the math works</summary>
+    <p><span class="eq">f_e = (1/π) · arccos[ √(h² + 2Rh) / ((R+h) cos β) ]</span> when |β| &lt; β*, with <span class="eq">β* = arcsin(R/(R+h))</span>; otherwise f_e = 0.</p>
+    <div class="yours" id="math3"></div>
+  </details>
+</section>
+
+<section class="panel" id="s4">
+  <h2><span class="station-num">4</span>Mass matters: thermal inertia</h2>
+  <p class="sub">Keep the orbit fixed and drag the mass from 0.5 kg to 50 kg. The steady-state numbers don't change, but the swing does.</p>
+  <div class="predict" data-answer="b" data-why="Heat capacity m·c sets the time constant τ ≈ m c / (4 ε σ A T³). A 1 kg CubeSat has τ of tens of minutes, comparable to an eclipse, so it swings hard. A heavy spacecraft barely notices a 35-minute eclipse and sits near the orbit average.">
+    <div class="q">Doubling the mass (same size and finish) will…</div>
+    <div class="opts"><span class="opt" data-k="a">Raise the orbit-average temperature</span><span class="opt" data-k="b">Shrink the temperature swing, keeping the average about the same</span><span class="opt" data-k="c">Change nothing</span></div>
+    <div class="fb"></div>
+  </div>
+  <details class="math"><summary>How the math works</summary>
+    <p>Transient balance: <span class="eq">m c dT/dt = Q_sun(t) + Q_alb(t) + Q_IR + Q_int − ε σ A_tot T⁴</span>, stepped forward in time until the orbit repeats.</p>
+    <div class="yours" id="math4"></div>
+  </details>
+</section>
+
+<section class="panel" id="s5">
+  <h2><span class="station-num">5</span>Design challenge</h2>
+  <p class="sub">Most presets start <b>outside</b> the battery limits on purpose: an untuned design. Pick one. Using only surface finish (α, ε), internal power (heaters count) and mass, keep the battery within limits through the whole orbit. Then move the same design to GEO and to Mars orbit. Does it still work?</p>
+  <div class="row"><button class="primary" id="btnReveal">Reveal: what real designers do</button></div>
+  <div id="reveal" class="predict" style="display:none;background:var(--teal-t)"></div>
+</section>
+
+<section class="panel">
+  <h2>Your results</h2>
+  <div class="yours" id="summary"></div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="btnCopy">Copy my results</button></div>
+</section>
+<footer>Physics-based model built for this course. Constants: σ = 5.670×10⁻⁸ W m⁻² K⁻⁴; S = 1361 W/m² at 1 AU; Earth R = 6371 km, μ = 3.986×10¹⁴ m³ s⁻², albedo 0.30, IR 237 W/m²; Mars R = 3390 km, μ = 4.283×10¹³ m³ s⁻², albedo 0.25, IR ≈ 110 W/m². Surface properties are representative beginning-of-life values. Tool works offline.</footer>
+</div>
+
+<script>// shared helpers: retina-safe canvas plotting, predict-then-check, unit bubbles
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function setupCanvas(c){
+  if(!c.dataset.h) c.dataset.h=c.getAttribute('height')||300;
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=+c.dataset.h;
+  c.style.height=h+'px'; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g,w,h};
+}
+// axes helper: returns mapping funcs
+function axes(g,w,h,o){
+  const m={l:o.ml||56,r:o.mr||16,t:o.mt||14,b:o.mb||40};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(w-m.l-m.r);
+  const Y=y=>h-m.b-(y-o.y0)/(o.y1-o.y0)*(h-m.t-m.b);
+  g.clearRect(0,0,w,h);
+  g.font='12px "JetBrains Mono",monospace'; g.lineWidth=1;
+  const ticks=(a,b,n)=>{const s=niceStep((b-a)/n);const out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)out.push(+v.toFixed(10));return out;};
+  g.strokeStyle=css('--grid'); g.fillStyle=css('--muted');
+  ticks(o.x0,o.x1,o.nx||8).forEach(v=>{g.beginPath();g.moveTo(X(v),m.t);g.lineTo(X(v),h-m.b);g.stroke();g.textAlign='center';g.fillText((o.fx||String)(v),X(v),h-m.b+16);});
+  ticks(o.y0,o.y1,o.ny||5).forEach(v=>{g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(w-m.r,Y(v));g.stroke();g.textAlign='right';g.fillText((o.fy||String)(v),m.l-6,Y(v)+4);});
+  g.fillStyle=css('--ink2'); g.font='13px "Atkinson Hyperlegible",sans-serif';
+  if(o.xl){g.textAlign='center';g.fillText(o.xl,(m.l+w-m.r)/2,h-6);}
+  if(o.yl){g.save();g.translate(13,(m.t+h-m.b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(o.yl,0,0);g.restore();}
+  return {X,Y,m};
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
+function line(g,xs,ys,X,Y,col,lw){g.strokeStyle=col;g.lineWidth=lw||1.5;g.beginPath();let on=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(y==null||isNaN(y)){on=false;continue;}if(!on){g.moveTo(X(xs[i]),Y(y));on=true;}else g.lineTo(X(xs[i]),Y(y));}g.stroke();}
+// predict-then-check: <div class="predict" data-answer="b" data-why="..."> with .opt[data-k]
+function wirePredicts(){
+  document.querySelectorAll('.predict').forEach(p=>{
+    const fb=p.querySelector('.fb');
+    p.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      p.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      const ok=o.dataset.k===p.dataset.answer; o.classList.add(ok?'right':'wrong');
+      fb.style.display='block'; fb.innerHTML=(ok?'<span class="ok">Yes.</span> ':'<span class="warn">Not quite.</span> ')+p.dataset.why;
+      if(p.dataset.unlock) document.querySelectorAll(p.dataset.unlock).forEach(e=>e.style.display='');
+    }));
+  });
+}
+// tap-to-translate units: <span class="u" data-t="...">
+function wireUnits(){
+  let open=null;
+  document.addEventListener('click',e=>{
+    const u=e.target.closest('.u');
+    if(open){open.remove();open=null;}
+    if(!u)return;
+    const b=document.createElement('div');b.className='bubble';b.innerHTML=u.dataset.t;document.body.appendChild(b);
+    const r=u.getBoundingClientRect();const bw=Math.min(300,window.innerWidth-20);b.style.maxWidth=bw+'px';
+    let x=r.left+window.scrollX;if(x+bw>window.innerWidth-10)x=window.innerWidth-10-bw;
+    b.style.left=Math.max(10,x)+'px';b.style.top=(r.bottom+window.scrollY+8)+'px';open=b;e.stopPropagation();
+  });
+}
+function fmt(x,d){return (x==null||isNaN(x))?'—':(+x).toFixed(d==null?1:d);}
+function copyText(t,btn){navigator.clipboard?.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=o,1500);}).catch(()=>{prompt('Copy your results:',t);});}
+
+// ---- slider + number pairing. Markup: <div class="ctl" data-unit="yr" data-dec="2"><span class="lab">Label</span><input type="range" ...><span class="hint" id="..."></span></div>
+function pairControls(root){
+  (root||document).querySelectorAll('.ctl').forEach(ctl=>{
+    const r=ctl.querySelector('input[type=range]'); if(!r||ctl.dataset.paired) return; ctl.dataset.paired=1;
+    const lab=ctl.querySelector('.lab'); const top=document.createElement('div'); top.className='top';
+    ctl.insertBefore(top,ctl.firstChild); if(lab) top.appendChild(lab);
+    const val=document.createElement('span'); val.className='val';
+    const n=document.createElement('input'); n.type='number'; n.className='num'; n.min=r.min; n.max=r.max; n.step=r.step||'any';
+    n.setAttribute('aria-label',(lab?lab.textContent:'value')+' (number)'); r.setAttribute('aria-label',(lab?lab.textContent:'value'));
+    val.appendChild(n); if(ctl.dataset.unit){const u=document.createElement('span');u.className='unit';u.textContent=ctl.dataset.unit;val.appendChild(u);} top.appendChild(val);
+    r._num=n; r._dec=ctl.dataset.dec;
+    const fromNum=()=>{let v=parseFloat(n.value); if(isNaN(v)) return; v=Math.min(+r.max,Math.max(+r.min,v)); r.value=v; paint(r); r.dispatchEvent(new Event('input',{bubbles:true}));};
+    n.addEventListener('change',fromNum); n.addEventListener('keydown',e=>{if(e.key==='Enter'){fromNum();n.select();}});
+    r.addEventListener('input',()=>{showNum(r);});
+    showNum(r);
+  });
+}
+function showNum(r){ if(!r._num) {paint(r);return;} const d=r._dec!=null?+r._dec:(String(r.step).includes('.')?String(r.step).split('.')[1].length:0); if(document.activeElement!==r._num) r._num.value=(+r.value).toFixed(d); paint(r); }
+function paint(r){ const p=(r.value-r.min)/(r.max-r.min)*100; r.style.setProperty('--p',p+'%'); }
+function syncControls(){ document.querySelectorAll('input[type=range]').forEach(showNum); }
+
+const SIG=5.670e-8, S0=1361, CP=900;
+const PL={earth:{R:6371e3,mu:3.986e14,a:0.30,q:237,name:'Earth'},mars:{R:3390e3,mu:4.283e13,a:0.25,q:110,name:'Mars'},none:{R:0,mu:3.986e14,a:0,q:0,name:'None'}};
+const FIN={white:[.20,.90],black:[.95,.90],al:[.10,.05],osr:[.08,.80],gold:[.25,.03],solar:[.90,.85]};
+const PRE={leo:{pl:'earth',d:1,h:500,b:0,shape:'cube',s:0.1,fin:'solar',q:2,m:1.5},iss:{pl:'earth',d:1,h:600,b:0,shape:'cube',s:1,fin:'black',q:250,m:300},geo:{pl:'earth',d:1,h:35786,b:0,shape:'cube',s:1.5,fin:'black',q:3000,m:3000},mars:{pl:'mars',d:1.524,h:400,b:0,shape:'cube',s:1.5,fin:'white',q:700,m:1000},deep:{pl:'none',d:1,h:500,b:0,shape:'sphere',s:0.5,fin:'white',q:0,m:20}};
+const $=id=>document.getElementById(id);
+let SIM=null, phase=0;
+function geom(){
+  const shape=selShape.value, s=+sS.value;
+  if(shape==='sphere'){const r=s/2;return{Atot:4*Math.PI*r*r,Asun:Math.PI*r*r,Ap:4*Math.PI*r*r,Fk:'sphere'};}
+  return{Atot:6*s*s,Asun:s*s,Ap:s*s,Fk:'plate'};
+}
+function params(){
+  const pl=PL[selPl.value], d=+sD.value, h=+sH.value*1e3, b=+sB.value*Math.PI/180;
+  const S=S0/(d*d), al=+sA.value, ep=+sE.value, Q=+sQ.value, m=+sM.value; const G=geom();
+  const r=pl.R+h, rho=pl.R/r;
+  const F=pl.R===0?0:(G.Fk==='plate'?rho*rho:0.5*(1-Math.sqrt(1-rho*rho)));
+  const P=pl.R===0?5400:2*Math.PI*Math.sqrt(r**3/pl.mu);
+  let fe=0; if(pl.R>0){const bs=Math.asin(rho); if(Math.abs(b)<bs){fe=Math.acos(Math.sqrt(h*h+2*pl.R*h)/(r*Math.cos(b)))/Math.PI;}}
+  return {pl,d,h,b,S,al,ep,Q,m,G,r,rho,F,P,fe};
+}
+function inputs(p,th){ // th = orbit angle from subsolar point
+  const cz=Math.cos(th)*Math.cos(p.b); // cos of sun direction vs radial
+  const inShadow=p.pl.R>0 && cz<0 && p.r*Math.sqrt(1-cz*cz)<p.pl.R;
+  const qs=inShadow?0:p.al*p.S*p.G.Asun;
+  const qa=p.al*p.pl.a*p.S*p.F*p.G.Ap*Math.max(0,cz);
+  const qi=p.ep*p.pl.q*p.F*p.G.Ap;
+  return {qs,qa,qi,inShadow};
+}
+function simulate(){
+  const p=params(); const C=p.m*CP, n=720, dt=p.P/n;
+  let T=Math.pow((p.al*p.S*p.G.Asun*(1-p.fe)+p.Q)/(p.ep*SIG*p.G.Atot)+1,0.25);
+  const out={t:[],T:[],sh:[]}; const sums={qs:0,qa:0,qi:0};
+  const step=(k,rec)=>{const th=2*Math.PI*k/n, q=inputs(p,th);
+    const f=TT=>(q.qs+q.qa+q.qi+p.Q-p.ep*SIG*p.G.Atot*TT**4)/C;
+    const k1=f(T), k2=f(T+dt*k1); T=Math.max(3,T+dt*(k1+k2)/2);
+    if(rec){out.t.push(k/n);out.T.push(T);out.sh.push(q.inShadow);sums.qs+=q.qs/n;sums.qa+=q.qa/n;sums.qi+=q.qi/n;}};
+  for(let orbit=0;orbit<200;orbit++){const T0=T;for(let k=0;k<n;k++)step(k,false);if(orbit>2&&Math.abs(T-T0)<0.002)break;}
+  for(let k=0;k<n;k++)step(k,true);
+  const Tmax=Math.max(...out.T),Tmin=Math.min(...out.T),Tavg=out.T.reduce((a,b)=>a+b,0)/out.T.length;
+  // steady-state (infinite mass) hot & cold bounds
+  const hot=Math.pow((p.al*p.S*p.G.Asun+p.al*p.pl.a*p.S*p.F*p.G.Ap*Math.cos(p.b)+p.ep*p.pl.q*p.F*p.G.Ap+p.Q)/(p.ep*SIG*p.G.Atot),0.25);
+  const cold=Math.pow((p.ep*p.pl.q*p.F*p.G.Ap+p.Q)/(p.ep*SIG*p.G.Atot),0.25);
+  const tau=C/(4*p.ep*SIG*p.G.Atot*Tavg**3);
+  return {p,out,Tmax,Tmin,Tavg,sums,hot,cold,tau};
+}
+const C2K=t=>t-273.15, fT=t=>`${C2K(t).toFixed(0)} °C`;
+function draw(){
+  syncControls();
+  const lo=+limLo.value, hi=+limHi.value;
+  SIM=simulate(); const {p,out,Tmax,Tmin,Tavg,sums,hot,cold,tau}=SIM;
+  tP.textContent=selPl.value==='none'?'—':(p.P/60).toFixed(1)+' min'; tF.textContent=(p.fe*100).toFixed(1)+'%';
+  tMax.textContent=fT(Tmax); tMin.textContent=fT(Tmin); tAvg.textContent=fT(Tavg);
+  const ok=C2K(Tmin)>=lo&&C2K(Tmax)<=hi; tVerdict.innerHTML=ok?'<span class="ok">Within limits ✓</span>':(C2K(Tmax)>hi?'<span class="warn">Too hot</span>':'<span class="warn">Too cold</span>');
+  // T plot
+  const c=$('cvT'); const {g,w,h}=setupCanvas(c);
+  const ylo=Math.min(lo-20,C2K(Tmin)-10), yhi=Math.max(hi+20,C2K(Tmax)+10);
+  const {X,Y}=axes(g,w,h,{x0:0,x1:1,y0:Math.floor(ylo/10)*10,y1:Math.ceil(yhi/10)*10,xl:'Fraction of orbit (0 = over the subsolar point)',yl:'Temperature (°C)',fx:v=>v.toFixed(1)});
+  // shade eclipse
+  g.fillStyle='rgba(22,33,58,.12)'; for(let i=0;i<out.t.length;i++) if(out.sh[i]) g.fillRect(X(out.t[i]),Y(Math.ceil(yhi/10)*10),Math.max(1,X(1/out.t.length)-X(0)),Y(Math.floor(ylo/10)*10)-Y(Math.ceil(yhi/10)*10));
+  g.fillStyle='rgba(20,160,143,.13)'; g.fillRect(X(0),Y(hi),X(1)-X(0),Y(lo)-Y(hi));
+  line(g,out.t,out.T.map(C2K),X,Y,css('--amber'),2.5);
+  g.fillStyle=css('--teal');g.font='12px "JetBrains Mono",monospace';g.textAlign='left';g.fillText('battery band',X(0.01),Y(hi)+14);
+  if(out.sh.some(x=>x)){g.fillStyle=css('--ink2');const i=out.sh.indexOf(true);g.fillText('eclipse',X(out.t[i])+4,Y(Math.ceil(yhi/10)*10)+14);}
+  drawQ(); drawMath(); summarize();
+}
+function drawOrbit(){
+  if(!SIM) return; const {p,out}=SIM; const c=$('cvOrbit'); const {g,w,h}=setupCanvas(c); g.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2+6, R=Math.min(w,h)*0.2, room=Math.min(w,h)*0.44-R, ro=p.pl.R>0?R+Math.max(16,room*Math.min(1,Math.log10(p.r/p.pl.R)/0.85)):Math.min(w,h)*0.36;
+  g.fillStyle=css('--amber');g.font='12px "JetBrains Mono",monospace';g.textAlign='right';g.fillText('sunlight from this side ☀',w-6,16);
+  if(p.pl.R>0){g.fillStyle='rgba(22,33,58,.14)';g.fillRect(0,cy-R,cx,2*R);g.fillStyle=css('--muted');g.textAlign='left';g.fillText('shadow',6,cy+R+14);g.fillStyle=selPl.value==='mars'?'#C8643B':'#3B82C4';g.beginPath();g.arc(cx,cy,R,0,7);g.fill();}
+  g.strokeStyle=css('--muted');g.setLineDash([4,4]);g.beginPath();g.ellipse(cx,cy,ro,ro*Math.max(0.15,Math.cos(p.b)),0,0,7);g.stroke();g.setLineDash([]);
+  const th=2*Math.PI*phase; const sx=cx+ro*Math.cos(th), sy=cy+ro*Math.sin(th)*Math.max(0.15,Math.cos(p.b));
+  const k=Math.floor(phase*out.T.length)%out.T.length; const T=out.T[k];
+  g.fillStyle=out.sh[k]?css('--ink2'):css('--amber'); g.fillRect(sx-6,sy-6,12,12);
+  g.fillStyle=css('--ink');g.textAlign='center';g.fillText(`${C2K(T).toFixed(0)} °C`,sx,sy-12);
+  g.textAlign='left';g.fillStyle=css('--muted');g.fillText(`top view, β=${sB.value}°`,6,16);
+}
+function drawQ(){
+  const {sums,p}=SIM; const c=$('cvQ'); const {g,w,h}=setupCanvas(c);
+  const vals=[['Direct sun',sums.qs,css('--amber')],['Albedo',sums.qa,css('--teal')],['Planet IR',sums.qi,css('--violet')],['Internal',p.Q,css('--muted')]];
+  const vmax=Math.max(1,...vals.map(v=>v[1]))*1.15; const {X,Y}=axes(g,w,h,{x0:0,x1:4,y0:0,y1:vmax,yl:'Orbit-avg heat (W)',nx:4,fx:()=>''});
+  vals.forEach(([lab,v,col],i)=>{g.fillStyle=col;g.fillRect(X(i+0.2),Y(v),X(0.6)-X(0),Y(0)-Y(v));g.fillStyle=css('--ink');g.font='12px "JetBrains Mono",monospace';g.textAlign='center';g.fillText(lab,X(i+0.5),h-22);g.fillText(v<10?v.toFixed(2):v.toFixed(0),X(i+0.5),Y(v)-5);});
+}
+function drawMath(){
+  const {p,Tmax,Tmin,Tavg,hot,cold,tau,sums}=SIM; const Ar=p.G.Asun/p.G.Atot;
+  const Tsun=Math.pow((p.al*p.S*p.G.Asun+p.Q)/(p.ep*SIG*p.G.Atot),0.25);
+  math1.innerHTML=`α/ε = ${(p.al/p.ep).toFixed(2)}, S = ${p.S.toFixed(0)} W/m², A_sun/A_tot = ${Ar.toFixed(3)}, Q_int = ${p.Q} W<br>T = [(${p.al} · ${p.S.toFixed(0)} · ${p.G.Asun.toExponential(2)} + ${p.Q}) / (${p.ep} · 5.67e-8 · ${p.G.Atot.toExponential(2)})]^¼ = ${Tsun.toFixed(1)} K = ${C2K(Tsun).toFixed(1)} °C (sunlight only, no planet)`;
+  math2.innerHTML=selPl.value==='none'?'No planet selected.':`R/(R+h) = ${p.rho.toFixed(4)} → F = ${p.F.toFixed(4)}<br>Peak albedo input = ${p.al} · ${p.pl.a} · ${p.S.toFixed(0)} · ${p.F.toFixed(3)} · ${p.G.Ap.toExponential(2)} = ${(p.al*p.pl.a*p.S*p.F*p.G.Ap).toFixed(2)} W (orbit avg ${sums.qa.toFixed(2)} W)<br>IR input = ${p.ep} · ${p.pl.q} · ${p.F.toFixed(3)} · ${p.G.Ap.toExponential(2)} = ${sums.qi.toFixed(2)} W`;
+  if(selPl.value==='none') math3.innerHTML='No planet, no eclipse.'; else {const bs=Math.asin(p.rho)*180/Math.PI;
+  math3.innerHTML=`h = ${(p.h/1e3).toFixed(0)} km, R = ${(p.pl.R/1e3).toFixed(0)} km, β* = asin(${p.rho.toFixed(4)}) = ${bs.toFixed(1)}°<br>${Math.abs(+sB.value)<bs?`f_e = (1/π)·acos[√(h²+2Rh)/((R+h)cos ${sB.value}°)] = ${p.fe.toFixed(3)} → ${(p.fe*p.P/60).toFixed(1)} min of a ${(p.P/60).toFixed(1)} min orbit`:`β = ${sB.value}° > β*: no eclipse`}`;}
+  math4.innerHTML=`m c = ${p.m} · 900 = ${(p.m*CP).toExponential(2)} J/K; τ ≈ m c / (4 ε σ A T³) = ${(tau/60).toFixed(1)} min (eclipse lasts ${(p.fe*p.P/60).toFixed(1)} min)<br>Infinite-mass bounds: hot steady ${fT(hot)}, cold steady ${fT(cold)}. Simulated swing: ${fT(Tmin)} to ${fT(Tmax)}`;
+}
+function summarize(){const {p,Tmax,Tmin,Tavg}=SIM;
+  summary.innerHTML=`Planet ${p.pl.name}, d = ${p.d.toFixed(2)} AU, h = ${(p.h/1e3).toFixed(0)} km, β = ${sB.value}°<br>${selShape.value}, size ${(+sS.value).toFixed(2)} m, α = ${p.al}, ε = ${p.ep}, Q_int = ${p.Q} W, m = ${p.m} kg<br>Eclipse ${(p.fe*100).toFixed(1)}% · T range ${fT(Tmin)} to ${fT(Tmax)} · average ${fT(Tavg)} · battery ${limLo.value} to ${limHi.value} °C: ${tVerdict.innerText}`;}
+function applyFinish(){const f=FIN[selFin.value]; if(f){sA.value=f[0];sE.value=f[1];}}
+function setPreset(k){const q=PRE[k];selPl.value=q.pl;sD.value=q.d;sH.value=q.h;sB.value=q.b;selShape.value=q.shape;sS.value=q.s;selFin.value=q.fin;applyFinish();sQ.value=q.q;sM.value=q.m;
+  document.querySelectorAll('#presets .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===k));draw();}
+document.querySelectorAll('#presets .chip').forEach(c=>c.onclick=()=>setPreset(c.dataset.p));
+selFin.onchange=()=>{applyFinish();draw();};
+[sA,sE].forEach(e=>e.addEventListener('input',()=>{selFin.value='custom';}));
+[selPl,sD,sH,sB,selShape,sS,sA,sE,sQ,sM,limLo,limHi].forEach(e=>e.addEventListener('input',draw));
+btnReveal.onclick=()=>{reveal.style.display='block';reveal.innerHTML='<b>Real thermal design</b> combines what you just did: pick coatings for the right α/ε (OSR or white-paint radiators, MLI blankets to isolate), add heaters for the cold case, and size thermal mass and radiator area so both the <b>hot case</b> (no eclipse, end-of-life α, perihelion, max power) and the <b>cold case</b> (longest eclipse, aphelion, safe-mode power) stay in limits. Real spacecraft are not isothermal: engineers build multi-node thermal models (tens to thousands of nodes) and verify them in thermal-vacuum testing. Many CubeSats also use the battery itself as a heated, insulated node. Compare with your design: which knob did the most work?';};
+btnCopy.onclick=()=>copyText(summary.innerText,btnCopy);
+function tick(){phase=(phase+0.0025)%1;drawOrbit();requestAnimationFrame(tick);}
+pairControls();wirePredicts();wireUnits();window.addEventListener('resize',draw);setPreset('leo');tick();
+
+</script></body></html>
