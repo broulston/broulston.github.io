@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shielding & Dose Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#EEF2F1;--panel:#FFFFFF;--ink:#1E2B28;--ink2:#3D4C48;--muted:#5E6B68;--line:#D3DCD9;--amber:#C99700;--amber-t:#FFF5CC;--teal:#004E42;--teal-t:#E5F0EE;--red:#C8433E;--violet:#5E50D6;--good:#1E7A4A;--bad:#C8433E;--plotbg:#FBFCFC;--grid:#E1E8E6;--shadow:0 1px 2px rgba(0,40,34,.06),0 4px 14px rgba(0,40,34,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1F1B;--panel:#122B26;--ink:#E8F0EE;--ink2:#C3D2CE;--muted:#93A7A2;--line:#244640;--amber:#FFCD00;--amber-t:#3A3110;--teal:#4FB3A0;--teal-t:#123631;--red:#EE6B66;--violet:#9C92F5;--plotbg:#0F2622;--grid:#21403A;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+header .eyebrow{font:600 12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(34px,6vw,58px)/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.01em;margin:10px 0 10px}
+h2{font:700 26px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em}
+h3{font-size:17px;margin:14px 0 6px}
+.intro{max-width:760px;color:var(--ink2);font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;box-shadow:var(--shadow)}
+.station-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#FFCD00;font:700 15px "JetBrains Mono",monospace;margin-right:10px;vertical-align:middle}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+.mono,.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+canvas{width:100%;display:block;background:var(--plotbg);border-radius:10px;border:1px solid var(--line);touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px;margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);gap:8px}
+.ctl label b{font:600 13.5px "JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:2px 0;cursor:pointer;--p:50%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--amber) 0,var(--amber) var(--p),var(--line) var(--p),var(--line) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--amber)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--teal-t)}
+.ctl .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink2);min-height:34px}
+.ctl .top .lab{line-height:1.25}
+.ctl .top .val{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ctl input.num{width:96px;font:600 14px "JetBrains Mono",ui-monospace,monospace;text-align:right;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ctl input.num:focus{outline:2px solid var(--amber);outline-offset:0}
+.ctl .unit{font:12.5px "JetBrains Mono",monospace;color:var(--muted)}
+.ctl .hint{display:block;font:12.5px "JetBrains Mono",monospace;color:var(--teal);margin-top:-2px}
+.ctl select{width:100%}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+select,button,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--teal);border-color:var(--teal);color:#fff}button:hover{filter:brightness(1.05)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font:600 22px/1.2 "JetBrains Mono",monospace;margin-top:4px}
+.predict{background:var(--amber-t);border-radius:12px;padding:12px 14px;margin:12px 0}
+.predict .q{font-weight:700;margin-bottom:8px}
+.predict .opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict .opt{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14.5px}
+.predict .opt.right{border-color:var(--good);background:rgba(30,142,90,.12)}
+.predict .opt.wrong{border-color:var(--bad);background:rgba(200,67,62,.10)}
+.predict .fb{margin-top:8px;font-size:14.5px;display:none}
+details.math{background:var(--teal-t);border-radius:12px;padding:10px 14px;margin:12px 0}
+details.math summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.eq{display:inline-block;font:500 14.5px/1.4 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 8px;margin:2px 0}
+.yours{white-space:pre-wrap;background:var(--panel);border-radius:9px;padding:8px 12px;margin-top:8px;font:13.5px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.u{border-bottom:1.5px dotted var(--amber);cursor:help;position:relative}
+.bubble{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--panel);padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.note{font-size:13.5px;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.warn{color:var(--bad);font-weight:700}
+footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cheat summary{cursor:pointer;font-weight:600}
+@media (max-width:520px){.panel{padding:14px}.tile .v{font-size:19px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.row label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);margin-right:14px}
+</style><meta name="description" content="How much shielding does a spacecraft need? Uses NIST stopping-power and attenuation data, the AE8/AP8 belt models and measured solar-particle events to work out total dose behind shielding, single-event upset rates and crew dose with the same physics..">
+<style>
+#br-sitebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;
+  padding:.5rem clamp(1rem,4vw,2rem);background:#f3f4f6;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,.08);
+  font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:50;margin:0 0 1rem;border-radius:6px}
+#br-sitebar a{color:#2563eb;text-decoration:none}
+#br-sitebar a:hover,#br-sitebar a:focus-visible{text-decoration:underline}
+#br-sitebar span{font-weight:400;opacity:.85}
+@media print{#br-sitebar{display:none}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-163ZQGF3WY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-163ZQGF3WY');</script>
+</head><body>
+<nav id="br-sitebar" aria-label="Site"><a href="../../resources.html">&larr; Teaching Resources</a><span><a href="../../index.html">Benjamin Roulston</a> </span></nav>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Space Environment · Radiation effects · NIST stopping powers, AE8/AP8 belts, real GOES solar-particle events</div>
+  <h1>Shielding &amp; Dose Calculator</h1>
+  <p class="intro">How much shielding does a spacecraft need? It depends on what is hitting it (trapped electrons and protons, solar particle events, cosmic rays), on how those particles slow down in matter, and on what you are protecting: a chip that fails at some total dose, a memory that flips bits, or an astronaut. This calculator uses NIST stopping-power and attenuation data, the AE8/AP8 radiation-belt models and measured solar-particle events to answer each of those questions with the same physics.</p>
+  <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
+    <ul>
+      <li><b>Shielding thickness</b> in g/cm² (areal density): thickness × density. 1 g/cm² of aluminum = 3.7 mm; of polyethylene = 10.6 mm; of tungsten = 0.52 mm. Mass is what a spacecraft pays for.</li>
+      <li><b>Absorbed dose</b>: energy per mass. 1 Gy = 1 J/kg = 100 rad. Electronics use rad(Si) or krad(Si) (dose in silicon).</li>
+      <li><b>Dose equivalent</b> (Sv): absorbed dose times the quality factor Q(L), which is larger for densely ionizing particles. Crew limits are in mSv.</li>
+      <li><b>LET</b> (linear energy transfer): energy a particle deposits per unit path, in MeV cm²/mg (electronics) or keV/µm (biology). 1 MeV cm²/mg in silicon ≈ 10 fC of charge per µm.</li>
+      <li><b>Fluence</b>: particles per cm² over some time. Flux: per cm² per second.</li>
+    </ul>
+  </details>
+</header>
+
+<section class="panel" id="explorer">
+  <h2>Explorer: dose behind a shield</h2>
+  <p class="sub">Choose an orbit, a shield material and a mission length. The curve is the dose in silicon at the centre of a solid sphere of shielding (a standard, conservative geometry), from the trapped radiation belts, plus an optional solar particle event.</p>
+  <div class="chips" id="orb"></div>
+  <div class="row"><label>Shield <select id="selMat"></select></label><label>Add a solar event <select id="selSEP"><option value="">none</option></select></label></div>
+  <div class="controls">
+    <div class="ctl" data-unit="years" data-dec="1"><span class="lab">Mission length</span><input type="range" id="sYr" min="0.5" max="15" step="0.5" value="5"></div>
+    <div class="ctl" data-unit="g/cm² (log₁₀)" data-dec="2"><span class="lab">Shield thickness</span><input type="range" id="sT" min="-1.3" max="1.3" step="0.01" value="0"></div>
+  </div>
+  <canvas id="cvDD" height="380"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Thickness</div><div class="v" id="t0t" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Total mission dose (Si)</div><div class="v" id="t0d">—</div></div>
+    <div class="tile"><div class="k">Trapped electrons / bremsstrahlung / protons</div><div class="v" id="t0c" style="font-size:16px">—</div></div>
+    <div class="tile"><div class="k">Solar event (one)</div><div class="v" id="t0s">—</div></div>
+  </div>
+  <button id="btnLog0">Record</button>
+</section>
+
+<section class="panel" id="s1">
+  <h2><span class="station-num">1</span>A proton beam in matter: range and the Bragg peak</h2>
+  <p class="sub">A beam of protons of one energy enters a thick block. Dose versus depth from the NIST stopping power, with 1.2% range straggling and losses to nuclear collisions. The horizontal axis is in g/cm², so materials are compared at equal mass.</p>
+  <div class="predict" data-answer="c" data-why="Stopping power per gram is proportional to electrons per gram, Z/A: 0.57 for polyethylene, 0.48 for aluminum, 0.40 for tungsten. Hydrogen-rich materials stop protons in the least mass (7.2 g/cm² of polyethylene vs 10.0 of aluminum and 16 of tungsten at 100 MeV). Per centimeter, tungsten wins, but spacecraft pay for mass.">
+    <div class="q">Per gram of shielding, which stops a 100 MeV proton in the shortest distance?</div>
+    <div class="opts"><span class="opt" data-k="a">Tungsten</span><span class="opt" data-k="b">Aluminum</span><span class="opt" data-k="c">Polyethylene</span><span class="opt" data-k="d">All the same per gram</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="chips" id="bmat"></div>
+  <div class="controls">
+    <div class="ctl" data-unit="MeV" data-dec="0"><span class="lab">Proton energy</span><input type="range" id="sE" min="10" max="300" step="1" value="100"></div>
+  </div>
+  <canvas id="cvB" height="320"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">CSDA range</div><div class="v" id="t1r">—</div></div>
+    <div class="tile"><div class="k">Range in length</div><div class="v" id="t1c">—</div></div>
+    <div class="tile"><div class="k">Stopping power at entry</div><div class="v" id="t1s" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Peak / entrance dose</div><div class="v" id="t1p">—</div></div>
+  </div>
+  <button id="btnLog1">Record</button>
+</section>
+
+<section class="panel" id="s2">
+  <h2><span class="station-num">2</span>Design a box: total dose with margin</h2>
+  <p class="sub">An electronics part fails at a known total dose. With a radiation design margin RDM, the mission dose must stay below (failure dose)/RDM. The tool finds the aluminum thickness that does it for the orbit and mission length above, and the wall mass of a cubic box.</p>
+  <div class="predict" data-answer="b" data-why="Dose-depth curves in electron orbits are very steep: near 1.5–2 g/cm² the GEO dose falls by about 20× per g/cm². Halving the allowed dose (RDM 2 → 4) costs only about 0.25 g/cm², about a millimeter of aluminum (1.72 → 1.96 g/cm² for a 30 krad part over 10 years). On the flat (bremsstrahlung or proton) part of the curve the same change can cost much more.">
+    <div class="q">At GEO, going from RDM = 2 to RDM = 4 (half the allowed dose) changes the required aluminum by about</div>
+    <div class="opts"><span class="opt" data-k="a">×2 (twice the thickness)</span><span class="opt" data-k="b">about 1 mm more</span><span class="opt" data-k="c">×4</span><span class="opt" data-k="d">nothing</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="krad(Si)" data-dec="0"><span class="lab">Part fails at</span><input type="range" id="sTol" min="5" max="300" step="1" value="30"></div>
+    <div class="ctl" data-unit="" data-dec="1"><span class="lab">Radiation design margin RDM</span><input type="range" id="sRDM" min="1" max="5" step="0.1" value="2"></div>
+    <div class="ctl" data-unit="cm" data-dec="0"><span class="lab">Box side</span><input type="range" id="sBox" min="5" max="60" step="1" value="10"></div>
+  </div>
+  <canvas id="cvD2" height="320"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Allowed mission dose</div><div class="v" id="t2a">—</div></div>
+    <div class="tile"><div class="k">Aluminum needed</div><div class="v" id="t2t" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Wall mass of the box</div><div class="v" id="t2m">—</div></div>
+  </div>
+  <button id="btnLog2">Record</button>
+</section>
+
+<section class="panel" id="s3">
+  <h2><span class="station-num">3</span>Single-event upsets: real test data → an upset rate</h2>
+  <p class="sub">Points: heavy-ion test of a 1 Gbit DDR2 memory (NASA Goddard). Fit a Weibull curve σ(L) by hand, then fold it with the cosmic-ray LET spectrum at GEO (no geomagnetic shielding) to get the upset rate.</p>
+  <div class="predict" data-answer="b" data-why="Cosmic rays are modulated by the solar wind: the flux of heavy ions at a few hundred MeV per nucleon is 2–3 times higher at solar minimum, so GCR upset rates peak at solar minimum. Shielding hardly helps because GCR ions are so energetic.">
+    <div class="q">Move the modulation potential from 400 MV (solar minimum) to 800 MV (solar maximum). The upset rate:</div>
+    <div class="opts"><span class="opt" data-k="a">increases about 3×</span><span class="opt" data-k="b">decreases about 3×</span><span class="opt" data-k="c">doesn't change</span><span class="opt" data-k="d">drops to zero</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="MeV cm²/mg" data-dec="1"><span class="lab">Threshold L₀</span><input type="range" id="wL0" min="0.5" max="10" step="0.1" value="2"></div>
+    <div class="ctl" data-unit="MeV cm²/mg" data-dec="0"><span class="lab">Width W</span><input type="range" id="wW" min="5" max="200" step="1" value="80"></div>
+    <div class="ctl" data-unit="" data-dec="2"><span class="lab">Shape s</span><input type="range" id="wS" min="0.5" max="6" step="0.05" value="3.5"></div>
+    <div class="ctl" data-unit="cm²/bit (log₁₀)" data-dec="2"><span class="lab">Saturation σ_sat</span><input type="range" id="wSig" min="-12" max="-9" step="0.01" value="-10.3"></div>
+    <div class="ctl" data-unit="MV" data-dec="0"><span class="lab">Solar modulation φ</span><input type="range" id="sPhi" min="350" max="1300" step="10" value="400"></div>
+    <div class="ctl" data-unit="g/cm² Al" data-dec="2"><span class="lab">Shielding</span><input type="range" id="sSh" min="0.1" max="10" step="0.05" value="0.7"></div>
+  </div>
+  <div class="row"><button id="btnRep">Use the test report's Weibull</button></div>
+  <div class="two"><canvas id="cvW" height="300"></canvas><canvas id="cvL" height="300"></canvas></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Fit quality (rms, decades)</div><div class="v" id="t3q">—</div></div>
+    <div class="tile"><div class="k">Upset rate</div><div class="v" id="t3r" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Per 1 Gbit chip</div><div class="v" id="t3c" style="font-size:18px">—</div></div>
+  </div>
+  <button id="btnLog3">Record</button>
+</section>
+
+<section class="panel" id="s4">
+  <h2><span class="station-num">4</span>Crew: a solar particle event and a storm shelter</h2>
+  <p class="sub">One large solar event outside Earth's magnetic field. Dose equivalent at blood-forming-organ depth (5 g/cm² inside the body) behind a shield. NASA's limit for one event is 250 mSv (effective dose).</p>
+  <div class="predict" data-answer="a" data-why="Spectra differ: Aug 1972 had huge fluxes up to ~100 MeV but fell off steeply, so a few g/cm² remove much of it. Oct 1989 had more protons above 100 MeV, so behind thick shields it delivers the larger dose. Shelter designs are set by the hardest plausible spectrum.">
+    <div class="q">Behind 20 g/cm² of aluminum, which event gives the larger dose: Aug 1972 or Oct 1989?</div>
+    <div class="opts"><span class="opt" data-k="a">Oct 1989 (harder spectrum)</span><span class="opt" data-k="b">Aug 1972 (bigger fluence below 100 MeV)</span><span class="opt" data-k="c">The same</span><span class="opt" data-k="d">Neither: 20 g/cm² stops everything</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="chips" id="sev"></div>
+  <div class="row"><label>Shield <select id="selMat4"></select></label></div>
+  <div class="controls">
+    <div class="ctl" data-unit="g/cm² (log₁₀)" data-dec="2"><span class="lab">Shield thickness</span><input type="range" id="s4T" min="-0.5" max="1.7" step="0.01" value="0"></div>
+  </div>
+  <canvas id="cvS" height="320"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Thickness</div><div class="v" id="t4t" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Absorbed dose (organs)</div><div class="v" id="t4d">—</div></div>
+    <div class="tile"><div class="k">Dose equivalent</div><div class="v" id="t4h">—</div></div>
+    <div class="tile"><div class="k">vs 250 mSv limit</div><div class="v" id="t4l" style="font-size:18px">—</div></div>
+  </div>
+  <button id="btnLog4">Record</button>
+</section>
+
+<section class="panel">
+  <h2>Your results</h2>
+  <div class="yours" id="summary">Nothing recorded yet.</div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="btnCopy">Copy my results</button><button id="btnClear">Clear</button></div>
+</section>
+<footer>Stopping powers, ranges and bremsstrahlung yields: NIST PSTAR/ESTAR (Berger et al.); photon attenuation: NIST (Hubbell &amp; Seltzer). Trapped radiation: AE8 (solar max) and AP8 (solar min) via the radbelt package, orbit-averaged. Solar events: NOAA GOES corrected integral proton channels (GOES-7, -11, -13; GOES-16 SGPS), integrated over each event; Aug 1972 from King (1974). Cosmic rays: force-field model, LIS of Vos &amp; Potgieter (2015), H–Ni abundances of Mewaldt (1988). Heavy-ion test data: NASA/TM-20220000613 (Wilcox et al.), static mode, normal incidence. Quality factor: ICRP 60. Teaching model: straight-ahead slowing down (CSDA), practical-range electrons with a simple bremsstrahlung estimate, nuclear removal but no secondary particles. For designs use SHIELDOSE-2, CREME96, OLTARIS or Geant4. Works offline.</footer>
+</div>
+
+<script>const DD={"mat":{"Al":{"name":"Aluminum","rho":2.699,"pT":[0.001,0.0015,0.002,0.0025,0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.0125,0.015,0.0175,0.02,0.0225,0.025,0.0275,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,12.5,15.0,17.5,20.0,25.0,27.5,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,125.0,150.0,175.0,200.0,225.0,250.0,275.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,650.0,700.0,750.0,800.0,850.0,900.0,950.0,1000.0,1500.0,2000.0,2500.0,3000.0,4000.0,5000.0,6000.0,7000.0,8000.0,9000.0,10000.0],"pS":[104.3,123.9,140.4,155.0,168.3,192.1,213.1,232.3,249.9,266.4,281.9,296.6,324.5,348.3,368.9,386.7,402.2,415.7,427.3,437.3,452.9,463.8,470.9,474.9,476.6,476.4,474.9,472.4,469.1,465.3,461.1,456.7,452.2,447.7,425.3,405.1,387.3,371.5,357.3,344.4,332.7,321.8,302.0,284.4,268.9,255.0,242.7,231.6,221.6,212.6,204.3,196.8,189.9,183.5,177.5,172.0,149.5,132.8,119.9,109.5,101.0,93.83,87.75,82.5,73.88,67.07,61.54,56.95,53.06,49.73,46.84,44.3,42.05,40.04,38.24,36.6,35.12,33.76,28.42,24.66,21.86,19.69,16.52,15.32,14.31,12.68,11.42,10.41,9.594,8.911,8.334,7.838,7.408,7.031,6.698,6.401,6.135,5.895,5.678,4.837,4.262,3.844,3.526,3.277,3.076,2.911,2.773,2.555,2.393,2.267,2.167,2.086,2.02,1.965,1.918,1.879,1.845,1.816,1.791,1.769,1.75,1.647,1.618,1.613,1.619,1.642,1.668,1.692,1.714,1.734,1.752,1.768],"pR":[1.471e-05,1.906e-05,2.285e-05,2.623e-05,2.933e-05,3.487e-05,3.981e-05,4.43e-05,4.845e-05,5.232e-05,5.597e-05,5.943e-05,6.746e-05,7.489e-05,8.186e-05,8.848e-05,9.481e-05,0.0001009,0.0001069,0.0001126,0.0001239,0.0001348,0.0001455,0.000156,0.0001665,0.000177,0.0001875,0.0001981,0.0002087,0.0002194,0.0002302,0.0002411,0.0002521,0.0002632,0.0003205,0.0003808,0.0004439,0.0005098,0.0005785,0.0006498,0.0007236,0.0008001,0.0009605,0.001131,0.001312,0.001503,0.001704,0.001915,0.002136,0.002366,0.002606,0.002856,0.003114,0.003382,0.003659,0.003945,0.005509,0.007287,0.009272,0.01146,0.01384,0.01641,0.01916,0.0221,0.02852,0.03563,0.04343,0.05188,0.06098,0.07072,0.08109,0.09207,0.1037,0.1158,0.1286,0.142,0.1559,0.1705,0.2515,0.3462,0.4541,0.5748,0.8533,1.011,1.18,1.552,1.968,2.427,2.928,3.469,4.05,4.669,5.325,6.018,6.747,7.511,8.309,9.141,10.01,14.8,20.32,26.51,33.31,40.67,48.55,56.91,65.72,84.54,104.8,126.3,148.9,172.4,196.8,221.9,247.6,274.0,300.8,328.2,355.9,384.0,412.4,708.7,1016.0,1325.0,1635.0,2248.0,2853.0,3448.0,4035.0,4615.0,5189.0,5757.0],"eT":[0.01,0.0125,0.015,0.0175,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.07,0.08,0.09,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.7,0.8,0.9,1.0,1.25,1.5,1.75,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,7.0,8.0,9.0,10.0,12.5,15.0,17.5,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0,1000.0],"eS":[16.49,13.98,12.2,10.88,9.844,8.338,7.287,6.509,5.909,5.43,5.039,4.714,4.439,3.998,3.661,3.394,3.177,2.781,2.513,2.32,2.174,1.972,1.839,1.747,1.68,1.63,1.592,1.563,1.54,1.507,1.486,1.473,1.465,1.457,1.46,1.466,1.475,1.493,1.51,1.526,1.54,1.552,1.564,1.574,1.583,1.599,1.613,1.625,1.636,1.658,1.676,1.691,1.704,1.726,1.743,1.757,1.769,1.78,1.789,1.797,1.805,1.818,1.829,1.838,1.847,1.864,1.879,1.89,1.9,1.917,1.931,1.943,1.952,1.961,1.969,1.976,1.983,1.994,2.004,2.013,2.021],"eR":[0.0003539,0.0005192,0.0007111,0.0009284,0.00117,0.001724,0.002367,0.003094,0.0039,0.004783,0.005738,0.006763,0.007855,0.01023,0.01284,0.01568,0.01872,0.02714,0.03659,0.04693,0.05804,0.08217,0.1083,0.1361,0.1652,0.1952,0.226,0.2575,0.2894,0.3545,0.4206,0.4874,0.5546,0.7231,0.8913,1.058,1.224,1.55,1.869,2.183,2.491,2.794,3.092,3.386,3.675,4.242,4.795,5.334,5.861,7.127,8.328,9.472,10.56,12.61,14.5,16.26,17.9,19.44,20.89,22.26,23.56,25.97,28.17,30.19,32.05,36.19,39.72,42.82,45.57,50.28,54.24,57.64,60.63,63.29,65.69,67.87,69.88,73.45,76.56,79.32,81.8],"eY":[0.0002132,0.0002583,0.0003017,0.0003435,0.000384,0.0004616,0.0005353,0.0006058,0.0006736,0.000739,0.0008022,0.0008636,0.0009232,0.001038,0.001147,0.001252,0.001353,0.001593,0.001816,0.002028,0.002231,0.002616,0.002982,0.003335,0.003678,0.004016,0.004349,0.00468,0.005009,0.005664,0.006319,0.006976,0.007636,0.009306,0.01101,0.01274,0.01449,0.01808,0.02173,0.02544,0.02918,0.03296,0.03675,0.04055,0.04436,0.05197,0.05955,0.06708,0.07454,0.09281,0.1105,0.1275,0.1438,0.1745,0.2027,0.2287,0.2528,0.2751,0.2959,0.3152,0.3333,0.3662,0.3953,0.4214,0.4448,0.4945,0.5346,0.5678,0.5958,0.6406,0.6751,0.7027,0.7253,0.7443,0.7604,0.7744,0.7866,0.8069,0.8233,0.8367,0.8481],"xE":[0.001,0.0015,0.0015596,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.06,0.08,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.8,1.0,1.25,1.5,2.0,3.0,4.0,5.0,6.0,8.0,10.0,15.0,20.0],"xmu":[1185.0,402.2,3957.0,2263.0,788.0,360.5,193.4,115.3,50.33,26.23,7.955,3.441,1.128,0.5685,0.3681,0.2778,0.2018,0.1704,0.1378,0.1223,0.1042,0.09276,0.08445,0.07802,0.06841,0.06146,0.05496,0.05006,0.04324,0.03541,0.03106,0.02836,0.02655,0.02437,0.02318,0.02195,0.02168],"xen":[1183.0,400.1,3829.0,2204.0,773.2,354.5,190.2,113.3,49.18,25.43,7.487,3.094,0.8778,0.3601,0.184,0.1099,0.05511,0.03794,0.02827,0.02745,0.02816,0.02862,0.02868,0.02851,0.02778,0.02686,0.02565,0.02451,0.02266,0.02024,0.01882,0.01795,0.01739,0.01678,0.0165,0.01631,0.01633],"lam":{"H":98.832,"He":55.466,"C":39.377,"N":37.329,"O":35.603,"Ne":32.823,"Mg":30.651,"Si":28.887,"S":27.412,"Ar":25.06,"Ca":25.06,"Fe":21.782,"Ni":21.303}},"PE":{"name":"Polyethylene","rho":0.94,"pT":[0.001,0.0015,0.002,0.0025,0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.0125,0.015,0.0175,0.02,0.0225,0.025,0.0275,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,12.5,15.0,17.5,20.0,25.0,27.5,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,125.0,150.0,175.0,200.0,225.0,250.0,275.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,650.0,700.0,750.0,800.0,850.0,900.0,950.0,1000.0,1500.0,2000.0,2500.0,3000.0,4000.0,5000.0,6000.0,7000.0,8000.0,9000.0,10000.0],"pS":[239.0,269.3,297.5,323.6,348.0,392.6,433.0,470.1,504.6,536.9,567.5,596.5,653.8,703.9,748.4,788.3,824.2,856.6,886.0,912.5,958.0,994.9,1024.0,1047.0,1064.0,1076.0,1083.0,1087.0,1087.0,1085.0,1080.0,1074.0,1065.0,1056.0,995.6,929.1,866.1,809.9,761.0,718.7,682.2,650.4,591.9,541.5,499.7,465.3,436.7,411.8,390.1,370.9,353.8,338.4,324.4,311.7,300.0,289.3,246.6,216.0,192.9,174.6,159.8,147.5,137.2,128.3,113.9,102.6,93.5,86.02,79.74,74.39,69.77,65.74,62.18,59.03,56.21,53.66,51.36,49.26,41.07,35.38,31.18,27.95,23.28,21.53,20.06,17.69,15.88,14.44,13.27,12.3,11.48,10.78,10.17,9.643,9.175,8.759,8.386,8.05,7.746,6.575,5.778,5.2,4.762,4.419,4.143,3.916,3.727,3.43,3.208,3.036,2.9,2.791,2.701,2.626,2.561,2.505,2.457,2.416,2.38,2.348,2.32,2.162,2.105,2.084,2.079,2.089,2.108,2.129,2.149,2.169,2.188,2.205],"pR":[4.716e-06,6.672e-06,8.438e-06,1.005e-05,1.154e-05,1.424e-05,1.666e-05,1.888e-05,2.093e-05,2.285e-05,2.466e-05,2.638e-05,3.037e-05,3.405e-05,3.75e-05,4.075e-05,4.385e-05,4.682e-05,4.969e-05,5.247e-05,5.781e-05,6.293e-05,6.788e-05,7.271e-05,7.744e-05,8.212e-05,8.675e-05,9.135e-05,9.595e-05,0.0001006,0.0001052,0.0001098,0.0001145,0.0001192,0.0001436,0.0001695,0.0001974,0.0002273,0.0002592,0.000293,0.0003287,0.0003662,0.0004469,0.0005353,0.0006315,0.0007353,0.0008463,0.0009642,0.001089,0.001221,0.001359,0.001503,0.001654,0.001811,0.001975,0.002145,0.003084,0.00417,0.005397,0.006761,0.00826,0.00989,0.01165,0.01353,0.01768,0.02231,0.02743,0.03301,0.03905,0.04554,0.05249,0.05987,0.0677,0.07595,0.08464,0.09374,0.1033,0.1132,0.1691,0.2349,0.3103,0.3951,0.5921,0.7039,0.8243,1.09,1.389,1.72,2.081,2.473,2.894,3.344,3.821,4.326,4.858,5.416,6.0,6.609,7.242,10.76,14.83,19.4,24.43,29.89,35.74,41.95,48.49,62.5,77.6,93.63,110.5,128.1,146.3,165.1,184.4,204.1,224.3,244.8,265.7,286.8,308.3,532.9,767.8,1007.0,1247.0,1727.0,2204.0,2676.0,3143.0,3606.0,4065.0,4521.0],"eT":[0.01,0.0125,0.015,0.0175,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.07,0.08,0.09,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.7,0.8,0.9,1.0,1.25,1.5,1.75,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,7.0,8.0,9.0,10.0,12.5,15.0,17.5,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0,1000.0],"eS":[24.41,20.49,17.75,15.73,14.17,11.91,10.35,9.206,8.325,7.627,7.06,6.589,6.191,5.557,5.074,4.692,4.384,3.822,3.443,3.171,2.967,2.683,2.497,2.368,2.272,2.199,2.142,2.097,2.061,2.008,1.972,1.947,1.93,1.905,1.895,1.893,1.895,1.905,1.917,1.93,1.942,1.954,1.965,1.975,1.984,2.002,2.017,2.03,2.042,2.067,2.087,2.103,2.117,2.139,2.157,2.171,2.184,2.195,2.204,2.213,2.221,2.235,2.247,2.257,2.267,2.287,2.303,2.316,2.328,2.348,2.364,2.377,2.389,2.399,2.409,2.417,2.425,2.438,2.45,2.46,2.469],"eR":[0.0002308,0.000343,0.0004745,0.0006244,0.0007921,0.001179,0.00163,0.002143,0.002715,0.003343,0.004025,0.004758,0.005541,0.007249,0.009134,0.01118,0.01339,0.01952,0.02642,0.03399,0.04215,0.05991,0.07924,0.09979,0.1213,0.1437,0.1667,0.1902,0.2142,0.2632,0.3133,0.3641,0.4155,0.5452,0.6759,0.8068,0.9375,1.197,1.455,1.71,1.963,2.213,2.461,2.707,2.95,3.431,3.905,4.372,4.833,5.96,7.054,8.119,9.157,11.16,13.07,14.91,16.67,18.37,20.0,21.58,23.1,26.01,28.74,31.32,33.77,39.36,44.34,48.83,52.93,60.15,66.39,71.88,76.78,81.2,85.23,88.93,92.35,98.51,103.9,108.8,113.1],"eY":[6.391e-05,7.666e-05,8.888e-05,0.0001007,0.0001121,0.000134,0.000155,0.0001752,0.0001948,0.0002138,0.0002323,0.0002503,0.000268,0.0003023,0.0003354,0.0003675,0.0003987,0.0004734,0.0005444,0.0006124,0.0006782,0.0008045,0.0009258,0.001044,0.00116,0.001276,0.001391,0.001506,0.001622,0.001856,0.002092,0.002332,0.002575,0.0032,0.003848,0.004516,0.005203,0.006623,0.008095,0.009608,0.01116,0.01273,0.01433,0.01594,0.01758,0.02089,0.02424,0.02762,0.03102,0.03956,0.04811,0.05661,0.06504,0.08156,0.09759,0.1131,0.128,0.1424,0.1562,0.1695,0.1824,0.2067,0.2293,0.2504,0.2701,0.3142,0.3523,0.3855,0.4148,0.4642,0.5045,0.5381,0.5667,0.5913,0.6128,0.6318,0.6487,0.6775,0.7012,0.7212,0.7383],"xE":[0.001,0.0015,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.06,0.08,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.8,1.0,1.25,1.5,2.0,3.0,4.0,5.0,6.0,8.0,10.0,15.0,20.0],"xmu":[1894.0,599.9,259.3,77.43,32.42,16.43,9.432,3.975,2.088,0.7452,0.4315,0.2706,0.2275,0.2084,0.197,0.1823,0.1719,0.1534,0.1402,0.1217,0.1089,0.09947,0.09198,0.08078,0.07262,0.06495,0.0591,0.05064,0.04045,0.03444,0.03045,0.0276,0.02383,0.02145,0.01819,0.01658],"xen":[1892.0,598.8,258.4,76.78,31.89,15.98,9.032,3.635,1.781,0.4834,0.1936,0.05932,0.03196,0.02442,0.02236,0.02265,0.02423,0.02789,0.03029,0.03276,0.03368,0.0339,0.03375,0.03295,0.0319,0.03049,0.02914,0.02677,0.02328,0.02091,0.01921,0.01794,0.0162,0.01506,0.01344,0.0126],"lam":{"H":74.532,"He":33.714,"C":20.284,"N":18.783,"O":17.555,"Ne":15.646,"Mg":14.216,"Si":13.093,"S":12.181,"Ar":10.778,"Ca":10.778,"Fe":8.927,"Ni":8.667}},"H2O":{"name":"Water / tissue","rho":1.0,"pT":[0.001,0.0015,0.002,0.0025,0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.0125,0.015,0.0175,0.02,0.0225,0.025,0.0275,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,12.5,15.0,17.5,20.0,25.0,27.5,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,125.0,150.0,175.0,200.0,225.0,250.0,275.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,650.0,700.0,750.0,800.0,850.0,900.0,950.0,1000.0,1500.0,2000.0,2500.0,3000.0,4000.0,5000.0,6000.0,7000.0,8000.0,9000.0,10000.0],"pS":[176.9,198.4,218.4,237.0,254.4,286.4,315.3,342.0,366.7,390.0,412.0,432.9,474.5,511.0,543.7,573.3,600.1,624.5,646.7,667.1,702.8,732.4,756.9,776.8,792.7,805.0,814.2,820.5,824.3,826.0,825.8,823.9,820.6,816.1,781.4,737.1,696.9,661.3,629.4,600.6,574.4,550.4,508.0,471.9,440.6,413.2,389.1,368.0,349.2,332.5,317.5,303.9,291.7,280.5,270.2,260.8,222.9,195.7,174.9,158.6,145.4,134.4,125.1,117.2,104.2,94.04,85.86,79.11,73.43,68.58,64.38,60.71,57.47,54.6,52.02,49.69,47.59,45.67,38.15,32.92,29.05,26.07,21.75,20.13,18.76,16.56,14.88,13.54,12.45,11.54,10.78,10.13,9.559,9.063,8.625,8.236,7.888,7.573,7.289,6.192,5.445,4.903,4.492,4.17,3.911,3.698,3.52,3.241,3.032,2.871,2.743,2.64,2.556,2.485,2.426,2.376,2.333,2.296,2.264,2.236,2.211,2.07,2.021,2.004,2.001,2.012,2.031,2.052,2.072,2.091,2.109,2.126],"pR":[6.319e-06,8.969e-06,1.137e-05,1.357e-05,1.56e-05,1.93e-05,2.262e-05,2.567e-05,2.849e-05,3.113e-05,3.363e-05,3.599e-05,4.15e-05,4.657e-05,5.131e-05,5.578e-05,6.005e-05,6.413e-05,6.806e-05,7.187e-05,7.916e-05,8.613e-05,9.284e-05,9.935e-05,0.0001057,0.000112,0.0001182,0.0001243,0.0001303,0.0001364,0.0001425,0.0001485,0.0001546,0.0001607,0.000192,0.0002249,0.0002598,0.0002966,0.0003354,0.0003761,0.0004186,0.0004631,0.0005577,0.0006599,0.0007697,0.0008869,0.001012,0.001144,0.001283,0.00143,0.001584,0.001745,0.001913,0.002088,0.00227,0.002458,0.003499,0.004698,0.006052,0.007555,0.009203,0.01099,0.01292,0.01499,0.01952,0.02458,0.03015,0.03623,0.04279,0.04984,0.05737,0.06537,0.07384,0.08277,0.09215,0.102,0.1123,0.123,0.1832,0.2539,0.335,0.426,0.637,0.7566,0.8853,1.17,1.489,1.841,2.227,2.644,3.093,3.572,4.08,4.618,5.184,5.777,6.398,7.045,7.718,11.46,15.77,20.62,25.96,31.74,37.94,44.52,51.45,66.28,82.25,99.21,117.0,135.6,154.9,174.7,195.1,215.9,237.2,258.8,280.7,302.9,325.4,560.5,805.4,1054.0,1304.0,1802.0,2297.0,2787.0,3272.0,3752.0,4228.0,4700.0],"eT":[0.01,0.0125,0.015,0.0175,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.07,0.08,0.09,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.7,0.8,0.9,1.0,1.25,1.5,1.75,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,7.0,8.0,9.0,10.0,12.5,15.0,17.5,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0,1000.0],"eS":[22.56,18.97,16.47,14.61,13.17,11.09,9.653,8.592,7.777,7.13,6.603,6.166,5.797,5.207,4.757,4.402,4.115,3.591,3.238,2.984,2.793,2.528,2.355,2.235,2.148,2.083,2.034,1.995,1.963,1.917,1.886,1.864,1.849,1.829,1.822,1.821,1.824,1.834,1.846,1.858,1.87,1.882,1.892,1.902,1.911,1.928,1.943,1.956,1.968,1.993,2.014,2.031,2.046,2.07,2.089,2.105,2.118,2.129,2.139,2.148,2.156,2.17,2.182,2.193,2.202,2.222,2.238,2.251,2.263,2.282,2.297,2.311,2.322,2.332,2.341,2.349,2.357,2.37,2.381,2.391,2.4],"eR":[0.0002515,0.0003728,0.0005147,0.0006762,0.0008566,0.001272,0.001756,0.002306,0.002919,0.003591,0.00432,0.005103,0.00594,0.007762,0.009773,0.01196,0.01431,0.02083,0.02817,0.03622,0.04488,0.06372,0.08421,0.106,0.1288,0.1523,0.1766,0.2013,0.2265,0.2778,0.3302,0.3832,0.4367,0.5717,0.7075,0.8432,0.9785,1.247,1.514,1.777,2.037,2.295,2.55,2.802,3.052,3.545,4.03,4.506,4.975,6.117,7.219,8.286,9.32,11.3,13.17,14.96,16.65,18.28,19.83,21.32,22.76,25.47,27.99,30.35,32.58,37.61,42.04,46.0,49.57,55.82,61.16,65.83,69.96,73.68,77.06,80.14,82.99,88.1,92.58,96.57,100.2],"eY":[9.408e-05,0.0001133,0.0001316,0.0001493,0.0001663,0.000199,0.0002301,0.0002599,0.0002886,0.0003165,0.0003435,0.0003698,0.0003955,0.0004453,0.0004931,0.0005393,0.0005842,0.0006912,0.0007926,0.0008894,0.0009826,0.001161,0.001331,0.001496,0.001658,0.001818,0.001976,0.002134,0.002292,0.002608,0.002928,0.003251,0.003579,0.004416,0.005281,0.006171,0.007085,0.008969,0.01092,0.01291,0.01495,0.01702,0.01911,0.02123,0.02336,0.02766,0.032,0.03636,0.04072,0.05163,0.06243,0.07309,0.08355,0.1039,0.1233,0.1418,0.1594,0.1762,0.1923,0.2076,0.2222,0.2496,0.2747,0.2978,0.3192,0.3662,0.406,0.4401,0.4698,0.519,0.5584,0.5908,0.618,0.6412,0.6613,0.6789,0.6945,0.7209,0.7425,0.7605,0.7759],"xE":[0.001,0.0015,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.06,0.08,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.8,1.0,1.25,1.5,2.0,3.0,4.0,5.0,6.0,8.0,10.0,15.0,20.0],"xmu":[4078.0,1376.0,617.3,192.9,82.78,42.58,24.64,10.37,5.329,1.673,0.8096,0.3756,0.2683,0.2269,0.2059,0.1837,0.1707,0.1505,0.137,0.1186,0.1061,0.09687,0.08956,0.07865,0.07072,0.06323,0.05754,0.04942,0.03969,0.03403,0.03031,0.0277,0.02429,0.02219,0.01941,0.01813],"xen":[4065.0,1372.0,615.2,191.7,81.91,41.88,24.05,9.915,4.944,1.374,0.5503,0.1557,0.06947,0.04223,0.0319,0.02597,0.02546,0.02764,0.02967,0.03192,0.03279,0.03299,0.03284,0.03206,0.03103,0.02965,0.02833,0.02608,0.02281,0.02066,0.01915,0.01806,0.01658,0.01566,0.01441,0.01382],"lam":{"H":81.113,"He":38.647,"C":23.933,"N":22.243,"O":20.853,"Ne":18.679,"Mg":17.038,"Si":15.742,"S":14.685,"Ar":13.049,"Ca":13.049,"Fe":10.873,"Ni":10.565}},"W":{"name":"Tungsten","rho":19.3,"pT":[0.001,0.0015,0.002,0.0025,0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.0125,0.015,0.0175,0.02,0.0225,0.025,0.0275,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,12.5,15.0,17.5,20.0,25.0,27.5,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,125.0,150.0,175.0,200.0,225.0,250.0,275.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,650.0,700.0,750.0,800.0,850.0,900.0,950.0,1000.0,1500.0,2000.0,2500.0,3000.0,4000.0,5000.0,6000.0,7000.0,8000.0,9000.0,10000.0],"pS":[15.96,19.35,22.19,24.68,26.93,30.92,34.43,37.6,40.52,43.23,45.78,48.19,53.1,57.46,61.4,65.02,68.36,71.48,74.39,77.13,82.16,86.67,90.73,94.41,97.74,100.8,103.5,106.0,108.2,110.2,112.0,113.6,115.0,116.3,120.3,121.4,120.7,118.7,116.1,113.1,110.0,106.9,100.3,94.26,89.19,85.1,81.78,78.87,76.29,73.96,71.86,69.93,68.16,66.52,64.99,63.56,57.58,52.94,49.19,46.07,43.42,41.12,39.11,37.33,34.31,31.83,29.75,27.97,26.43,25.08,23.88,22.81,21.85,20.98,20.19,19.47,18.8,18.18,15.7,13.89,12.5,11.4,9.755,9.125,8.585,7.704,7.015,6.458,5.997,5.609,5.276,4.989,4.737,4.514,4.316,4.138,3.977,3.831,3.698,3.179,2.821,2.558,2.357,2.198,2.07,1.965,1.876,1.736,1.631,1.55,1.486,1.434,1.391,1.356,1.326,1.301,1.279,1.261,1.245,1.231,1.219,1.157,1.143,1.145,1.153,1.175,1.199,1.222,1.243,1.262,1.28,1.296],"pR":[0.0001088,0.000137,0.0001611,0.0001824,0.0002018,0.0002363,0.0002669,0.0002947,0.0003203,0.0003442,0.0003666,0.0003879,0.0004372,0.0004825,0.0005245,0.0005641,0.0006016,0.0006373,0.0006716,0.0007046,0.0007673,0.0008266,0.0008829,0.0009369,0.000989,0.001039,0.001088,0.001136,0.001183,0.001228,0.001273,0.001318,0.001362,0.001405,0.001616,0.001822,0.002028,0.002237,0.00245,0.002668,0.002892,0.003123,0.003606,0.00412,0.004666,0.00524,0.00584,0.006463,0.007107,0.007773,0.008459,0.009165,0.009889,0.01063,0.01139,0.01217,0.01631,0.02084,0.02575,0.031,0.0366,0.04252,0.04875,0.0553,0.06928,0.08443,0.1007,0.118,0.1364,0.1559,0.1763,0.1977,0.2201,0.2435,0.2678,0.293,0.3192,0.3462,0.4947,0.6643,0.8544,1.064,1.54,1.805,2.088,2.704,3.385,4.129,4.933,5.796,6.715,7.69,8.719,9.801,10.93,12.12,13.35,14.63,15.96,23.28,31.65,40.98,51.17,62.17,73.9,86.3,99.33,127.1,156.8,188.3,221.3,255.5,290.9,327.4,364.7,402.7,441.5,480.9,520.8,561.2,602.0,1025.0,1461.0,1898.0,2334.0,3193.0,4035.0,4861.0,5672.0,6470.0,7257.0,8034.0],"eT":[0.01,0.0125,0.015,0.0175,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.07,0.08,0.09,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.7,0.8,0.9,1.0,1.25,1.5,1.75,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,7.0,8.0,9.0,10.0,12.5,15.0,17.5,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0,1000.0],"eS":[8.974,7.806,6.945,6.281,5.753,4.961,4.394,3.966,3.631,3.36,3.137,2.95,2.791,2.533,2.334,2.176,2.047,1.808,1.646,1.528,1.439,1.315,1.234,1.178,1.138,1.108,1.085,1.068,1.055,1.036,1.025,1.019,1.016,1.016,1.021,1.029,1.037,1.055,1.072,1.087,1.101,1.114,1.126,1.136,1.146,1.163,1.178,1.191,1.203,1.227,1.247,1.263,1.277,1.299,1.316,1.331,1.343,1.353,1.362,1.371,1.378,1.391,1.401,1.411,1.419,1.436,1.449,1.46,1.47,1.485,1.498,1.508,1.517,1.525,1.532,1.538,1.544,1.554,1.562,1.57,1.576],"eR":[0.000749,0.001048,0.001387,0.001765,0.002179,0.003114,0.004181,0.005372,0.006681,0.008101,0.009627,0.01125,0.01298,0.01669,0.02075,0.02511,0.02977,0.04253,0.05668,0.07202,0.08835,0.1235,0.1611,0.2007,0.2416,0.2836,0.3265,0.3699,0.4137,0.5022,0.5911,0.68,0.7686,0.9875,1.201,1.41,1.613,2.003,2.372,2.724,3.059,3.38,3.687,3.981,4.265,4.801,5.301,5.77,6.211,7.212,8.094,8.882,9.594,10.84,11.9,12.83,13.65,14.39,15.06,15.67,16.23,17.24,18.12,18.9,19.6,21.1,22.33,23.37,24.28,25.79,27.04,28.09,29.0,29.8,30.52,31.17,31.76,32.81,33.72,34.53,35.24],"eY":[0.001076,0.001357,0.001639,0.00192,0.0022,0.002756,0.003305,0.003846,0.004381,0.004908,0.00543,0.005944,0.006453,0.007453,0.00843,0.009385,0.01032,0.01257,0.0147,0.01673,0.01865,0.02226,0.02558,0.0287,0.03164,0.03443,0.03712,0.03971,0.04221,0.04702,0.05161,0.05602,0.0603,0.07051,0.08022,0.08955,0.09856,0.1158,0.1321,0.1476,0.1625,0.1766,0.1902,0.2032,0.2157,0.2393,0.2612,0.2816,0.3006,0.3432,0.38,0.412,0.4403,0.4881,0.527,0.5595,0.5871,0.6109,0.6316,0.65,0.6662,0.694,0.7169,0.7362,0.7526,0.785,0.809,0.8276,0.8425,0.8651,0.8814,0.8938,0.9036,0.9116,0.9183,0.9239,0.9287,0.9366,0.9427,0.9477,0.9518],"xE":[0.001,0.0015,0.0018092,0.0018401,0.0018716,0.002,0.002281,0.0024235,0.0025749,0.0026945,0.0028196,0.003,0.004,0.005,0.006,0.008,0.01,0.010207,0.010855,0.011544,0.011819,0.0121,0.015,0.02,0.03,0.04,0.05,0.06,0.069525,0.08,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.8,1.0,1.25,1.5,2.0,3.0,4.0,5.0,6.0,8.0,10.0,15.0,20.0],"xmu":[3683.0,1643.0,1327.0,1911.0,3170.0,3922.0,3279.0,2833.0,2599.0,2339.0,2194.0,1902.0,956.4,553.4,351.4,170.5,96.91,233.4,198.3,231.2,226.8,238.2,138.9,65.73,22.73,10.67,5.949,3.713,11.23,7.81,4.438,1.581,0.7844,0.3238,0.1925,0.1378,0.1093,0.08066,0.06618,0.05577,0.05,0.04433,0.04075,0.04038,0.04103,0.0421,0.04472,0.04747,0.05384,0.05893],"xen":[3671.0,1632.0,1311.0,1883.0,3116.0,3853.0,3226.0,2786.0,2558.0,2301.0,2160.0,1873.0,940.5,542.3,342.8,164.3,92.04,196.6,168.4,188.9,179.7,194.8,117.2,56.97,19.91,9.24,5.05,3.07,3.212,2.879,2.1,0.9378,0.4913,0.1973,0.11,0.0744,0.05673,0.04028,0.03276,0.02761,0.02484,0.02256,0.02236,0.02363,0.0251,0.02649,0.02886,0.03072,0.0336,0.03475],"lam":{"H":178.766,"He":128.411,"C":104.417,"N":100.976,"O":97.995,"Ne":93.022,"Mg":88.979,"Si":85.582,"S":82.662,"Ar":77.837,"Ca":77.837,"Fe":70.728,"Ni":69.647}},"Pb":{"name":"Lead","rho":11.35,"pT":[0.001,0.0015,0.002,0.0025,0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.0125,0.015,0.0175,0.02,0.0225,0.025,0.0275,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,12.5,15.0,17.5,20.0,25.0,27.5,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,125.0,150.0,175.0,200.0,225.0,250.0,275.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,650.0,700.0,750.0,800.0,850.0,900.0,950.0,1000.0,1500.0,2000.0,2500.0,3000.0,4000.0,5000.0,6000.0,7000.0,8000.0,9000.0,10000.0],"pS":[16.23,19.71,22.64,25.21,27.53,31.64,35.26,38.53,41.54,44.33,46.96,49.44,54.51,59.01,63.08,66.82,70.28,73.5,76.53,79.37,84.6,89.3,93.56,97.44,101.0,104.2,107.1,109.8,112.2,114.5,116.5,118.3,119.9,121.4,126.4,128.3,128.1,126.5,123.8,120.6,117.1,113.5,106.5,100.1,94.48,89.6,85.28,81.46,78.1,75.12,72.49,70.15,68.06,66.19,64.5,62.98,56.93,52.26,48.5,45.37,42.72,40.43,38.43,36.66,33.66,31.2,29.14,27.39,25.87,24.54,23.37,22.32,21.38,20.52,19.75,19.04,18.39,17.79,15.36,13.59,12.24,11.16,9.554,8.932,8.396,7.516,6.825,6.267,5.806,5.42,5.09,4.806,4.558,4.34,4.147,3.974,3.819,3.679,3.552,3.057,2.714,2.463,2.271,2.119,1.996,1.895,1.81,1.677,1.577,1.499,1.438,1.388,1.348,1.314,1.286,1.262,1.242,1.224,1.21,1.197,1.186,1.13,1.12,1.124,1.135,1.161,1.187,1.211,1.233,1.253,1.271,1.288],"pR":[0.0001079,0.0001355,0.0001592,0.0001801,0.000199,0.0002328,0.0002627,0.0002898,0.0003148,0.0003381,0.00036,0.0003807,0.0004288,0.0004728,0.0005138,0.0005523,0.0005887,0.0006235,0.0006568,0.0006889,0.0007499,0.0008074,0.000862,0.0009144,0.0009648,0.001014,0.001061,0.001107,0.001152,0.001196,0.001239,0.001282,0.001324,0.001365,0.001567,0.001763,0.001957,0.002154,0.002353,0.002558,0.002768,0.002985,0.00344,0.003925,0.004439,0.004983,0.005555,0.006155,0.006782,0.007435,0.008113,0.008814,0.009538,0.01028,0.01105,0.01183,0.01602,0.02061,0.02558,0.03091,0.03659,0.04261,0.04896,0.05562,0.06988,0.08532,0.1019,0.1196,0.1384,0.1583,0.1792,0.2011,0.2239,0.2478,0.2727,0.2985,0.3252,0.3528,0.5046,0.678,0.8722,1.086,1.572,1.843,2.132,2.763,3.462,4.227,5.057,5.949,6.901,7.913,8.982,10.11,11.29,12.52,13.8,15.14,16.52,24.14,32.84,42.53,53.12,64.53,76.69,89.55,103.1,131.8,162.6,195.2,229.2,264.6,301.2,338.8,377.3,416.5,456.5,497.1,538.2,579.7,621.7,1056.0,1501.0,1947.0,2390.0,3261.0,4113.0,4947.0,5765.0,6569.0,7361.0,8143.0],"eT":[0.01,0.0125,0.015,0.0175,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.07,0.08,0.09,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.7,0.8,0.9,1.0,1.25,1.5,1.75,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,7.0,8.0,9.0,10.0,12.5,15.0,17.5,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0,1000.0],"eS":[8.428,7.356,6.561,5.945,5.453,4.714,4.182,3.779,3.463,3.208,2.997,2.821,2.67,2.426,2.237,2.087,1.964,1.737,1.583,1.471,1.387,1.269,1.193,1.14,1.102,1.074,1.053,1.037,1.026,1.009,1.0,0.9957,0.9939,0.9966,1.004,1.014,1.024,1.044,1.063,1.08,1.095,1.108,1.12,1.132,1.142,1.16,1.175,1.189,1.201,1.226,1.246,1.262,1.277,1.299,1.318,1.332,1.345,1.356,1.365,1.374,1.381,1.395,1.406,1.415,1.423,1.441,1.455,1.466,1.476,1.491,1.504,1.514,1.523,1.531,1.538,1.544,1.55,1.56,1.568,1.576,1.583],"eR":[0.0008255,0.001143,0.001502,0.001902,0.002339,0.003323,0.004445,0.005695,0.007066,0.008552,0.01015,0.01185,0.01365,0.01752,0.02175,0.02629,0.03113,0.04438,0.05905,0.07492,0.0918,0.128,0.1668,0.2074,0.2494,0.2924,0.3361,0.3804,0.425,0.5149,0.605,0.6949,0.7843,1.004,1.219,1.427,1.629,2.016,2.381,2.728,3.057,3.372,3.673,3.962,4.239,4.762,5.249,5.705,6.133,7.102,7.954,8.713,9.399,10.59,11.61,12.5,13.29,13.99,14.63,15.21,15.74,16.7,17.53,18.28,18.94,20.36,21.53,22.51,23.37,24.8,25.98,26.97,27.83,28.59,29.27,29.88,30.44,31.43,32.29,33.05,33.73],"eY":[0.001191,0.0015,0.00181,0.002121,0.002432,0.003051,0.003664,0.004271,0.004872,0.005467,0.006055,0.006638,0.007214,0.008349,0.009461,0.01055,0.01162,0.01419,0.01664,0.01896,0.02118,0.02533,0.02917,0.03276,0.03614,0.03935,0.04241,0.04536,0.0482,0.05363,0.05877,0.06369,0.06842,0.0796,0.09009,0.1001,0.1096,0.1277,0.1447,0.1608,0.1761,0.1906,0.2045,0.2177,0.2304,0.2543,0.2765,0.297,0.3162,0.3589,0.3955,0.4274,0.4555,0.5028,0.5412,0.5731,0.6002,0.6235,0.6439,0.6618,0.6777,0.7048,0.727,0.7457,0.7617,0.7931,0.8164,0.8343,0.8488,0.8705,0.8862,0.8982,0.9077,0.9153,0.9217,0.9271,0.9317,0.9393,0.9452,0.95,0.9539],"xE":[0.001,0.0015,0.002,0.002484,0.0025343,0.0025856,0.003,0.0030664,0.0033013,0.0035542,0.0036995,0.0038507,0.004,0.005,0.006,0.008,0.01,0.013035,0.015,0.0152,0.015527,0.015861,0.02,0.03,0.04,0.05,0.06,0.08,0.088004,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.8,1.0,1.25,1.5,2.0,3.0,4.0,5.0,6.0,8.0,10.0,15.0,20.0],"xmu":[5210.0,2356.0,1285.0,1397.0,1726.0,2458.0,1965.0,2146.0,1796.0,1585.0,1442.0,1368.0,1251.0,730.4,467.2,228.7,130.6,162.1,111.6,148.5,141.6,154.8,86.36,30.32,14.36,8.041,5.021,2.419,7.683,5.549,2.014,0.9985,0.4031,0.2323,0.1614,0.1248,0.0887,0.07102,0.05876,0.05222,0.04606,0.04234,0.04197,0.04272,0.04391,0.04675,0.04972,0.05658,0.06206],"xen":[5197.0,2344.0,1274.0,1366.0,1682.0,2390.0,1913.0,2090.0,1748.0,1546.0,1405.0,1335.0,1221.0,712.4,454.6,220.7,124.7,129.1,91.0,113.1,108.3,118.0,68.99,25.36,12.11,6.74,4.149,1.916,2.16,1.976,1.056,0.587,0.2455,0.137,0.09128,0.06819,0.04644,0.03654,0.02988,0.0264,0.0236,0.02322,0.02449,0.026,0.02744,0.02989,0.03181,0.03478,0.03595],"lam":{"H":184.692,"He":134.883,"C":110.432,"N":106.904,"O":103.843,"Ne":98.728,"Mg":94.56,"Si":91.053,"S":88.032,"Ar":83.032,"Ca":83.032,"Fe":75.641,"Ni":74.515}},"Si":{"name":"Silicon","rho":2.33,"pT":[0.001,0.0015,0.002,0.0025,0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.0125,0.015,0.0175,0.02,0.0225,0.025,0.0275,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,12.5,15.0,17.5,20.0,25.0,27.5,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,125.0,150.0,175.0,200.0,225.0,250.0,275.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,650.0,700.0,750.0,800.0,850.0,900.0,950.0,1000.0,1500.0,2000.0,2500.0,3000.0,4000.0,5000.0,6000.0,7000.0,8000.0,9000.0,10000.0],"pS":[116.9,139.3,158.3,175.0,190.3,217.4,241.4,263.3,283.4,302.2,319.9,336.6,368.6,396.1,419.9,440.8,459.1,475.1,489.0,501.1,520.4,534.2,543.3,548.5,550.7,550.4,548.0,544.2,539.2,533.3,526.7,519.8,512.6,505.3,469.5,437.9,411.3,388.9,369.9,353.5,339.1,326.3,304.5,286.2,270.6,256.9,245.4,235.3,226.1,217.4,209.1,201.2,193.8,187.2,181.1,175.4,152.4,135.5,122.3,111.8,103.1,95.86,89.68,84.33,75.54,68.6,62.96,58.28,54.31,50.91,47.95,45.36,43.06,41.01,39.16,37.5,35.98,34.59,29.13,25.29,22.43,20.2,16.95,15.73,14.69,13.02,11.73,10.7,9.856,9.157,8.564,8.056,7.614,7.227,6.885,6.581,6.308,6.061,5.838,4.974,4.383,3.954,3.628,3.371,3.165,2.995,2.853,2.63,2.462,2.333,2.23,2.147,2.079,2.022,1.975,1.934,1.899,1.87,1.844,1.821,1.801,1.696,1.666,1.661,1.668,1.692,1.72,1.746,1.77,1.792,1.812,1.83],"pR":[1.34e-05,1.728e-05,2.064e-05,2.364e-05,2.638e-05,3.128e-05,3.564e-05,3.961e-05,4.326e-05,4.668e-05,4.989e-05,5.294e-05,6.002e-05,6.656e-05,7.268e-05,7.849e-05,8.404e-05,8.939e-05,9.458e-05,9.963e-05,0.0001094,0.0001189,0.0001282,0.0001373,0.0001464,0.0001555,0.0001646,0.0001737,0.000183,0.0001923,0.0002017,0.0002113,0.000221,0.0002308,0.0002821,0.0003373,0.0003963,0.0004588,0.0005247,0.0005939,0.0006661,0.0007413,0.0009001,0.00107,0.001249,0.001439,0.001638,0.001846,0.002063,0.002289,0.002523,0.002767,0.00302,0.003283,0.003555,0.003835,0.005369,0.007112,0.009057,0.0112,0.01353,0.01605,0.01874,0.02162,0.0279,0.03485,0.04247,0.05073,0.05962,0.06914,0.07926,0.08999,0.1013,0.1132,0.1257,0.1387,0.1524,0.1665,0.2456,0.338,0.4432,0.5608,0.8322,0.9854,1.15,1.512,1.918,2.365,2.852,3.379,3.944,4.546,5.185,5.859,6.568,7.311,8.088,8.897,9.737,14.4,19.77,25.79,32.4,39.55,47.21,55.34,63.9,82.19,101.9,122.7,144.7,167.5,191.2,215.6,240.6,266.2,292.3,318.9,345.8,373.1,400.7,688.4,986.5,1287.0,1588.0,2183.0,2770.0,3347.0,3915.0,4477.0,5032.0,5581.0],"eT":[0.01,0.0125,0.015,0.0175,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.055,0.06,0.07,0.08,0.09,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.7,0.8,0.9,1.0,1.25,1.5,1.75,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,7.0,8.0,9.0,10.0,12.5,15.0,17.5,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0,450.0,500.0,550.0,600.0,700.0,800.0,900.0,1000.0],"eS":[16.89,14.32,12.51,11.15,10.1,8.556,7.48,6.682,6.067,5.576,5.175,4.842,4.559,4.107,3.761,3.487,3.265,2.859,2.583,2.385,2.236,2.028,1.892,1.797,1.729,1.677,1.638,1.608,1.585,1.551,1.529,1.516,1.507,1.5,1.502,1.509,1.518,1.538,1.558,1.575,1.591,1.605,1.618,1.629,1.639,1.657,1.672,1.685,1.697,1.721,1.74,1.756,1.769,1.791,1.809,1.824,1.837,1.848,1.858,1.866,1.874,1.888,1.9,1.91,1.919,1.937,1.952,1.964,1.975,1.992,2.006,2.018,2.029,2.038,2.046,2.053,2.06,2.072,2.082,2.091,2.099],"eR":[0.0003461,0.0005074,0.0006946,0.0009065,0.001142,0.001682,0.002308,0.003016,0.003802,0.004661,0.005592,0.00659,0.007653,0.009964,0.01251,0.01526,0.01822,0.02642,0.03561,0.04566,0.05646,0.07991,0.1054,0.1323,0.1606,0.1897,0.2197,0.2502,0.2812,0.3444,0.4086,0.4734,0.5386,0.7022,0.8652,1.027,1.188,1.503,1.812,2.115,2.412,2.704,2.991,3.273,3.551,4.095,4.624,5.139,5.642,6.849,7.992,9.078,10.11,12.05,13.83,15.48,17.02,18.47,19.82,21.1,22.31,24.55,26.59,28.46,30.19,34.0,37.26,40.1,42.62,46.94,50.56,53.67,56.39,58.82,61.01,62.99,64.82,68.07,70.9,73.41,75.67],"eY":[0.0002289,0.000278,0.0003252,0.0003709,0.0004151,0.0005,0.0005807,0.0006579,0.0007322,0.0008038,0.0008731,0.0009403,0.001006,0.001131,0.001251,0.001366,0.001476,0.001737,0.001981,0.002212,0.002433,0.002852,0.003249,0.003631,0.004003,0.004368,0.004728,0.005085,0.005441,0.006148,0.006855,0.007564,0.008275,0.01007,0.0119,0.01376,0.01565,0.01949,0.0234,0.02736,0.03134,0.03535,0.03937,0.0434,0.04742,0.05546,0.06344,0.07136,0.07919,0.09833,0.1168,0.1345,0.1514,0.1832,0.2123,0.2391,0.2638,0.2865,0.3077,0.3273,0.3457,0.3789,0.4083,0.4344,0.458,0.5076,0.5474,0.5803,0.6079,0.652,0.6859,0.7129,0.735,0.7535,0.7692,0.7828,0.7946,0.8144,0.8302,0.8433,0.8542],"xE":[0.001,0.0015,0.0018389,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.06,0.08,0.1,0.15,0.2,0.3,0.4,0.5,0.6,0.8,1.0,1.25,1.5,2.0,3.0,4.0,5.0,6.0,8.0,10.0,15.0,20.0],"xmu":[1570.0,535.5,3192.0,2777.0,978.4,452.9,245.0,147.0,64.68,33.89,10.34,4.464,1.436,0.7012,0.4385,0.3207,0.2228,0.1835,0.1448,0.1275,0.1082,0.09614,0.08748,0.08077,0.07082,0.06361,0.05688,0.05183,0.0448,0.03678,0.0324,0.02967,0.02788,0.02574,0.02462,0.02352,0.02338],"xen":[1567.0,533.1,3059.0,2669.0,951.6,442.7,240.0,143.9,63.13,32.89,9.794,4.076,1.164,0.4782,0.243,0.1434,0.06896,0.04513,0.03086,0.02905,0.02932,0.02968,0.02971,0.02951,0.02875,0.02778,0.02652,0.02535,0.02345,0.02101,0.01963,0.01878,0.01827,0.01773,0.01753,0.01746,0.01757],"lam":{"H":99.863,"He":56.511,"C":40.253,"N":38.177,"O":36.427,"Ne":33.605,"Mg":31.399,"Si":29.605,"S":28.105,"Ar":25.71,"Ca":25.71,"Fe":22.369,"Ni":21.879}}},"trap":{"EE":[0.04,0.07,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0],"EP":[0.1,0.2,0.3,0.5,0.7,1.0,1.5,2.0,3.0,4.0,5.0,6.0,7.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,60.0,70.0,80.0,90.0,100.0,125.0,150.0,175.0,200.0,250.0,300.0,350.0,400.0],"orbits":{"ISS (420 km, 51.6\u00b0)":{"e":[362760.0,278030.0,213660.0,71583.0,26753.0,11058.0,4909.8,2946.1,1912.9,1385.1,853.26,570.99,384.23,258.79,174.72,119.28,81.57,48.401,29.788,11.351,4.14,1.3589,0.45075,0.11089,0.02303,0.0,0.0],"p":[6697.7,4894.9,3746.6,2402.3,1713.4,1162.6,753.02,520.42,324.43,217.94,167.56,133.09,112.87,79.433,60.066,51.399,46.844,43.185,40.338,37.783,35.471,33.369,29.554,26.079,23.095,20.382,18.033,13.247,9.8328,7.3513,5.532,3.2104,1.8889,1.1198,0.66676]},"Sun-synchronous (800 km, 98.6\u00b0)":{"e":[942390.0,753630.0,605170.0,254280.0,111030.0,51664.0,26663.0,18310.0,13008.0,9885.0,6380.3,4120.0,2682.2,1758.1,1156.1,773.09,518.97,308.43,187.59,68.788,22.86,6.7532,1.843,0.40984,0.063334,0.00084846,0.0],"p":[23219.0,12354.0,7799.6,3895.9,2485.4,1610.8,1075.9,803.9,583.25,461.0,395.83,348.95,317.71,259.22,216.13,192.52,179.5,168.01,159.44,151.46,144.0,137.01,124.13,111.88,101.0,90.905,81.93,62.872,48.472,37.511,29.127,17.793,10.937,6.7568,4.1878]},"GPS-like MEO (20 200 km, 55\u00b0)":{"e":[35042000.0,27951000.0,22400000.0,13346000.0,8632600.0,6052100.0,4255000.0,3257300.0,2499500.0,1986700.0,1345200.0,826780.0,510530.0,314110.0,193360.0,120750.0,75533.0,45725.0,27683.0,9595.0,2745.8,663.44,107.78,12.361,0.87939,0.0,0.0],"p":[23875000.0,12789000.0,7354000.0,2533500.0,924290.0,201970.0,19668.0,1956.5,86.634,3.8667,0.42387,0.073351,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"GEO (35 786 km, 0\u00b0)":{"e":[42375000.0,34753000.0,28501000.0,13945000.0,7438400.0,4325600.0,2515400.0,1697600.0,1145700.0,793400.0,400590.0,198160.0,98023.0,55609.0,31547.0,15957.0,8071.6,4843.8,2906.8,1213.7,365.8,96.677,3.2022,0.0,0.0,0.0,0.0],"p":[4134900.0,925060.0,337600.0,51215.0,8512.7,504.66,4.2713,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"GTO (250 \u00d7 35 786 km, 27\u00b0)":{"e":[55557000.0,45283000.0,36942000.0,19234000.0,11140000.0,7146800.0,4659400.0,3354500.0,2436100.0,1847400.0,1157800.0,683840.0,409000.0,253450.0,157670.0,98004.0,61444.0,37760.0,23260.0,8532.5,2663.1,725.98,156.73,31.954,6.3566,1.1344,0.13787],"p":[29540000.0,15995000.0,10054000.0,4485700.0,2288000.0,969810.0,305340.0,115010.0,39982.0,17611.0,10467.0,6542.8,4570.7,1877.0,709.91,409.27,306.25,237.53,208.74,184.9,164.9,147.92,126.13,108.51,93.659,81.331,70.745,51.118,37.148,27.133,19.911,11.565,6.762,3.976,2.3507]}}},"sep":{"Oct 1989":[102753196566.17552,38958058539.34386,19307080421.78602,4239318492.8628097,1769471193.7246823,1210623621.0882204,459755589.48081553],"Halloween 2003":[64996492657.014915,27310980161.57907,15730003998.395992,3854578958.730689,1260011258.866216,664628971.7745285,161254385.13827038],"Sep 2017":[14330208787.063065,3883360545.0955877,1935654367.4557588,511398737.458659,206375339.6590081,137056876.70790792,48245487.82356364],"May 2024":[10479973907.905407,844799086.3514886,191385880.9803538,26202357.384079043,10156239.04489821,7315741.9713466065,2424627.6527324417]},"sepE":[1,5,10,30,50,60,100],"gcr":{"H":[1,1,1.0],"He":[2,4,0.09],"C":[6,12,0.0021333333333333334],"N":[7,14,0.0006066666666666667],"O":[8,16,0.0019766666666666665],"Ne":[10,20,0.000331],"Mg":[12,24,0.0004133333333333333],"Si":[14,28,0.0003333333333333333],"S":[16,32,6.3e-05],"Ar":[18,40,2.66e-05],"Ca":[20,40,4.146666666666667e-05],"Fe":[26,56,0.00019566666666666666],"Ni":[28,59,9.866666666666667e-06]},"ddr2":{"bits":1073741824,"pts":[[1.9,0,1500000.0],[6.3,20,2000000.0],[6.6,16,500000.0],[23.4,1161,1044600.0],[25.8,9718,4000000.0],[46.7,4520,200000.0]]}};
+
+// Radiation transport teaching model (mirrors rad_core.py). Needs DD (dose_data.js).
+const MEVG_GY=1.602176634e-10;
+function interp(x,xs,ys){const n=xs.length;if(x<=xs[0])return ys[0];if(x>=xs[n-1])return ys[n-1];let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(xs[m]>x)hi=m;else lo=m;}const t=(x-xs[lo])/(xs[hi]-xs[lo]);return ys[lo]+t*(ys[hi]-ys[lo]);}
+const LG={};function lg(a){return a.map(v=>Math.log(Math.max(v,1e-300)));}
+function lcache(m,k){const key=m+k;if(!LG[key])LG[key]=lg(DD.mat[m][k]);return LG[key];}
+function lli(m,kx,ky,x){return Math.exp(interp(Math.log(x),lcache(m,kx),lcache(m,ky)));}
+const S_p=(m,E)=>lli(m,'pT','pS',E), R_p=(m,E)=>lli(m,'pT','pR',E);
+const E_from_R=(m,R)=>R>0?lli(m,'pR','pT',Math.max(R,1e-12)):0;
+const S_e=(m,E)=>lli(m,'eT','eS',E), Y_e=(m,E)=>lli(m,'eT','eY',E);
+const MU=(m,E,en)=>lli(m,'xE',en?'xen':'xmu',E);
+function R_kp(E){const n=1.265-0.0954*Math.log(Math.max(E,1e-6));return E<2.5?0.412*Math.pow(E,n):0.530*E-0.106;}
+const KPE=[],KPR=[];for(let i=0;i<600;i++){const e=Math.pow(10,-3+4.5*i/599);KPE.push(e);KPR.push(R_kp(e));}
+function E_from_Rkp(R){if(R<=KPR[0])return 0;return interp(R,KPR,KPE);}
+function logspace(a,b,n){const o=[];for(let i=0;i<n;i++)o.push(Math.pow(10,a+(b-a)*i/(n-1)));return o;}
+function trapz(y,x){let s=0;for(let i=1;i<x.length;i++)s+=0.5*(y[i]+y[i-1])*(x[i]-x[i-1]);return s;}
+function gradient(f,x){const n=f.length,g=new Array(n);g[0]=(f[1]-f[0])/(x[1]-x[0]);g[n-1]=(f[n-1]-f[n-2])/(x[n-1]-x[n-2]);
+  for(let i=1;i<n-1;i++){const hd=x[i]-x[i-1],hs=x[i+1]-x[i];g[i]=(hd*hd*f[i+1]-hs*hs*f[i-1]+(hs*hs-hd*hd)*f[i])/(hs*hd*(hd+hs));}return g;}
+function diffFromInt(E,F){const lE=E.map(Math.log),lF=F.map(v=>Math.log(Math.max(v,1e-300)));const s=gradient(lF,lE);return E.map((e,i)=>-s[i]*Math.max(F[i],1e-300)/e);}
+function intInterp(Eg,Fg,E){const lE=Eg.map(Math.log),lF=Fg.map(v=>Math.log(Math.max(v,1e-300)));const n=Eg.length;const sl=(lF[n-1]-lF[n-2])/(lE[n-1]-lE[n-2]);
+  return E.map(e=>e>Eg[n-1]?Math.exp(lF[n-1]+sl*(Math.log(e)-lE[n-1])):Math.exp(interp(Math.log(e),lE,lF)));}
+// proton dose (Gy) at centre of a sphere of shield t (g/cm2); E,f: differential omni fluence per MeV
+function doseProtons(E,f,t,sh,tg,nuc=true){const lE=E.map(Math.log),lf=f.map(v=>Math.log(Math.max(v,1e-300)));
+  const Tr=logspace(-2,Math.log10(E[E.length-1]),500);const w=Tr.map(tr=>{const T0=E_from_R(sh,R_p(sh,tr)+t);
+    const fv=(T0>=E[0]&&T0<=E[E.length-1])?Math.exp(interp(Math.log(Math.max(T0,1e-6)),lE,lf)):0;return fv*S_p(sh,T0)/S_p(sh,tr)*S_p(tg,tr);});
+  return trapz(w,Tr)*(nuc?Math.exp(-t/DD.mat[sh].lam.H):1)*MEVG_GY;}
+function doseElectrons(E,f,t,sh,tg){const De=trapz(E.map((e,i)=>{const res=R_kp(e)-t;if(res<=0)return 0;const Er=E_from_Rkp(res);return Er>1e-3?f[i]*S_e(tg,Math.max(Er,1e-2)):0;}),E)*MEVG_GY;
+  const Db=0.5*trapz(E.map((e,i)=>{const Eg=Math.max(e/3,0.01);return f[i]*e*Y_e(sh,e)*MU(tg,Eg,true)*Math.exp(-MU(sh,Eg)*t);}),E)*MEVG_GY;return [De,Db];}
+const YR=3.156e7;
+function orbitDose(name,t,sh,years){const o=DD.trap.orbits[name];const EE=DD.trap.EE,EP=DD.trap.EP;
+  const EF=logspace(Math.log10(EE[0]),Math.log10(EE[EE.length-1]),300);const lEE=EE.map(Math.log),lFe=o.e.map(v=>Math.log(Math.max(v,1e-30)));const Fe=EF.map(e=>Math.exp(interp(Math.log(e),lEE,lFe)));const fe=diffFromInt(EF,Fe).map(v=>v*YR*years),fp=diffFromInt(EP,o.p.map(v=>Math.max(v,1e-30))).map(v=>v*YR*years);
+  const [De,Db]=doseElectrons(EF,fe,t,sh,'Si');const Dp=doseProtons(EP,fp,t,sh,'Si');return {e:De*100,b:Db*100,p:Dp*100,tot:(De+Db+Dp)*100};}
+function sepSpectrum(name){const EF=logspace(0,3,200);const Fi=intInterp(DD.sepE,DD.sep[name],EF);return [EF,diffFromInt(EF,Fi)];}
+function sepDose(name,t,sh){const [EF,f]=sepSpectrum(name);return doseProtons(EF,f,t,sh,'Si')*100;}
+// GCR force field (Vos & Potgieter 2015 LIS)
+function lis(T){const Tm=0.938272;const b2=1-Math.pow(Tm/(T+Tm),2);return 2.70*Math.pow(T,1.12)/b2*Math.pow((T+0.67)/1.67,-3.93);}
+function gcrJ(phi,ion,T){const [Z,A,ab]=DD.gcr[ion];const P=phi*Z/A,m=938.272;return lis((T+P)/1e3)*T*(T+2*m)/((T+P)*(T+P+2*m))*ab*1e-4;}
+function zeff(Z,T){const g=1+T/931.494,b=Math.sqrt(1-1/(g*g));return Z*(1-Math.exp(-125*b*Math.pow(Z,-2/3)));}
+function letSpectrum(phi,t,sh,L){const Tr=logspace(-1,5,900);const F=new Array(L.length).fill(0);
+  for(const ion in DD.gcr){const [Z,A]=DD.gcr[ion];const att=Math.exp(-t/DD.mat[sh].lam[ion]);
+    const ph=[],LET=[];for(const tr of Tr){const T0=E_from_R(sh,(R_p(sh,tr)*A/(Z*Z)+t)*Z*Z/A);const ok=T0<1e5;
+      ph.push(ok?gcrJ(phi,ion,Math.min(T0,1e5))*S_p(sh,Math.min(T0,1e5))/S_p(sh,tr)*4*Math.PI*86400*att:0);LET.push(S_p('Si',tr)*Math.pow(zeff(Z,tr),2)/1000);}
+    for(let i=0;i<L.length;i++)F[i]+=trapz(ph.map((p,k)=>LET[k]>L[i]?p:0),Tr);}
+  return F;}
+function weibull(L,L0,W,s,sig){return L>L0?sig*(1-Math.exp(-Math.pow((L-L0)/W,s))):0;}
+function seeRate(L,F,L0,W,s,sig){const d=gradient(F,L).map(v=>-v);return 0.5*trapz(L.map((l,i)=>weibull(l,L0,W,s,sig)*d[i]),L);}
+function Q60(L){return L<10?1:(L<=100?0.32*L-2.2:300/Math.sqrt(L));}
+// SEP dose equivalent (Sv) at `body` g/cm2 of tissue behind t g/cm2 of shield material sh
+function sepH(name,t,sh,body=5){let EF,Fi;if(name==='Aug 1972 (King fit)'){EF=logspace(0,3.3,300);Fi=EF.map(e=>e>=10?7.9e9*Math.exp((30-e)/26.5):7.9e9*Math.exp(20/26.5)*Math.pow(e/10,-1));}
+  else{EF=logspace(0,3.3,300);Fi=intInterp(DD.sepE,DD.sep[name],EF);}const f=diffFromInt(EF,Fi);const lE=EF.map(Math.log),lf=f.map(v=>Math.log(Math.max(v,1e-300)));
+  const Tr=logspace(-1,Math.log10(EF[EF.length-1]),600);let D=[],H=[];
+  for(const tr of Tr){const T1=E_from_R('H2O',R_p('H2O',tr)+body),T0=E_from_R(sh,R_p(sh,T1)+t);const jac=S_p(sh,T0)/S_p(sh,T1)*S_p('H2O',T1)/S_p('H2O',tr);
+    const fv=(T0>=EF[0]&&T0<=EF[EF.length-1])?Math.exp(interp(Math.log(Math.max(T0,1e-6)),lE,lf)):0;const S=S_p('H2O',tr);D.push(fv*jac*S);H.push(fv*jac*S*Q60(S*0.1));}
+  const att=Math.exp(-t/DD.mat[sh].lam.H-body/DD.mat.H2O.lam.H);return [trapz(D,Tr)*att*MEVG_GY,trapz(H,Tr)*att*MEVG_GY];}
+// Bragg curve of a monoenergetic proton beam
+function bragg(E0,m,dz){const R0=R_p(m,E0);dz=dz||R0/400;const z=[],S=[];for(let x=0;x<R0*1.15;x+=dz){const Rr=R0-x;const E=Rr>0?E_from_R(m,Rr):0;z.push(x);S.push(Rr>0?S_p(m,Math.max(E,1e-3))*Math.exp(-x/DD.mat[m].lam.H):0);}
+  const sig=0.012*R0,k=[];for(let u=-4*sig;u<=4*sig+dz/2;u+=dz)k.push(Math.exp(-u*u/(2*sig*sig)));const ks=k.reduce((a,b)=>a+b,0);const h=(k.length-1)>>1;
+  const D=z.map((_,i)=>{let s=0;for(let j=0;j<k.length;j++){const q=i+j-h;const v=q<0?S[0]:(q>=S.length?0:S[q]);s+=k[j]*v;}return s/ks;});return {z,S,D,R0};}
+
+
+// shared helpers: retina-safe canvas plotting, predict-then-check, unit bubbles
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function setupCanvas(c){
+  if(!c.dataset.h) c.dataset.h=c.getAttribute('height')||300;
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=+c.dataset.h;
+  c.style.height=h+'px'; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g,w,h};
+}
+// axes helper: returns mapping funcs
+function axes(g,w,h,o){
+  const m={l:o.ml||56,r:o.mr||16,t:o.mt||14,b:o.mb||40};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(w-m.l-m.r);
+  const Y=y=>h-m.b-(y-o.y0)/(o.y1-o.y0)*(h-m.t-m.b);
+  g.clearRect(0,0,w,h);
+  g.font='12px "JetBrains Mono",monospace'; g.lineWidth=1;
+  const ticks=(a,b,n)=>{const s=niceStep((b-a)/n);const out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)out.push(+v.toFixed(10));return out;};
+  g.strokeStyle=css('--grid'); g.fillStyle=css('--muted');
+  ticks(o.x0,o.x1,o.nx||8).forEach(v=>{g.beginPath();g.moveTo(X(v),m.t);g.lineTo(X(v),h-m.b);g.stroke();g.textAlign='center';g.fillText((o.fx||String)(v),X(v),h-m.b+16);});
+  ticks(o.y0,o.y1,o.ny||5).forEach(v=>{g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(w-m.r,Y(v));g.stroke();g.textAlign='right';g.fillText((o.fy||String)(v),m.l-6,Y(v)+4);});
+  g.fillStyle=css('--ink2'); g.font='13px "Atkinson Hyperlegible",sans-serif';
+  if(o.xl){g.textAlign='center';g.fillText(o.xl,(m.l+w-m.r)/2,h-6);}
+  if(o.yl){g.save();g.translate(13,(m.t+h-m.b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(o.yl,0,0);g.restore();}
+  return {X,Y,m};
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
+function line(g,xs,ys,X,Y,col,lw){g.strokeStyle=col;g.lineWidth=lw||1.5;g.beginPath();let on=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(y==null||isNaN(y)){on=false;continue;}if(!on){g.moveTo(X(xs[i]),Y(y));on=true;}else g.lineTo(X(xs[i]),Y(y));}g.stroke();}
+// predict-then-check: <div class="predict" data-answer="b" data-why="..."> with .opt[data-k]
+function wirePredicts(){
+  document.querySelectorAll('.predict').forEach(p=>{
+    const fb=p.querySelector('.fb');
+    p.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      p.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      const ok=o.dataset.k===p.dataset.answer; o.classList.add(ok?'right':'wrong');
+      fb.style.display='block'; fb.innerHTML=(ok?'<span class="ok">Yes.</span> ':'<span class="warn">Not quite.</span> ')+p.dataset.why;
+      if(p.dataset.unlock) document.querySelectorAll(p.dataset.unlock).forEach(e=>e.style.display='');
+    }));
+  });
+}
+// tap-to-translate units: <span class="u" data-t="...">
+function wireUnits(){
+  let open=null;
+  document.addEventListener('click',e=>{
+    const u=e.target.closest('.u');
+    if(open){open.remove();open=null;}
+    if(!u)return;
+    const b=document.createElement('div');b.className='bubble';b.innerHTML=u.dataset.t;document.body.appendChild(b);
+    const r=u.getBoundingClientRect();const bw=Math.min(300,window.innerWidth-20);b.style.maxWidth=bw+'px';
+    let x=r.left+window.scrollX;if(x+bw>window.innerWidth-10)x=window.innerWidth-10-bw;
+    b.style.left=Math.max(10,x)+'px';b.style.top=(r.bottom+window.scrollY+8)+'px';open=b;e.stopPropagation();
+  });
+}
+function fmt(x,d){return (x==null||isNaN(x))?'—':(+x).toFixed(d==null?1:d);}
+function copyText(t,btn){navigator.clipboard?.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=o,1500);}).catch(()=>{prompt('Copy your results:',t);});}
+
+// ---- slider + number pairing. Markup: <div class="ctl" data-unit="yr" data-dec="2"><span class="lab">Label</span><input type="range" ...><span class="hint" id="..."></span></div>
+function pairControls(root){
+  (root||document).querySelectorAll('.ctl').forEach(ctl=>{
+    const r=ctl.querySelector('input[type=range]'); if(!r||ctl.dataset.paired) return; ctl.dataset.paired=1;
+    const lab=ctl.querySelector('.lab'); const top=document.createElement('div'); top.className='top';
+    ctl.insertBefore(top,ctl.firstChild); if(lab) top.appendChild(lab);
+    const val=document.createElement('span'); val.className='val';
+    const n=document.createElement('input'); n.type='number'; n.className='num'; n.min=r.min; n.max=r.max; n.step=r.step||'any';
+    n.setAttribute('aria-label',(lab?lab.textContent:'value')+' (number)'); r.setAttribute('aria-label',(lab?lab.textContent:'value'));
+    val.appendChild(n); if(ctl.dataset.unit){const u=document.createElement('span');u.className='unit';u.textContent=ctl.dataset.unit;val.appendChild(u);} top.appendChild(val);
+    r._num=n; r._dec=ctl.dataset.dec;
+    const fromNum=()=>{let v=parseFloat(n.value); if(isNaN(v)) return; v=Math.min(+r.max,Math.max(+r.min,v)); r.value=v; paint(r); r.dispatchEvent(new Event('input',{bubbles:true}));};
+    n.addEventListener('change',fromNum); n.addEventListener('keydown',e=>{if(e.key==='Enter'){fromNum();n.select();}});
+    r.addEventListener('input',()=>{showNum(r);});
+    showNum(r);
+  });
+}
+function showNum(r){ if(!r._num) {paint(r);return;} const d=r._dec!=null?+r._dec:(String(r.step).includes('.')?String(r.step).split('.')[1].length:0); if(document.activeElement!==r._num) r._num.value=(+r.value).toFixed(d); paint(r); }
+function paint(r){ const p=(r.value-r.min)/(r.max-r.min)*100; r.style.setProperty('--p',p+'%'); }
+function syncControls(){ document.querySelectorAll('input[type=range]').forEach(showNum); }
+
+// Shielding & Dose Calculator
+const $=id=>document.getElementById(id);
+const LOG=[]; function log(s){LOG.push(s);$('summary').textContent=LOG.join('\n');}
+const ORBS=Object.keys(DD.trap.orbits); let ORB=ORBS[3];
+const SHORT=n=>n.split(' (')[0];
+const MATS=['Al','PE','H2O','W','Pb'];
+const COL={e:'#C99700',b:'#5E50D6',p:'#1E9E7A',s:'#C8433E',tot:'#1E2B28'};
+function fmtD(rad){const a=Math.abs(rad);if(a<1e-3)return '≈ 0';return a>=1e6?(rad/1e6).toPrecision(3)+' Mrad':a>=1e3?(rad/1e3).toPrecision(3)+' krad':a>=1?rad.toPrecision(3)+' rad':(rad*1000).toPrecision(3)+' mrad';}
+function thick(t,m){const mm=t/DD.mat[m].rho*10;return t.toPrecision(3)+' g/cm² = '+(mm>=10?(mm/10).toPrecision(3)+' cm':mm.toPrecision(3)+' mm')+' '+DD.mat[m].name.toLowerCase();}
+function logAxes(g,w,h,o){ // log-log axes; o.x0..x1, y0..y1 are log10 values
+  const ax=axes(g,w,h,Object.assign({fx:v=>fmtPow(v),fy:v=>fmtPow(v),nx:6,ny:6},o));return ax;}
+function fmtPow(v){if(Math.abs(v-Math.round(v))>1e-6)return '';const n=Math.round(v);if(n>=0&&n<=3)return String(Math.pow(10,n));if(n<0&&n>=-2)return String(Math.pow(10,n));return '10'+sup(n);}
+function sup(n){return String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
+// ---------- Explorer
+ORBS.forEach(n=>{const c=document.createElement('span');c.className='chip'+(n===ORB?' on':'');c.textContent=n;c.dataset.k=n;$('orb').appendChild(c);});
+$('orb').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;ORB=c.dataset.k;[...$('orb').children].forEach(x=>x.classList.toggle('on',x===c));drawDD();drawD2();});
+MATS.forEach(m=>{for(const s of ['selMat','selMat4']){const o=document.createElement('option');o.value=m;o.textContent=DD.mat[m].name;$(s).appendChild(o);}});
+Object.keys(DD.sep).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n+' (GOES)';$('selSEP').appendChild(o);});
+const TG=[];for(let i=0;i<=36;i++)TG.push(Math.pow(10,-1.3+2.6*i/36));
+let DDC={};
+function curve(orb,m,yrs){const k=orb+m+yrs;if(DDC[k])return DDC[k];const c=TG.map(t=>orbitDose(orb,t,m,yrs));return DDC[k]=c;}
+function sepCurve(n,m){const k='S'+n+m;if(DDC[k])return DDC[k];return DDC[k]=TG.map(t=>sepDose(n,t,m));}
+function drawDD(){const m=$('selMat').value,yrs=+$('sYr').value,t=Math.pow(10,+$('sT').value),sep=$('selSEP').value;
+  const C=curve(ORB,m,yrs);const S=sep?sepCurve(sep,m):null;
+  const {g,w,h}=setupCanvas($('cvDD'));const ax=logAxes(g,w,h,{x0:-1.3,x1:1.3,y0:-1,y1:9,xl:'shield thickness (g/cm²)',yl:'mission dose in silicon (rad)'});
+  const lx=TG.map(Math.log10),L=a=>a.map(v=>v>0?Math.log10(v):null);
+  line(g,lx,L(C.map(c=>c.e)),ax.X,ax.Y,COL.e,1.5);line(g,lx,L(C.map(c=>c.b)),ax.X,ax.Y,COL.b,1.5);line(g,lx,L(C.map(c=>c.p)),ax.X,ax.Y,COL.p,1.5);
+  if(S)line(g,lx,L(S),ax.X,ax.Y,COL.s,2);
+  line(g,lx,L(C.map((c,i)=>c.tot+(S?S[i]:0))),ax.X,ax.Y,COL.tot,2.8);
+  g.strokeStyle=css('--muted');g.setLineDash([4,4]);g.beginPath();g.moveTo(ax.X(Math.log10(t)),ax.m.t);g.lineTo(ax.X(Math.log10(t)),h-ax.m.b);g.stroke();g.setLineDash([]);
+  g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';let y=ax.m.t+14;
+  [['total',COL.tot],['trapped electrons',COL.e],['bremsstrahlung',COL.b],['trapped protons',COL.p]].concat(S?[['solar event',COL.s]]:[]).forEach(([s,c])=>{g.fillStyle=c;g.fillText(s,w-ax.m.r-6,y);y+=15;});
+  const d=orbitDose(ORB,t,m,yrs),sd=sep?sepDose(sep,t,m):0;
+  $('t0t').textContent=thick(t,m);$('t0d').textContent=fmtD(d.tot+sd);$('t0c').textContent=fmtD(d.e)+' / '+fmtD(d.b)+' / '+fmtD(d.p);$('t0s').textContent=sep?fmtD(sd):'—';}
+['sYr','sT'].forEach(id=>$(id).addEventListener('input',drawDD));['selMat','selSEP'].forEach(id=>$(id).addEventListener('change',drawDD));
+$('btnLog0').addEventListener('click',()=>log(`[E] ${SHORT(ORB)}, ${$('sYr').value} yr, ${$('t0t').textContent}: total ${$('t0d').textContent} (e/brems/p ${$('t0c').textContent})${$('selSEP').value?'; + one '+$('selSEP').value+' event: '+$('t0s').textContent:''}`));
+// ---------- Station 1
+let BM='Al';
+['Al','PE','H2O','W','Pb'].forEach(m=>{const c=document.createElement('span');c.className='chip'+(m===BM?' on':'');c.textContent=DD.mat[m].name;c.dataset.k=m;$('bmat').appendChild(c);});
+$('bmat').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;BM=c.dataset.k;[...$('bmat').children].forEach(x=>x.classList.toggle('on',x===c));drawB();});
+function drawB(){const E0=+$('sE').value;const b=bragg(E0,BM);const others=['Al','PE','W'].filter(m=>m!==BM).map(m=>[m,bragg(E0,m)]);
+  const xmax=Math.max(b.R0,...others.map(o=>o[1].R0))*1.2;const ent=b.D[Math.min(5,b.D.length-1)];const mx=Math.max(...b.D);
+  const {g,w,h}=setupCanvas($('cvB'));const ax=axes(g,w,h,{x0:0,x1:xmax,y0:0,y1:Math.ceil(mx/ent+1),xl:'depth (g/cm²)',yl:'dose ÷ entrance dose',fx:v=>+v.toPrecision(3)});
+  others.forEach(([m,o])=>{const e=o.D[Math.min(5,o.D.length-1)];line(g,o.z,o.D.map(v=>v/e),ax.X,ax.Y,css('--grid')==''?'#ccc':'#B8C0BE',1.2);g.fillStyle='#8A9592';g.font='11px sans-serif';g.textAlign='center';g.fillText(DD.mat[m].name,ax.X(o.R0),ax.Y(0.3));});
+  line(g,b.z,b.D.map(v=>v/ent),ax.X,ax.Y,css('--amber'),2.6);
+  const ip=b.D.indexOf(mx);$('t1r').textContent=b.R0.toPrecision(3)+' g/cm²';const cm=b.R0/DD.mat[BM].rho;$('t1c').textContent=cm>=1?cm.toPrecision(3)+' cm':(cm*10).toPrecision(3)+' mm';
+  $('t1s').textContent=S_p(BM,E0).toPrecision(3)+' MeV cm²/g';$('t1p').textContent=(mx/ent).toFixed(1)+' at '+b.z[ip].toPrecision(3)+' g/cm²';}
+$('sE').addEventListener('input',drawB);
+$('btnLog1').addEventListener('click',()=>log(`[1] ${$('sE').value} MeV protons in ${DD.mat[BM].name}: range ${$('t1r').textContent} (${$('t1c').textContent}), S(entry) ${$('t1s').textContent}, peak/entrance ${$('t1p').textContent}`));
+// ---------- Station 2
+function solveT(orb,yrs,allowed){let lo=Math.log10(0.02),hi=Math.log10(50);const f=l=>orbitDose(orb,Math.pow(10,l),'Al',yrs).tot-allowed;if(f(lo)<0)return 0.02;if(f(hi)>0)return null;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m;}return Math.pow(10,(lo+hi)/2);}
+function drawD2(){const yrs=+$('sYr').value,tol=+$('sTol').value*1000,rdm=+$('sRDM').value,a=+$('sBox').value;const allowed=tol/rdm;const t=solveT(ORB,yrs,allowed);
+  const C=curve(ORB,'Al',yrs);const {g,w,h}=setupCanvas($('cvD2'));const ax=logAxes(g,w,h,{x0:-1.3,x1:1.3,y0:-1,y1:9,xl:'aluminum (g/cm²)',yl:'mission dose (rad)'});
+  line(g,TG.map(Math.log10),C.map(c=>c.tot>0?Math.log10(c.tot):null),ax.X,ax.Y,css('--ink'),2.4);
+  g.strokeStyle='#C8433E';g.setLineDash([5,4]);g.beginPath();g.moveTo(ax.m.l,ax.Y(Math.log10(allowed)));g.lineTo(w-ax.m.r,ax.Y(Math.log10(allowed)));g.stroke();g.setLineDash([]);
+  g.fillStyle='#C8433E';g.font='12px sans-serif';g.textAlign='left';g.fillText('allowed = failure dose / RDM',ax.m.l+6,ax.Y(Math.log10(allowed))-6);
+  if(t){g.fillStyle=css('--amber');g.beginPath();g.arc(ax.X(Math.log10(Math.max(t,0.05))),ax.Y(Math.log10(allowed)),6,0,7);g.fill();}
+  $('t2a').textContent=fmtD(allowed);$('t2t').textContent=t==null?'> 50 g/cm²':(t<=0.02?'< 0.02 g/cm²':thick(t,'Al'));
+  $('t2m').textContent=t==null?'—':(6*a*a*Math.max(t,0.02)/1000).toPrecision(3)+' kg';}
+['sTol','sRDM','sBox','sYr'].forEach(id=>$(id).addEventListener('input',drawD2));
+$('btnLog2').addEventListener('click',()=>log(`[2] ${SHORT(ORB)}, ${$('sYr').value} yr, part fails at ${$('sTol').value} krad, RDM ${$('sRDM').value}: allowed ${$('t2a').textContent}, needs ${$('t2t').textContent}; ${$('sBox').value} cm box walls ${$('t2m').textContent}`));
+// ---------- Station 3
+const LG3=logspace(-3,2,300);let LSPEC=null,LKEY='';
+function getL(){const k=$('sPhi').value+'|'+$('sSh').value;if(k!==LKEY){LSPEC=letSpectrum(+$('sPhi').value,+$('sSh').value,'Al',LG3);LKEY=k;}return LSPEC;}
+function wpar(){return [+$('wL0').value,+$('wW').value,+$('wS').value,Math.pow(10,+$('wSig').value)];}
+function drawSEE(){const [L0,W,s,sig]=wpar();const bits=DD.ddr2.bits;
+  {const {g,w,h}=setupCanvas($('cvW'));const ax=axes(g,w,h,{x0:0,x1:80,y0:-16,y1:-9,xl:'LET (MeV cm²/mg)',yl:'σ (cm²/bit)',fy:v=>'10'+sup(v),ny:7});
+   const xs=[],ys=[];for(let l=0;l<=80;l+=0.5){xs.push(l);const v=weibull(l,L0,W,s,sig);ys.push(v>0?Math.log10(v):null);}line(g,xs,ys,ax.X,ax.Y,css('--teal'),2.4);
+   let r2=0,n=0;DD.ddr2.pts.forEach(([L,N,F])=>{if(N>0){const sg=N/(bits*F);g.fillStyle=css('--amber');g.beginPath();g.arc(ax.X(L),ax.Y(Math.log10(sg)),5,0,7);g.fill();const m=weibull(L,L0,W,s,sig);r2+=Math.pow(Math.log10(Math.max(m,1e-30))-Math.log10(sg),2);n++;}
+     else{const up=2.3/(bits*F);g.fillStyle=css('--muted');g.beginPath();g.moveTo(ax.X(L)-5,ax.Y(Math.log10(up))-5);g.lineTo(ax.X(L)+5,ax.Y(Math.log10(up))-5);g.lineTo(ax.X(L),ax.Y(Math.log10(up))+4);g.fill();}});
+   $('t3q').textContent=Math.sqrt(r2/n).toFixed(2);}
+  const F=getL();{const {g,w,h}=setupCanvas($('cvL'));const ax=logAxes(g,w,h,{x0:-2,x1:2,y0:-4,y1:5,xl:'LET L (MeV cm²/mg)',yl:'ions above L (cm⁻² day⁻¹)'});
+   line(g,LG3.map(Math.log10),F.map(v=>v>0?Math.log10(v):null),ax.X,ax.Y,css('--amber'),2.4);
+   g.strokeStyle=css('--teal');g.setLineDash([4,4]);g.beginPath();g.moveTo(ax.X(Math.log10(L0)),ax.m.t);g.lineTo(ax.X(Math.log10(L0)),h-ax.m.b);g.stroke();g.setLineDash([]);}
+  const R=seeRate(LG3,F,L0,W,s,sig);$('t3r').textContent=R.toExponential(2)+' per bit per day';const pc=R*bits;$('t3c').textContent=pc.toExponential(2)+'/day (one per '+(1/pc/365.25>=1?(1/pc/365.25).toPrecision(3)+' yr':(1/pc).toPrecision(3)+' days')+')';}
+let t3=null;['wL0','wW','wS','wSig','sPhi','sSh'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(t3);t3=setTimeout(drawSEE,60);}));
+$('btnRep').addEventListener('click',()=>{$('wL0').value=2;$('wW').value=80;$('wS').value=3.5;$('wSig').value=Math.log10(5e-11).toFixed(2);syncControls();drawSEE();});
+$('btnLog3').addEventListener('click',()=>{const [L0,W,s,sig]=wpar();log(`[3] Weibull L0=${L0}, W=${W}, s=${s}, sigma_sat=${sig.toExponential(2)} (rms ${$('t3q').textContent} dex); phi=${$('sPhi').value} MV, ${$('sSh').value} g/cm2 Al: ${$('t3r').textContent}; 1 Gbit: ${$('t3c').textContent}`);});
+// ---------- Station 4
+const EVS=['Aug 1972 (King fit)','Oct 1989','Halloween 2003','Sep 2017'];let EV=EVS[1];
+EVS.forEach(n=>{const c=document.createElement('span');c.className='chip'+(n===EV?' on':'');c.textContent=n;c.dataset.k=n;$('sev').appendChild(c);});
+$('sev').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;EV=c.dataset.k;[...$('sev').children].forEach(x=>x.classList.toggle('on',x===c));drawS();});
+const T4=[];for(let i=0;i<=30;i++)T4.push(Math.pow(10,-0.5+2.2*i/30));const HC={};
+function hcurve(ev,m){const k=ev+m;if(!HC[k])HC[k]=T4.map(t=>sepH(ev,t,m)[1]*1e3);return HC[k];}
+function drawS(){const m=$('selMat4').value,t=Math.pow(10,+$('s4T').value);const {g,w,h}=setupCanvas($('cvS'));const ax=logAxes(g,w,h,{x0:-0.5,x1:1.7,y0:0,y1:4.5,xl:'shield thickness (g/cm²)',yl:'dose equivalent (mSv)'});
+  const lx=T4.map(Math.log10);if(m!=='Al')line(g,lx,hcurve(EV,'Al').map(v=>v>0?Math.log10(v):null),ax.X,ax.Y,'#B8C0BE',1.6);
+  line(g,lx,hcurve(EV,m).map(v=>v>0?Math.log10(v):null),ax.X,ax.Y,css('--amber'),2.6);
+  g.strokeStyle='#C8433E';g.setLineDash([5,4]);g.beginPath();g.moveTo(ax.m.l,ax.Y(Math.log10(250)));g.lineTo(w-ax.m.r,ax.Y(Math.log10(250)));g.stroke();
+  g.strokeStyle=css('--muted');g.beginPath();g.moveTo(ax.X(Math.log10(t)),ax.m.t);g.lineTo(ax.X(Math.log10(t)),h-ax.m.b);g.stroke();g.setLineDash([]);
+  g.fillStyle='#C8433E';g.font='12px sans-serif';g.textAlign='right';g.fillText('250 mSv per-event limit',w-ax.m.r-6,ax.Y(Math.log10(250))-6);if(m!=='Al'){g.fillStyle='#8A9592';g.fillText('gray: same event behind aluminum',w-ax.m.r-6,ax.m.t+14);}
+  const [D,H]=sepH(EV,t,m);$('t4t').textContent=thick(t,m);$('t4d').textContent=(D*1e3).toPrecision(3)+' mGy';$('t4h').textContent=(H*1e3).toPrecision(3)+' mSv';$('t4l').textContent=H*1e3>250?'over by ×'+(H*1e3/250).toFixed(1):'below ('+(H*1e3/250*100).toFixed(0)+'%)';}
+$('s4T').addEventListener('input',drawS);$('selMat4').addEventListener('change',drawS);
+$('btnLog4').addEventListener('click',()=>log(`[4] ${EV}, ${$('t4t').textContent}: ${$('t4d').textContent}, ${$('t4h').textContent} (${$('t4l').textContent})`));
+$('btnCopy').addEventListener('click',e=>copyText($('summary').innerText,e.target));
+$('btnClear').addEventListener('click',()=>{LOG.length=0;$('summary').textContent='Nothing recorded yet.';});
+pairControls(); wirePredicts(); wireUnits(); drawDD(); drawB(); drawD2(); drawSEE(); drawS();
+let rt=null; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawDD();drawB();drawD2();drawSEE();drawS();},150);});
+
+</script></body></html>

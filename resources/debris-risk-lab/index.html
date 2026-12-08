@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debris Risk Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#EEF2F1;--panel:#FFFFFF;--ink:#1E2B28;--ink2:#3D4C48;--muted:#5E6B68;--line:#D3DCD9;--amber:#C99700;--amber-t:#FFF5CC;--teal:#004E42;--teal-t:#E5F0EE;--red:#C8433E;--violet:#5E50D6;--good:#1E7A4A;--bad:#C8433E;--plotbg:#FBFCFC;--grid:#E1E8E6;--shadow:0 1px 2px rgba(0,40,34,.06),0 4px 14px rgba(0,40,34,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1F1B;--panel:#122B26;--ink:#E8F0EE;--ink2:#C3D2CE;--muted:#93A7A2;--line:#244640;--amber:#FFCD00;--amber-t:#3A3110;--teal:#4FB3A0;--teal-t:#123631;--red:#EE6B66;--violet:#9C92F5;--plotbg:#0F2622;--grid:#21403A;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+header .eyebrow{font:600 12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(34px,6vw,58px)/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.01em;margin:10px 0 10px}
+h2{font:700 26px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em}
+h3{font-size:17px;margin:14px 0 6px}
+.intro{max-width:760px;color:var(--ink2);font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;box-shadow:var(--shadow)}
+.station-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#FFCD00;font:700 15px "JetBrains Mono",monospace;margin-right:10px;vertical-align:middle}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+.mono,.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+canvas{width:100%;display:block;background:var(--plotbg);border-radius:10px;border:1px solid var(--line);touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px;margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);gap:8px}
+.ctl label b{font:600 13.5px "JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:2px 0;cursor:pointer;--p:50%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--amber) 0,var(--amber) var(--p),var(--line) var(--p),var(--line) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--amber)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--teal-t)}
+.ctl .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink2);min-height:34px}
+.ctl .top .lab{line-height:1.25}
+.ctl .top .val{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ctl input.num{width:96px;font:600 14px "JetBrains Mono",ui-monospace,monospace;text-align:right;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ctl input.num:focus{outline:2px solid var(--amber);outline-offset:0}
+.ctl .unit{font:12.5px "JetBrains Mono",monospace;color:var(--muted)}
+.ctl .hint{display:block;font:12.5px "JetBrains Mono",monospace;color:var(--teal);margin-top:-2px}
+.ctl select{width:100%}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+select,button,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--teal);border-color:var(--teal);color:#fff}button:hover{filter:brightness(1.05)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font:600 22px/1.2 "JetBrains Mono",monospace;margin-top:4px}
+.predict{background:var(--amber-t);border-radius:12px;padding:12px 14px;margin:12px 0}
+.predict .q{font-weight:700;margin-bottom:8px}
+.predict .opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict .opt{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14.5px}
+.predict .opt.right{border-color:var(--good);background:rgba(30,142,90,.12)}
+.predict .opt.wrong{border-color:var(--bad);background:rgba(200,67,62,.10)}
+.predict .fb{margin-top:8px;font-size:14.5px;display:none}
+details.math{background:var(--teal-t);border-radius:12px;padding:10px 14px;margin:12px 0}
+details.math summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.eq{display:inline-block;font:500 14.5px/1.4 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 8px;margin:2px 0}
+.yours{white-space:pre-wrap;background:var(--panel);border-radius:9px;padding:8px 12px;margin-top:8px;font:13.5px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.u{border-bottom:1.5px dotted var(--amber);cursor:help;position:relative}
+.bubble{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--panel);padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.note{font-size:13.5px;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.warn{color:var(--bad);font-weight:700}
+footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cheat summary{cursor:pointer;font-weight:600}
+@media (max-width:520px){.panel{padding:14px}.tile .v{font-size:19px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.row label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);margin-right:14px}
+</style><meta name="description" content="Put numbers on meteoroid and orbital-debris risk using today's public satellite catalog, the Grün meteoroid model and the NASA-91 debris model, then compute collision probabilities and size a Whipple shield with NASA's ballistic limit equations..">
+<style>
+#br-sitebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;
+  padding:.5rem clamp(1rem,4vw,2rem);background:#f3f4f6;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,.08);
+  font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:50;margin:0 0 1rem;border-radius:6px}
+#br-sitebar a{color:#2563eb;text-decoration:none}
+#br-sitebar a:hover,#br-sitebar a:focus-visible{text-decoration:underline}
+#br-sitebar span{font-weight:400;opacity:.85}
+@media print{#br-sitebar{display:none}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-163ZQGF3WY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-163ZQGF3WY');</script>
+</head><body>
+<nav id="br-sitebar" aria-label="Site"><a href="../../resources.html">&larr; Teaching Resources</a><span><a href="../../index.html">Benjamin Roulston</a> </span></nav>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Space Environment · Meteoroids &amp; orbital debris · real satellite catalog, flux models, collision probability, shield design</div>
+  <h1>Debris Risk Lab</h1>
+  <p class="intro">How likely is a spacecraft to be hit, by what, and what can you do about it? Tracked objects (bigger than ~10 cm) you can dodge; centimeter-sized debris you can neither track nor stop; millimeter particles you shield against. This lab uses today's public satellite catalog, the Grün meteoroid model and the NASA-91 debris model to put numbers on each of those, then lets you size a Whipple shield with NASA's ballistic limit equations.</p>
+  <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
+    <ul>
+      <li><b>Flux F(≥ d)</b>: number of particles of diameter d or larger crossing 1 m² per year. Model fluxes here are for a randomly tumbling plate; a flux through the cross-section of a body is 4× larger per m² of cross-section.</li>
+      <li><b>Expected number</b> N = F × A × t (area in m², time in years). <b>PNP</b> (probability of no penetration) = e<sup>−N</sup>; P(at least one) = 1 − e<sup>−N</sup>.</li>
+      <li><b>Spatial density</b> n: objects per km³. Impact rate = n × (cross-section) × (relative speed).</li>
+      <li><b>Pc</b>: probability that two objects pass closer than the sum of their radii during one close approach. Operators typically maneuver at Pc ≥ 10⁻⁴.</li>
+      <li><b>Ballistic coefficient</b> B = m/(C<sub>D</sub>A) in kg/m²: high B decays slowly.</li>
+      <li><b>Critical diameter d<sub>c</sub></b>: largest aluminum particle a shield stops without perforation or detached spall of its rear wall.</li>
+    </ul>
+  </details>
+</header>
+
+<section class="panel" id="explorer">
+  <h2>Explorer: what is hitting you?</h2>
+  <p class="sub">Choose an orbit. Top: cumulative flux versus particle size from meteoroids (Grün, with Earth's gravitational focusing and shielding) and orbital debris (NASA-91 model). The square is the flux of objects ≥ 10 cm computed from today's real catalog. Bottom: the catalog's spatial density with your altitude marked.</p>
+  <div class="predict" data-answer="b" data-why="Meteoroids win for the smallest grains (tens of µm) because natural dust is so abundant; human-made debris (paint, slag, fragments) wins above roughly half a millimeter in LEO. Shields are sized for the millimeter-to-centimeter range, where debris dominates in LEO.">
+    <div class="q">In LEO, above roughly what size does human-made debris outnumber meteoroids?</div>
+    <div class="opts"><span class="opt" data-k="a">~1 µm</span><span class="opt" data-k="b">~0.5 mm</span><span class="opt" data-k="c">~10 cm</span><span class="opt" data-k="d">Never: meteoroids always win</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="km" data-dec="0"><span class="lab">Altitude</span><input type="range" id="sH" min="300" max="1500" step="10" value="550"></div>
+    <div class="ctl" data-unit="deg" data-dec="1"><span class="lab">Inclination</span><input type="range" id="sI" min="0" max="110" step="0.5" value="53"></div>
+    <div class="ctl" data-unit="" data-dec="0"><span class="lab">Year</span><input type="range" id="sY" min="1990" max="2040" step="1" value="2027"></div>
+    <div class="ctl" data-unit="SFU" data-dec="0"><span class="lab">Solar flux F10.7 (last year)</span><input type="range" id="sS" min="70" max="220" step="5" value="120"></div>
+  </div>
+  <div class="row"><label>Meteoroid density <select id="selRho"><option value="0.5">0.5 g/cm³</option><option value="1" selected>1 g/cm³</option><option value="2">2 g/cm³</option></select></label></div>
+  <canvas id="cvF" height="360"></canvas>
+  <canvas id="cvN" height="220" style="margin-top:10px"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">≥ 1 mm per m²·yr</div><div class="v" id="e1">—</div></div>
+    <div class="tile"><div class="k">≥ 1 cm per m²·yr</div><div class="v" id="e2">—</div></div>
+    <div class="tile"><div class="k">≥ 10 cm: model / catalog</div><div class="v" id="e3" style="font-size:17px">—</div></div>
+    <div class="tile"><div class="k">Catalog density here</div><div class="v" id="e4" style="font-size:18px">—</div></div>
+  </div>
+  <button id="btnLog0">Record</button>
+</section>
+
+<section class="panel" id="s1">
+  <h2><span class="station-num">1</span>Poisson: will my spacecraft be hit?</h2>
+  <p class="sub">Uses the orbit set in the Explorer. Enter the exposed area and mission length, pick a particle size, and read the expected number of hits and the probability of none. Or set a required PNP and read the particle size your shield must stop.</p>
+  <div class="predict" data-answer="c" data-why="P(≥1) = 1 − e^(−N): for N = 1 it is 63%, not 100%. For N ≪ 1, P ≈ N; at N ~ 1 the approximation fails badly.">
+    <div class="q">If the expected number of hits is N = 1.0, the probability of at least one hit is</div>
+    <div class="opts"><span class="opt" data-k="a">100%</span><span class="opt" data-k="b">50%</span><span class="opt" data-k="c">63%</span><span class="opt" data-k="d">37%</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="m²" data-dec="0"><span class="lab">Exposed area A</span><input type="range" id="pA" min="1" max="1000" step="1" value="30"></div>
+    <div class="ctl" data-unit="yr" data-dec="1"><span class="lab">Mission length t</span><input type="range" id="pT" min="0.5" max="30" step="0.5" value="15"></div>
+    <div class="ctl" data-unit="mm" data-dec="2"><span class="lab">Particle size d (≥)</span><input type="range" id="pD" min="0.1" max="50" step="0.1" value="1"></div>
+    <div class="ctl" data-unit="" data-dec="3"><span class="lab">Required PNP</span><input type="range" id="pP" min="0.5" max="0.999" step="0.001" value="0.95"></div>
+  </div>
+  <canvas id="cvP" height="300"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Expected hits N (≥ d)</div><div class="v" id="p1">—</div></div>
+    <div class="tile"><div class="k">P(no hit) = PNP</div><div class="v" id="p2">—</div></div>
+    <div class="tile"><div class="k">P(at least one)</div><div class="v" id="p3">—</div></div>
+    <div class="tile"><div class="k">Shield must stop d<sub>c</sub> ≥</div><div class="v" id="p4">—</div></div>
+  </div>
+  <button id="btnLog1">Record</button>
+</section>
+
+<section class="panel" id="s2">
+  <h2><span class="station-num">2</span>Conjunction: probability of collision</h2>
+  <p class="sub">A close approach has been predicted. In the encounter plane (perpendicular to the relative velocity) the other object's predicted position is offset from yours by the miss vector, with Gaussian uncertainty σ<sub>x</sub>, σ<sub>z</sub>. Pc is the probability inside the circle of radius R = R<sub>1</sub> + R<sub>2</sub>. Try today's top SOCRATES pass.</p>
+  <div class="predict" data-answer="b" data-why="Pc peaks when the uncertainty is comparable to the miss distance (σ = d/√2 for a round covariance). With a 2 km σ the probability is spread so thin that Pc is low ('dilution'); shrinking σ to ~350 m raises Pc to its maximum, here above 10⁻⁴. Only much better tracking (σ of tens of m) shows the 500 m miss is safe.">
+    <div class="q">Miss 500 m, R = 10 m. Tracking improves σ from 2 km to 300 m. Pc will</div>
+    <div class="opts"><span class="opt" data-k="a">fall</span><span class="opt" data-k="b">rise about 10×</span><span class="opt" data-k="c">stay the same</span><span class="opt" data-k="d">drop to zero</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="m" data-dec="0"><span class="lab">Miss distance d</span><input type="range" id="cD" min="0" max="5000" step="10" value="500"></div>
+    <div class="ctl" data-unit="deg" data-dec="0"><span class="lab">Miss direction in the plane</span><input type="range" id="cA" min="0" max="90" step="1" value="0"></div>
+    <div class="ctl" data-unit="m" data-dec="0"><span class="lab">σ<sub>x</sub> (along the long axis)</span><input type="range" id="cSx" min="5" max="10000" step="5" value="2000"></div>
+    <div class="ctl" data-unit="" data-dec="2"><span class="lab">Aspect σ<sub>z</sub>/σ<sub>x</sub></span><input type="range" id="cAs" min="0.05" max="1" step="0.01" value="1"></div>
+    <div class="ctl" data-unit="m" data-dec="1"><span class="lab">Combined radius R</span><input type="range" id="cR" min="0.5" max="50" step="0.5" value="10"></div>
+    <div class="ctl" data-unit="km/s" data-dec="1"><span class="lab">Relative speed (for the record)</span><input type="range" id="cV" min="0.1" max="15.5" step="0.1" value="11.7"></div>
+  </div>
+  <canvas id="cvC" height="300"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Pc</div><div class="v" id="c1">—</div></div>
+    <div class="tile"><div class="k">Worst case over σ (round)</div><div class="v" id="c2">—</div></div>
+    <div class="tile"><div class="k">Decision at 10⁻⁴</div><div class="v" id="c3" style="font-size:17px">—</div></div>
+  </div>
+  <button id="btnLog2">Record</button>
+</section>
+
+<section class="panel" id="s3">
+  <h2><span class="station-num">3</span>End of life: disposal rules</h2>
+  <p class="sub">LEO: how long until drag removes your spacecraft (Sun cycling through solar maximum and minimum)? If more than 5 years, how much Δv lowers it to an orbit that does decay in time? GEO: how far above the belt must you go, and what does it cost?</p>
+  <div class="predict" data-answer="d" data-why="Lifetime rises roughly 10× for every ~150 km in this range. A dense satellite (B = 100 kg/m²) at 800 km stays about three centuries; the natural cleaning time is far longer than any mission, which is why debris at 800 km persists and why the rules require active disposal there.">
+    <div class="q">A dense satellite (B = 100 kg/m²) is abandoned at 800 km. Roughly how long until it reenters?</div>
+    <div class="opts"><span class="opt" data-k="a">~1 year</span><span class="opt" data-k="b">~5 years</span><span class="opt" data-k="c">~30 years</span><span class="opt" data-k="d">~300 years</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="km" data-dec="0"><span class="lab">End-of-mission altitude (circular)</span><input type="range" id="dH" min="300" max="1000" step="5" value="550"></div>
+    <div class="ctl" data-unit="kg/m²" data-dec="0"><span class="lab">Ballistic coefficient B</span><input type="range" id="dB" min="5" max="200" step="1" value="50"></div>
+    <div class="ctl" data-unit="yr" data-dec="0"><span class="lab">Disposal rule</span><input type="range" id="dR" min="5" max="25" step="20" value="5"></div>
+    <div class="ctl" data-unit="" data-dec="1"><span class="lab">GEO: C<sub>R</sub></span><input type="range" id="gC" min="1" max="2" step="0.1" value="1.5"></div>
+    <div class="ctl" data-unit="m²/kg" data-dec="3"><span class="lab">GEO: area-to-mass A/m</span><input type="range" id="gA" min="0.005" max="0.1" step="0.001" value="0.02"></div>
+  </div>
+  <canvas id="cvD" height="300"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Natural lifetime</div><div class="v" id="d1">—</div></div>
+    <div class="tile"><div class="k">Meets the rule?</div><div class="v" id="d2" style="font-size:17px">—</div></div>
+    <div class="tile"><div class="k">Lower to / Δv (Hohmann)</div><div class="v" id="d3" style="font-size:17px">—</div></div>
+    <div class="tile"><div class="k">GEO graveyard: ΔH / Δv</div><div class="v" id="d4" style="font-size:17px">—</div></div>
+  </div>
+  <button id="btnLog3">Record</button>
+</section>
+
+<section class="panel" id="s4">
+  <h2><span class="station-num">4</span>Design a Whipple shield</h2>
+  <p class="sub">A thin bumper, a gap S and a rear wall. The curves are NASA's ballistic limit equations (critical aluminum particle diameter versus speed) at 0° and 45°, with a single aluminum wall of the same mass for comparison. The dashed line is the d<sub>c</sub> you need (from Station 1 or typed in).</p>
+  <div class="predict" data-answer="a" data-why="Between about 3 and 7 km/s the projectile starts to shatter and melt in the bumper, so the debris cloud reaching the rear wall becomes less damaging and the critical diameter grows with speed. Above ~7 km/s more kinetic energy wins again and d_c falls as V^(−2/3). The worst case for a Whipple shield is around 3 km/s, the opposite of a single wall.">
+    <div class="q">Between 3 and 7 km/s, the Whipple shield's critical diameter</div>
+    <div class="opts"><span class="opt" data-k="a">increases with speed</span><span class="opt" data-k="b">decreases with speed</span><span class="opt" data-k="c">is constant</span><span class="opt" data-k="d">is zero</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl" data-unit="mm" data-dec="2"><span class="lab">Bumper t<sub>b</sub> (Al 6061-T6)</span><input type="range" id="wB" min="0.2" max="6" step="0.05" value="1.27"></div>
+    <div class="ctl" data-unit="cm" data-dec="1"><span class="lab">Standoff S</span><input type="range" id="wS" min="1" max="40" step="0.5" value="10.7"></div>
+    <div class="ctl" data-unit="mm" data-dec="2"><span class="lab">Rear wall t<sub>w</sub></span><input type="range" id="wW" min="0.5" max="20" step="0.05" value="3.2"></div>
+    <div class="ctl" data-unit="mm" data-dec="2"><span class="lab">Required d<sub>c</sub></span><input type="range" id="wD" min="0.5" max="20" step="0.05" value="4.2"></div>
+  </div>
+  <div class="row"><label>Rear wall alloy <select id="wAl"><option value="40|2.713">Al 6061-T6 (40 ksi)</option><option value="47|2.78">Al 2024-T3 (47 ksi)</option><option value="52|2.85" selected>Al 2219-T87 (52 ksi)</option><option value="73|2.81">Al 7075-T6 (73 ksi)</option></select></label>
+    <label>Projectile <select id="wP"><option value="2.8" selected>aluminum debris (2.8 g/cm³)</option><option value="1.0">meteoroid (1 g/cm³)</option><option value="7.8">steel debris (7.8 g/cm³)</option></select></label>
+    <button id="wAuto">Size it with the design equations</button></div>
+  <canvas id="cvW" height="340"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">d<sub>c</sub> at 7 km/s, 0° / 45°</div><div class="v" id="w1" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Worst case 1–15 km/s (0°, 45°)</div><div class="v" id="w2" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Areal mass</div><div class="v" id="w3">—</div></div>
+    <div class="tile"><div class="k">Same mass as one wall stops</div><div class="v" id="w4" style="font-size:18px">—</div></div>
+    <div class="tile"><div class="k">Verdict</div><div class="v" id="w5" style="font-size:17px">—</div></div>
+  </div>
+  <button id="btnLog4">Record</button>
+</section>
+
+<section class="panel">
+  <h2>Your results</h2>
+  <div class="yours" id="summary">Nothing recorded yet.</div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="btnCopy">Copy my results</button><button id="btnClear">Clear</button></div>
+</section>
+<footer>Catalog: CelesTrak public SATCAT (U.S. Space Force catalog) of Nov 26 2026, on-orbit objects with each orbit's time spread over altitude (Kepler); catalog flux assumes 10 km/s relative speed. Meteoroids: Grün et al. (1985), Icarus 62, 244, with the ECSS/SPENVIS gravitational focusing and Earth-shielding factors. Debris: NASA-91 engineering model (Kessler 1991) with its growth rates. Lifetimes: circular-orbit decay with NRLMSIS 2.1 mean densities, F10.7 cycling 70–200 over 11 years, median over solar-cycle phase (above 700 km extrapolated). Ballistic limits and sizing: Christiansen (2003), NASA/TP-2003-210788 (JSC Whipple equations without MLI; modified Cour-Palais single wall). GEO disposal: IADC/ITU ΔH = 235 km + 1000·C<sub>R</sub>·A/m. Teaching models only: for designs use ORDEM 3.2 or MASTER-8, MEM 3, BUMPER and hypervelocity tests. Works offline.</footer>
+</div>
+
+<script>const DB={"life":{"h":[300,325,350,375,400,425,450,475,500,525,550,575,600,625,650,675,700,725,750,775,800,825,850,875,900,925,950,975,1000],"B":[5,10,20,50,100,200],"yrs":[[0.0063,0.0112,0.0192,0.0319,0.0518,0.0826,0.1294,0.2002,0.3069,0.4717,0.7444,1.309,2.0684,2.4473,2.8593,3.3188,3.8492,6.4051,7.983,11.8154,15.6108,24.1029,32.5772,47.0885,66.321,95.0293,134.9691,190.9462,272.3565],[0.0125,0.0223,0.0383,0.0638,0.1037,0.1654,0.26,0.4059,0.641,1.0737,1.9914,2.4064,2.8583,3.3647,3.9563,6.8257,8.2148,12.429,15.9786,24.0831,32.2474,46.8782,64.9227,92.4012,132.6399,189.4362,268.047,382.361,546.376],[0.0251,0.0447,0.0766,0.1277,0.2079,0.333,0.5318,0.8706,1.6095,2.3067,2.7986,3.3498,3.9981,6.9557,8.5155,13.2721,17.7542,24.5087,32.9403,46.9549,64.6678,92.0124,130.3886,185.5106,265.6406,377.3348,536.6415,766.1216,1091.9015],[0.0627,0.1117,0.1918,0.3206,0.529,0.8846,1.6273,2.4117,2.9949,3.6637,4.9566,8.0286,11.4586,15.4994,22.8866,30.9076,42.5909,59.0459,82.8798,116.4824,163.0681,231.3492,327.5721,465.5841,662.7269,942.8952,1343.1376,1913.0476,2727.8694],[0.1255,0.2237,0.3856,0.6554,1.141,2.1531,2.7803,3.4914,4.5547,7.8764,10.761,15.4316,23.251,31.7978,45.8076,63.0879,86.1017,118.8762,166.2606,232.8703,327.2677,462.8443,656.1283,931.6137,1323.8992,1884.8159,2685.8456,3000.0,3000.0],[0.2514,0.4501,0.7916,1.4419,2.4527,3.2068,4.1027,7.2583,9.8499,14.8886,22.0686,31.6311,46.1829,64.3496,90.8953,125.3696,173.251,238.7626,332.0725,464.8932,653.9484,925.4683,1311.6091,1862.3009,2648.4526,3000.0,3000.0,3000.0,3000.0]]},"dens":{"h":[205.0,215.0,225.0,235.0,245.0,255.0,265.0,275.0,285.0,295.0,305.0,315.0,325.0,335.0,345.0,355.0,365.0,375.0,385.0,395.0,405.0,415.0,425.0,435.0,445.0,455.0,465.0,475.0,485.0,495.0,505.0,515.0,525.0,535.0,545.0,555.0,565.0,575.0,585.0,595.0,605.0,615.0,625.0,635.0,645.0,655.0,665.0,675.0,685.0,695.0,705.0,715.0,725.0,735.0,745.0,755.0,765.0,775.0,785.0,795.0,805.0,815.0,825.0,835.0,845.0,855.0,865.0,875.0,885.0,895.0,905.0,915.0,925.0,935.0,945.0,955.0,965.0,975.0,985.0,995.0,1005.0,1015.0,1025.0,1035.0,1045.0,1055.0,1065.0,1075.0,1085.0,1095.0,1105.0,1115.0,1125.0,1135.0,1145.0,1155.0,1165.0,1175.0,1185.0,1195.0,1205.0,1215.0,1225.0,1235.0,1245.0,1255.0,1265.0,1275.0,1285.0,1295.0,1305.0,1315.0,1325.0,1335.0,1345.0,1355.0,1365.0,1375.0,1385.0,1395.0,1405.0,1415.0,1425.0,1435.0,1445.0,1455.0,1465.0,1475.0,1485.0,1495.0,1505.0,1515.0,1525.0,1535.0,1545.0,1555.0,1565.0,1575.0,1585.0,1595.0,1605.0,1615.0,1625.0,1635.0,1645.0,1655.0,1665.0,1675.0,1685.0,1695.0,1705.0,1715.0,1725.0,1735.0,1745.0,1755.0,1765.0,1775.0,1785.0,1795.0,1805.0,1815.0,1825.0,1835.0,1845.0,1855.0,1865.0,1875.0,1885.0,1895.0,1905.0,1915.0,1925.0,1935.0,1945.0,1955.0,1965.0,1975.0,1985.0,1995.0],"all":[7.493e-10,5.152e-10,4.855e-10,6.217e-10,1.513e-09,2.149e-09,2.593e-09,2.902e-09,5.959e-09,4.616e-09,5.409e-09,1.009e-08,1.047e-08,1.401e-08,2.922e-08,1.165e-07,4.286e-08,1.721e-08,1.33e-08,1.527e-08,1.8e-08,2.584e-08,2.206e-08,2.943e-08,4.094e-08,6.09e-08,8.573e-07,1.807e-07,5.715e-07,5.404e-08,5.746e-08,4.664e-08,3.831e-08,2.794e-08,2.353e-08,2.492e-08,2.483e-08,6.536e-08,3.7e-08,3.751e-08,2.592e-08,3.135e-08,9.05e-08,2.514e-08,2.576e-08,2.685e-08,2.491e-08,2.782e-08,3.053e-08,3.19e-08,3.093e-08,3.117e-08,3.254e-08,3.673e-08,3.895e-08,4.503e-08,5.331e-08,6.438e-08,5.644e-08,5.492e-08,5.124e-08,5.04e-08,4.849e-08,4.803e-08,4.644e-08,4.18e-08,3.548e-08,3.349e-08,3.331e-08,3.225e-08,3.136e-08,2.492e-08,2.241e-08,2.559e-08,3.078e-08,3.211e-08,2.767e-08,2.537e-08,2.421e-08,2.27e-08,1.839e-08,1.304e-08,1.187e-08,1.153e-08,1.344e-08,1.322e-08,3.471e-08,1.414e-08,1.247e-08,1.084e-08,1.053e-08,8.167e-09,6.946e-09,6.912e-09,2.762e-08,6.991e-09,1.472e-08,1.387e-08,2.537e-08,2.505e-08,2.57e-08,2.296e-08,1.279e-08,5.003e-09,6.433e-09,8.03e-09,7.873e-09,7.423e-09,7.431e-09,6.199e-09,4.944e-09,3.713e-09,3.615e-09,3.789e-09,3.888e-09,3.735e-09,4.148e-09,4.489e-09,5.192e-09,7.094e-09,1.207e-08,1.796e-08,7.76e-09,8.054e-09,9.817e-09,1.165e-08,1.549e-08,1.599e-08,1.514e-08,1.371e-08,1.308e-08,8.276e-09,5.686e-09,4.432e-09,4.033e-09,3.657e-09,3.483e-09,3.283e-09,3.143e-09,2.921e-09,2.837e-09,2.705e-09,2.654e-09,2.528e-09,2.586e-09,2.833e-09,2.476e-09,2.358e-09,2.49e-09,2.301e-09,1.743e-09,1.667e-09,1.384e-09,1.284e-09,1.185e-09,9.73e-10,9.599e-10,8.754e-10,8.934e-10,7.801e-10,7.194e-10,7.497e-10,7.855e-10,8.804e-10,6.946e-10,8.804e-10,7.632e-10,8.394e-10,8.113e-10,7.384e-10,6.684e-10,6.509e-10,6.765e-10,6.058e-10,6.112e-10,7.333e-10,6.987e-10,5.589e-10,6.493e-10,7.149e-10],"deb":[2.399e-11,1.856e-11,2.041e-11,9.275e-11,1.797e-10,1.92e-10,1.866e-10,1.245e-10,1.237e-10,8.587e-11,1.757e-10,2.916e-10,4.124e-10,3.484e-10,2.783e-10,5.865e-10,6.657e-10,6.946e-10,7.289e-10,9.235e-10,1.014e-09,1.56e-09,1.964e-09,1.619e-09,1.684e-09,2.205e-09,2.113e-09,2.521e-09,3.143e-09,3.41e-09,4.113e-09,4.525e-09,5.828e-09,6.386e-09,6.902e-09,7.108e-09,7.696e-09,8.715e-09,9.662e-09,1.118e-08,1.179e-08,1.401e-08,1.379e-08,1.53e-08,1.681e-08,1.841e-08,1.961e-08,2.087e-08,2.265e-08,2.323e-08,2.575e-08,2.675e-08,2.876e-08,3.098e-08,3.287e-08,3.565e-08,4.099e-08,4.314e-08,4.549e-08,4.545e-08,4.133e-08,4.149e-08,4.243e-08,4.151e-08,3.91e-08,3.568e-08,3.169e-08,3.001e-08,2.903e-08,2.581e-08,2.461e-08,2.171e-08,1.999e-08,1.921e-08,1.802e-08,1.686e-08,1.547e-08,1.396e-08,1.329e-08,1.209e-08,1.084e-08,1.023e-08,1.017e-08,9.725e-09,9.604e-09,9.496e-09,9.234e-09,8.105e-09,8.633e-09,8.187e-09,7.17e-09,6.72e-09,5.908e-09,5.449e-09,5.062e-09,5.095e-09,4.841e-09,5.171e-09,5.152e-09,4.686e-09,3.937e-09,3.721e-09,3.824e-09,4.412e-09,5.849e-09,7.625e-09,7.512e-09,7.03e-09,6.883e-09,5.732e-09,4.306e-09,2.996e-09,2.802e-09,2.949e-09,3.127e-09,2.875e-09,3.149e-09,3.442e-09,3.369e-09,3.482e-09,3.587e-09,3.614e-09,3.807e-09,4.227e-09,4.907e-09,5.373e-09,5.649e-09,6.201e-09,6.013e-09,6.735e-09,7.272e-09,5.605e-09,4.077e-09,3.438e-09,3.197e-09,2.978e-09,2.837e-09,2.597e-09,2.475e-09,2.329e-09,2.096e-09,2.087e-09,2.115e-09,1.95e-09,2.069e-09,2.171e-09,1.859e-09,1.797e-09,1.718e-09,1.741e-09,1.424e-09,1.286e-09,1.142e-09,9.914e-10,9.099e-10,8.636e-10,8.16e-10,7.322e-10,6.474e-10,6.651e-10,6.331e-10,6.596e-10,6.255e-10,6.203e-10,5.99e-10,6.519e-10,6.436e-10,6.388e-10,6.37e-10,6.197e-10,5.689e-10,5.331e-10,5.533e-10,5.346e-10,5.403e-10,5.472e-10,5.116e-10,4.837e-10,4.953e-10,4.668e-10],"act":[6.247e-10,3.79e-10,2.829e-10,2.654e-10,7.179e-10,1.586e-09,2.074e-09,2.381e-09,5.241e-09,3.901e-09,4.36e-09,9.162e-09,9.507e-09,1.262e-08,2.8e-08,1.153e-07,4.13e-08,1.542e-08,1.151e-08,1.314e-08,1.552e-08,2.211e-08,1.855e-08,2.595e-08,3.675e-08,5.617e-08,8.525e-07,1.754e-07,5.658e-07,4.826e-08,5.106e-08,3.952e-08,3.005e-08,1.757e-08,1.306e-08,1.379e-08,1.331e-08,5.241e-08,2.351e-08,2.215e-08,8.667e-09,1.073e-08,7.086e-08,6.679e-09,5.343e-09,5.445e-09,1.528e-09,3.699e-09,4.986e-09,5.254e-09,2.097e-09,1.013e-09,1.034e-09,1.281e-09,1.863e-09,1.887e-09,1.45e-09,1.25e-08,3.145e-09,3.738e-09,4.645e-09,4.36e-09,2.997e-09,9.487e-10,1.494e-09,2.278e-09,9.124e-10,4.385e-10,1.333e-09,3.039e-09,3.131e-09,6.222e-10,3.954e-10,3.3e-09,8.077e-09,7.158e-09,2.901e-09,2.273e-09,1.039e-09,1.317e-09,8.915e-10,3.749e-10,5.684e-10,6.911e-10,2.66e-09,2.652e-09,2.415e-08,4.735e-09,2.302e-09,1.371e-09,2.354e-09,5.983e-10,3.592e-10,8.599e-10,2.179e-08,1.03e-09,8.8e-09,7.521e-09,1.852e-08,1.874e-08,2.029e-08,1.855e-08,8.348e-09,1.478e-10,8.874e-11,1.107e-10,6.417e-11,6.432e-11,6.244e-11,7.25e-11,1.451e-10,1.272e-10,5.023e-11,2.134e-10,1.61e-10,5.283e-11,6.343e-11,7.499e-11,5.638e-11,4.598e-11,4.147e-11,3.4e-09,1.07e-10,1.41e-10,1.918e-10,1.223e-10,1.327e-10,9.493e-10,2.226e-09,2.134e-09,2.289e-09,3.644e-10,9.737e-12,1.935e-12,8.643e-11,4.441e-11,2.114e-12,1.279e-10,2.099e-12,2.113e-12,2.136e-12,2.471e-12,2.398e-12,2.391e-12,2.427e-12,2.721e-12,2.724e-12,2.803e-12,2.957e-12,3.481e-12,4.404e-12,1.266e-10,7.099e-12,1.298e-12,1.253e-12,1.218e-12,1.191e-12,1.168e-12,1.149e-12,1.132e-12,1.117e-12,1.103e-12,6.56e-11,5.47e-11,1.07e-12,1.06e-12,1.052e-12,1.043e-12,9.112e-12,9.913e-12,7.078e-12,5.848e-12,5.202e-12,5.175e-12,4.669e-12,4.425e-12,4.543e-12,4.303e-12,4.31e-12,4.283e-12]}};
+
+// Debris Risk Lab physics (JS twin of mmod_core.py / ble.py). Units noted per function.
+const RE=6378.137, MU=398600.4418, YR=3.15576e7;
+// Grun et al. (1985): flux of meteoroids >= m (g), per m^2 per yr, randomly tumbling plate, 1 AU
+function grun(m){const F1=Math.pow(2.2e3*Math.pow(m,0.306)+15,-4.38),F2=1.3e-9*Math.pow(m+1e11*m*m+1e27*Math.pow(m,4),-0.36),F3=1.3e-16*Math.pow(m+1e6*m*m,-0.85);return YR*(F1+F2+F3);}
+function mOfD(dcm,rho){return Math.PI/6*rho*dcm*dcm*dcm;}
+function focusing(h){return 1+(RE+100)/(RE+h);}
+function shielding(h){const s=(RE+100)/(RE+h);return 0.5*(1+Math.sqrt(1-s*s));}
+function metFlux(dcm,h,rho){return grun(mOfD(dcm,rho))*focusing(h)*shielding(h);}
+// NASA-91 (Kessler 1991): debris >= d (cm), per m^2 per yr, tumbling plate
+const PSI_I=[0,28.5,30,40,50,60,70,80,90,100,120,180],PSI_V=[0.91,0.91,0.92,0.96,1.02,1.09,1.26,1.71,1.37,1.78,1.18,1.18];
+function interp(x,xs,ys){if(x<=xs[0])return ys[0];for(let k=1;k<xs.length;k++)if(x<=xs[k])return ys[k-1]+(ys[k]-ys[k-1])*(x-xs[k-1])/(xs[k]-xs[k-1]);return ys[ys.length-1];}
+function nasa91(d,h,inc,t,S){const H=Math.pow(10,0.5*Math.exp(-Math.pow(Math.log10(d)-0.78,2)/0.406));
+  const p1=Math.pow(10,h/200-S/140-1.5),Phi=p1/(p1+1);const F1=1.22e-5*Math.pow(d,-2.5),F2=8.1e10*Math.pow(d+700,-6);
+  const g1=Math.pow(1.02,Math.min(t,2011)-1988)*Math.pow(1.04,Math.max(t-2011,0)),g2=1+0.05*(t-1988);
+  return H*Phi*interp(inc,PSI_I,PSI_V)*(F1*g1+F2*g2);}
+// catalog density (objects/km^3) at altitude h; flux >=10 cm per m^2 cross-section per yr at v_rel
+function catDens(h,which){return interp(h,DB.dens.h,DB.dens[which||'all']);}
+function catFlux(h,which,vrel){return catDens(h,which)*(vrel||10)*YR*1e-6;}
+// Poisson
+function pnp(N){return Math.exp(-N);}
+// find diameter (cm) where total tumbling-plate flux = F (log bisection)
+function dForFlux(F,h,inc,t,S,rho){let lo=Math.log(0.001),hi=Math.log(100);const f=x=>Math.log(nasa91(Math.exp(x),h,inc,t,S)+metFlux(Math.exp(x),h,rho))-Math.log(F);
+  if(f(lo)<0)return 0.001; if(f(hi)>0)return 100; for(let i=0;i<80;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m;}return Math.exp((lo+hi)/2);}
+// 2D Pc: integral over disk radius R of Gaussian (sx,sz) centred at miss (xm,zm). Polar midpoint rule.
+function pc2d(xm,zm,sx,sz,R,n){n=n||200;let s=0;const dr=R/n,dth=Math.PI/n;
+  for(let i=0;i<n;i++){const r=(i+0.5)*dr;for(let j=0;j<2*n;j++){const th=j*dth,x=xm+r*Math.cos(th),z=zm+r*Math.sin(th);s+=Math.exp(-0.5*(x*x/(sx*sx)+z*z/(sz*sz)))*r;}}
+  return s*dr*dth/(2*Math.PI*sx*sz);}
+function pcMax(d,R){return R*R/(Math.E*d*d);}
+// lifetime (years) from the precomputed table: log-interpolate in h, then in log B
+function lifetime(h,B){const T=DB.life;const lB=Math.log(B),lBs=T.B.map(Math.log);
+  const row=k=>Math.exp(interp(h,T.h,T.yrs[k].map(v=>Math.log(Math.max(v,1e-3)))));
+  if(B<=T.B[0])return row(0); if(B>=T.B[T.B.length-1])return row(T.B.length-1);
+  let k=1;while(lBs[k]<lB)k++;const f=(lB-lBs[k-1])/(lBs[k]-lBs[k-1]);return Math.exp(Math.log(row(k-1))*(1-f)+Math.log(row(k))*f);}
+function altForLife(yrs,B){let lo=250,hi=1000;if(lifetime(hi,B)<yrs)return hi;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(lifetime(m,B)>yrs)hi=m;else lo=m;}return (lo+hi)/2;}
+function hohmannDv(h1,h2){const r1=RE+h1,r2=RE+h2,a=(r1+r2)/2;const v1=Math.sqrt(MU/r1),v2=Math.sqrt(MU/r2);
+  return 1000*(Math.abs(Math.sqrt(MU*(2/r1-1/a))-v1)+Math.abs(v2-Math.sqrt(MU*(2/r2-1/a))));}
+function geoDH(CR,AM){return 235+1000*CR*AM;}
+// ---------- ballistic limits (Christiansen 2003, NASA/TP-2003-210788). cm, g/cm3, km/s, deg, ksi
+function whippleDc(V,th,rp,tb,rb,S,tw,rw,sig){const c=Math.max(Math.cos(Math.min(th,65)*Math.PI/180),1e-6),sh=sig/70,sl=sig/40;
+  const x=tb/(Math.pow(tw,2/3)*Math.sqrt(S));const kh=x>=0.126?1.35:7.451*tb/(Math.pow(tw,2/3)*Math.cbrt(S))+0.411,kl=1.9,CL=0.37;
+  const hiA=Math.pow(rp,-1/3)*Math.pow(rb,-1/9)*Math.sqrt(S)*Math.pow(tw*rw,2/3)*Math.cbrt(sh),loA=(tw*Math.sqrt(sl)+CL*tb*rb)*Math.pow(rp,-0.5);
+  const Vh=7/c,Vl=3/Math.pow(c,1.5);
+  if(V>=Vh)return kh*hiA*Math.pow(V*c,-2/3); if(V<=Vl)return kl*loA*Math.pow(c,-11/6)*Math.pow(V,-2/3);
+  const khi=Math.pow(7,-2/3)*kh,kli=Math.pow(3,-2/3)*kl,w=(V-Vl)/(Vh-Vl);return khi*hiA*w+kli*loA*Math.pow(c,-5/6)*(1-w);}
+function cpDepth(d,rp,V,th,H,rt,C){H=H||95;rt=rt||2.713;C=C||5.1;const Vn=V*Math.cos(th*Math.PI/180),r=rp/rt;return 5.24*Math.pow(d,19/18)*Math.pow(H,-0.25)*(r<1.5?Math.sqrt(r):Math.pow(r,2/3))*Math.pow(Vn/C,2/3);}
+function singleWallDc(t,rp,V,th,k){k=k||1.8;return Math.pow(t/(k*cpDepth(1,rp,V,th)),18/19);}
+// design equations (V cos th >= 7)
+function designTb(d,rp,rb,S){return (S/d<30?0.25:0.20)*d*rp/rb;}
+function designTw(d,rp,Vn,S,rb,rw,sig){const M=mOfD(d,rp),cw=S/d<15?0.79*Math.pow((S/d)/15,-0.185):0.79;return cw*Math.sqrt(d)*Math.cbrt(M)*Math.pow(rp*rb,1/6)/rw*Vn*Math.pow(S,-0.75)*Math.pow(sig/70,-0.5);}
+if(typeof module!=='undefined')module.exports={grun,metFlux,nasa91,catFlux,catDens,dForFlux,pc2d,pcMax,lifetime,altForLife,hohmannDv,geoDH,whippleDc,singleWallDc,cpDepth,designTb,designTw,mOfD};
+
+// shared helpers: retina-safe canvas plotting, predict-then-check, unit bubbles
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function setupCanvas(c){
+  if(!c.dataset.h) c.dataset.h=c.getAttribute('height')||300;
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=+c.dataset.h;
+  c.style.height=h+'px'; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g,w,h};
+}
+// axes helper: returns mapping funcs
+function axes(g,w,h,o){
+  const m={l:o.ml||56,r:o.mr||16,t:o.mt||14,b:o.mb||40};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(w-m.l-m.r);
+  const Y=y=>h-m.b-(y-o.y0)/(o.y1-o.y0)*(h-m.t-m.b);
+  g.clearRect(0,0,w,h);
+  g.font='12px "JetBrains Mono",monospace'; g.lineWidth=1;
+  const ticks=(a,b,n)=>{const s=niceStep((b-a)/n);const out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)out.push(+v.toFixed(10));return out;};
+  g.strokeStyle=css('--grid'); g.fillStyle=css('--muted');
+  ticks(o.x0,o.x1,o.nx||8).forEach(v=>{g.beginPath();g.moveTo(X(v),m.t);g.lineTo(X(v),h-m.b);g.stroke();g.textAlign='center';g.fillText((o.fx||String)(v),X(v),h-m.b+16);});
+  ticks(o.y0,o.y1,o.ny||5).forEach(v=>{g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(w-m.r,Y(v));g.stroke();g.textAlign='right';g.fillText((o.fy||String)(v),m.l-6,Y(v)+4);});
+  g.fillStyle=css('--ink2'); g.font='13px "Atkinson Hyperlegible",sans-serif';
+  if(o.xl){g.textAlign='center';g.fillText(o.xl,(m.l+w-m.r)/2,h-6);}
+  if(o.yl){g.save();g.translate(13,(m.t+h-m.b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(o.yl,0,0);g.restore();}
+  return {X,Y,m};
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
+function line(g,xs,ys,X,Y,col,lw){g.strokeStyle=col;g.lineWidth=lw||1.5;g.beginPath();let on=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(y==null||isNaN(y)){on=false;continue;}if(!on){g.moveTo(X(xs[i]),Y(y));on=true;}else g.lineTo(X(xs[i]),Y(y));}g.stroke();}
+// predict-then-check: <div class="predict" data-answer="b" data-why="..."> with .opt[data-k]
+function wirePredicts(){
+  document.querySelectorAll('.predict').forEach(p=>{
+    const fb=p.querySelector('.fb');
+    p.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      p.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      const ok=o.dataset.k===p.dataset.answer; o.classList.add(ok?'right':'wrong');
+      fb.style.display='block'; fb.innerHTML=(ok?'<span class="ok">Yes.</span> ':'<span class="warn">Not quite.</span> ')+p.dataset.why;
+      if(p.dataset.unlock) document.querySelectorAll(p.dataset.unlock).forEach(e=>e.style.display='');
+    }));
+  });
+}
+// tap-to-translate units: <span class="u" data-t="...">
+function wireUnits(){
+  let open=null;
+  document.addEventListener('click',e=>{
+    const u=e.target.closest('.u');
+    if(open){open.remove();open=null;}
+    if(!u)return;
+    const b=document.createElement('div');b.className='bubble';b.innerHTML=u.dataset.t;document.body.appendChild(b);
+    const r=u.getBoundingClientRect();const bw=Math.min(300,window.innerWidth-20);b.style.maxWidth=bw+'px';
+    let x=r.left+window.scrollX;if(x+bw>window.innerWidth-10)x=window.innerWidth-10-bw;
+    b.style.left=Math.max(10,x)+'px';b.style.top=(r.bottom+window.scrollY+8)+'px';open=b;e.stopPropagation();
+  });
+}
+function fmt(x,d){return (x==null||isNaN(x))?'—':(+x).toFixed(d==null?1:d);}
+function copyText(t,btn){navigator.clipboard?.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=o,1500);}).catch(()=>{prompt('Copy your results:',t);});}
+
+// ---- slider + number pairing. Markup: <div class="ctl" data-unit="yr" data-dec="2"><span class="lab">Label</span><input type="range" ...><span class="hint" id="..."></span></div>
+function pairControls(root){
+  (root||document).querySelectorAll('.ctl').forEach(ctl=>{
+    const r=ctl.querySelector('input[type=range]'); if(!r||ctl.dataset.paired) return; ctl.dataset.paired=1;
+    const lab=ctl.querySelector('.lab'); const top=document.createElement('div'); top.className='top';
+    ctl.insertBefore(top,ctl.firstChild); if(lab) top.appendChild(lab);
+    const val=document.createElement('span'); val.className='val';
+    const n=document.createElement('input'); n.type='number'; n.className='num'; n.min=r.min; n.max=r.max; n.step=r.step||'any';
+    n.setAttribute('aria-label',(lab?lab.textContent:'value')+' (number)'); r.setAttribute('aria-label',(lab?lab.textContent:'value'));
+    val.appendChild(n); if(ctl.dataset.unit){const u=document.createElement('span');u.className='unit';u.textContent=ctl.dataset.unit;val.appendChild(u);} top.appendChild(val);
+    r._num=n; r._dec=ctl.dataset.dec;
+    const fromNum=()=>{let v=parseFloat(n.value); if(isNaN(v)) return; v=Math.min(+r.max,Math.max(+r.min,v)); r.value=v; paint(r); r.dispatchEvent(new Event('input',{bubbles:true}));};
+    n.addEventListener('change',fromNum); n.addEventListener('keydown',e=>{if(e.key==='Enter'){fromNum();n.select();}});
+    r.addEventListener('input',()=>{showNum(r);});
+    showNum(r);
+  });
+}
+function showNum(r){ if(!r._num) {paint(r);return;} const d=r._dec!=null?+r._dec:(String(r.step).includes('.')?String(r.step).split('.')[1].length:0); if(document.activeElement!==r._num) r._num.value=(+r.value).toFixed(d); paint(r); }
+function paint(r){ const p=(r.value-r.min)/(r.max-r.min)*100; r.style.setProperty('--p',p+'%'); }
+function syncControls(){ document.querySelectorAll('input[type=range]').forEach(showNum); }
+
+// Debris Risk Lab
+const $=id=>document.getElementById(id);
+const LOG=[]; function log(s){LOG.push(s);$('summary').textContent=LOG.join('\n');}
+const COL={met:'#5E50D6',deb:'#C99700',tot:'#1E2B28',cat:'#C8433E',act:'#E07B39',fr:'#1E9E7A'};
+function sup(n){return String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
+function fmtPow(v){if(Math.abs(v-Math.round(v))>1e-6)return '';const n=Math.round(v);if(n>=0&&n<=3)return String(Math.pow(10,n));if(n<0&&n>=-2)return String(Math.pow(10,n));return '10'+sup(n);}
+function sci(x,p){if(x==null||!isFinite(x))return '—';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-2&&e<=3)return (+x.toPrecision(p||3)).toString();const m=x/Math.pow(10,e);return m.toFixed((p||3)-1)+'×10'+sup(e);}
+function pct(p){return p>=0.9995?'> 99.9%':p<0.0005?(p*100).toPrecision(2)+'%':(p*100).toFixed(p<0.1?2:1)+'%';}
+function mm(dcm){const v=dcm*10;return v>=10?(v/10).toPrecision(3)+' cm':v.toPrecision(3)+' mm';}
+function yrs(y){return y>=2999?'> 3000 yr':y>=100?Math.round(y)+' yr':y>=1?y.toFixed(1)+' yr':(y*12).toFixed(1)+' months';}
+function logAx(g,w,h,o){return axes(g,w,h,Object.assign({fx:v=>fmtPow(v),fy:v=>fmtPow(v),nx:6,ny:6},o));}
+function vline(g,ax,h,x,col,dash){g.strokeStyle=col;g.setLineDash(dash||[4,4]);g.beginPath();g.moveTo(x,ax.m.t);g.lineTo(x,h-ax.m.b);g.stroke();g.setLineDash([]);}
+function hline(g,ax,w,y,col,dash){g.strokeStyle=col;g.setLineDash(dash||[5,4]);g.beginPath();g.moveTo(ax.m.l,y);g.lineTo(w-ax.m.r,y);g.stroke();g.setLineDash([]);}
+function legend(g,w,ax,items){g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';let y=ax.m.t+14;items.forEach(([s,c])=>{g.fillStyle=c;g.fillText(s,w-ax.m.r-6,y);y+=15;});}
+const orb=()=>({h:+$('sH').value,i:+$('sI').value,t:+$('sY').value,S:+$('sS').value,rho:+$('selRho').value});
+const totFlux=(dcm,o)=>nasa91(dcm,o.h,o.i,o.t,o.S)+metFlux(dcm,o.h,o.rho);
+// ---------- Explorer
+const DG=[];for(let i=0;i<=100;i++)DG.push(Math.pow(10,-2+5*i/100)); // mm
+function drawF(){const o=orb();const {g,w,h}=setupCanvas($('cvF'));const ax=logAx(g,w,h,{x0:-2,x1:3,y0:-10,y1:4,xl:'particle diameter d (mm)',yl:'flux ≥ d (per m² per year)'});
+  const lx=DG.map(Math.log10),L=a=>a.map(v=>v>0?Math.log10(v):null);
+  const M=DG.map(d=>metFlux(d/10,o.h,o.rho)),Db=DG.map(d=>nasa91(d/10,o.h,o.i,o.t,o.S));
+  line(g,lx,L(M),ax.X,ax.Y,COL.met,2);line(g,lx,L(Db),ax.X,ax.Y,COL.deb,2);line(g,lx,L(M.map((v,k)=>v+Db[k])),ax.X,ax.Y,COL.tot,2.6);
+  [0,1].forEach(v=>vline(g,ax,h,ax.X(v),css('--grid'),[2,3]));
+  const cf=catFlux(o.h,'all')/4;if(cf>0){g.fillStyle=COL.cat;g.fillRect(ax.X(2)-6,ax.Y(Math.log10(cf))-6,12,12);}
+  legend(g,w,ax,[['total',COL.tot],['meteoroids (Grün)',COL.met],['debris (NASA-91)',COL.deb],['■ catalog ≥ 10 cm (today)',COL.cat]]);
+  $('e1').textContent=sci(totFlux(0.1,o));$('e2').textContent=sci(totFlux(1,o));$('e3').textContent=sci(nasa91(10,o.h,o.i,o.t,o.S))+' / '+sci(cf);
+  $('e4').textContent=sci(catDens(o.h,'all'))+' km⁻³';drawN();}
+function drawN(){const o=orb();const {g,w,h}=setupCanvas($('cvN'));const ax=axes(g,w,h,{x0:200,x1:2000,y0:-10,y1:-6,fy:v=>fmtPow(v),nx:9,ny:4,xl:'altitude (km)',yl:'objects / km³'});
+  const H=DB.dens.h,L=a=>a.map(v=>v>0?Math.log10(v):null);
+  line(g,H,L(DB.dens.act),ax.X,ax.Y,COL.act,1.4);line(g,H,L(DB.dens.deb),ax.X,ax.Y,COL.fr,1.6);line(g,H,L(DB.dens.all),ax.X,ax.Y,COL.tot,2.2);
+  vline(g,ax,h,ax.X(o.h),COL.cat,[5,3]);legend(g,w,ax,[['all cataloged',COL.tot],['active payloads',COL.act],['fragments',COL.fr]]);}
+['sH','sI','sY','sS'].forEach(id=>$(id).addEventListener('input',()=>{drawF();drawP();drawD();}));$('selRho').addEventListener('change',()=>{drawF();drawP();});
+$('btnLog0').addEventListener('click',()=>{const o=orb();log(`[E] ${o.h} km, ${o.i}°, ${o.t}, F10.7 ${o.S}: ≥1 mm ${$('e1').textContent}, ≥1 cm ${$('e2').textContent}, ≥10 cm model/catalog ${$('e3').textContent} per m²·yr; n = ${$('e4').textContent}`);});
+// ---------- Station 1
+function drawP(){const o=orb(),A=+$('pA').value,T=+$('pT').value,d=+$('pD').value,P=+$('pP').value;
+  const {g,w,h}=setupCanvas($('cvP'));const ax=axes(g,w,h,{x0:-2,x1:2,y0:0,y1:1,fx:v=>fmtPow(v),nx:4,ny:5,xl:'particle diameter d (mm)',yl:'P(at least one hit ≥ d)'});
+  const xs=[],ys=[];for(let k=0;k<=120;k++){const lx=-2+4*k/120;xs.push(lx);ys.push(1-Math.exp(-totFlux(Math.pow(10,lx)/10,o)*A*T));}
+  line(g,xs,ys,ax.X,ax.Y,COL.tot,2.6);hline(g,ax,w,ax.Y(1-P),COL.cat);
+  const dc=dForFlux(-Math.log(P)/(A*T),o.h,o.i,o.t,o.S,o.rho);vline(g,ax,h,ax.X(Math.log10(dc*10)),COL.cat,[2,3]);vline(g,ax,h,ax.X(Math.log10(d)),css('--muted'));
+  g.fillStyle=COL.cat;g.font='12px sans-serif';g.textAlign='right';g.fillText('1 − PNP required',w-ax.m.r-6,ax.Y(1-P)-6);
+  const N=totFlux(d/10,o)*A*T;$('p1').textContent=sci(N);$('p2').textContent=pct(Math.exp(-N));$('p3').textContent=pct(1-Math.exp(-N));$('p4').textContent=mm(dc);}
+['pA','pT','pD','pP'].forEach(id=>$(id).addEventListener('input',drawP));
+$('btnLog1').addEventListener('click',()=>{const o=orb();log(`[1] ${o.h} km, ${o.i}°, A = ${$('pA').value} m², t = ${$('pT').value} yr, d ≥ ${$('pD').value} mm: N = ${$('p1').textContent}, PNP = ${$('p2').textContent}; for PNP ${$('pP').value} stop d_c ≥ ${$('p4').textContent}`);});
+// ---------- Station 2
+function pcNow(sx){const d=+$('cD').value,a=+$('cA').value*Math.PI/180,as=+$('cAs').value,R=+$('cR').value;return pc2d(d*Math.cos(a),d*Math.sin(a),sx,sx*as,R,80);}
+function drawC(){const sx=+$('cSx').value,d=+$('cD').value,R=+$('cR').value;const {g,w,h}=setupCanvas($('cvC'));
+  const ax=axes(g,w,h,{x0:0.5,x1:5,y0:-10,y1:0,fx:v=>fmtPow(v),fy:v=>fmtPow(v),nx:5,ny:5,xl:'σx (m)',yl:'Pc'});
+  const xs=[],ys=[];for(let k=0;k<=90;k++){const lx=0.5+4.5*k/90;xs.push(lx);const p=pcNow(Math.pow(10,lx));ys.push(p>1e-10?Math.log10(p):null);}
+  line(g,xs,ys,ax.X,ax.Y,COL.deb,2.6);hline(g,ax,w,ax.Y(-4),COL.cat);vline(g,ax,h,ax.X(Math.log10(sx)),css('--muted'));
+  g.fillStyle=COL.cat;g.font='12px sans-serif';g.textAlign='right';g.fillText('maneuver threshold 10⁻⁴',w-ax.m.r-6,ax.Y(-4)-6);
+  const pc=pcNow(sx);$('c1').textContent=sci(pc);$('c2').textContent=d>0?sci(Math.min(1,pcMax(d,R))):'—';$('c3').textContent=pc>=1e-4?'MANEUVER':pc>=1e-5?'watch (≥ 10⁻⁵)':'no action';
+  $('c3').style.color=pc>=1e-4?'var(--bad)':'';}
+['cD','cA','cSx','cAs','cR','cV'].forEach(id=>$(id).addEventListener('input',drawC));
+$('btnLog2').addEventListener('click',()=>log(`[2] miss ${$('cD').value} m at ${$('cA').value}°, σx ${$('cSx').value} m, σz/σx ${$('cAs').value}, R ${$('cR').value} m, v ${$('cV').value} km/s: Pc = ${$('c1').textContent} (max ${$('c2').textContent}) → ${$('c3').textContent}`));
+// ---------- Station 3
+function drawD(){const H0=+$('dH').value,B=+$('dB').value,rule=+$('dR').value;const {g,w,h}=setupCanvas($('cvD'));
+  const ax=axes(g,w,h,{x0:300,x1:1000,y0:-2,y1:3.5,fy:v=>fmtPow(v),nx:7,ny:5,xl:'circular altitude (km)',yl:'years to reentry'});
+  const hs=[];for(let x=300;x<=1000;x+=5)hs.push(x);
+  [5,20,100].forEach(b=>line(g,hs,hs.map(x=>Math.log10(lifetime(x,b))),ax.X,ax.Y,'#C9D2D0',1.2));
+  line(g,hs,hs.map(x=>Math.log10(lifetime(x,B))),ax.X,ax.Y,COL.deb,2.6);hline(g,ax,w,ax.Y(Math.log10(rule)),COL.cat);vline(g,ax,h,ax.X(H0),css('--muted'));
+  g.fillStyle=COL.cat;g.font='12px sans-serif';g.textAlign='left';g.fillText(rule+'-year rule',ax.m.l+6,ax.Y(Math.log10(rule))-6);g.fillStyle='#8A9592';g.fillText('gray: B = 5, 20, 100 kg/m²',ax.m.l+6,ax.m.t+14);
+  const L=lifetime(H0,B);$('d1').textContent=yrs(L);const ok=L<=rule;$('d2').textContent=ok?'yes':'no: deorbit needed';$('d2').style.color=ok?'var(--good)':'var(--bad)';
+  const h5=altForLife(rule,B);$('d3').textContent=ok?'—':Math.round(h5)+' km / '+hohmannDv(H0,h5).toFixed(0)+' m/s';
+  const dH=geoDH(+$('gC').value,+$('gA').value);$('d4').textContent=dH.toFixed(0)+' km / '+hohmannDv(35786,35786+dH).toFixed(1)+' m/s';}
+['dH','dB','dR','gC','gA'].forEach(id=>$(id).addEventListener('input',drawD));
+$('btnLog3').addEventListener('click',()=>log(`[3] ${$('dH').value} km, B = ${$('dB').value} kg/m²: lifetime ${$('d1').textContent}; ${$('dR').value}-yr rule: ${$('d2').textContent}; lower to/Δv ${$('d3').textContent}; GEO C_R ${$('gC').value}, A/m ${$('gA').value}: ${$('d4').textContent}`));
+// ---------- Station 4
+function wcfg(){const [sig,rw]=$('wAl').value.split('|').map(Number);return {tb:+$('wB').value/10,S:+$('wS').value,tw:+$('wW').value/10,sig,rw,rp:+$('wP').value,rb:2.713,req:+$('wD').value/10};}
+function drawW(){const c=wcfg();const {g,w,h}=setupCanvas($('cvW'));const VV=[];for(let v=1;v<=15.001;v+=0.1)VV.push(v);
+  const d0=VV.map(v=>whippleDc(v,0,c.rp,c.tb,c.rb,c.S,c.tw,c.rw,c.sig)),d45=VV.map(v=>whippleDc(v,45,c.rp,c.tb,c.rb,c.S,c.tw,c.rw,c.sig));
+  const tsw=(c.tb*c.rb+c.tw*c.rw)/2.713,sw=VV.map(v=>singleWallDc(tsw,c.rp,v,0));
+  const ymax=Math.max(1,Math.ceil(Math.max(...d0,...d45,c.req)*10*1.15));
+  const ax=axes(g,w,h,{x0:0,x1:15,y0:0,y1:ymax,nx:8,ny:5,xl:'impact speed (km/s)',yl:'critical diameter dc (mm)'});
+  g.fillStyle='rgba(150,160,160,0.12)';g.fillRect(ax.X(3),ax.m.t,ax.X(7)-ax.X(3),h-ax.m.b-ax.m.t);
+  line(g,VV,d0.map(x=>x*10),ax.X,ax.Y,COL.deb,2.6);line(g,VV,d45.map(x=>x*10),ax.X,ax.Y,COL.met,2.2);line(g,VV,sw.map(x=>x*10),ax.X,ax.Y,'#8A9592',1.6);
+  hline(g,ax,w,ax.Y(c.req*10),COL.cat);legend(g,w,ax,[['Whipple, 0°',COL.deb],['Whipple, 45°',COL.met],['one wall, same mass',('#8A9592')],['required dc',COL.cat]]);
+  const a7=whippleDc(7,0,c.rp,c.tb,c.rb,c.S,c.tw,c.rw,c.sig),b7=whippleDc(7,45,c.rp,c.tb,c.rb,c.S,c.tw,c.rw,c.sig);
+  let m0=1e9,v0=0,m45=1e9,v45=0;VV.forEach((v,k)=>{if(d0[k]<m0){m0=d0[k];v0=v;}if(d45[k]<m45){m45=d45[k];v45=v;}});
+  $('w1').textContent=mm(a7)+' / '+mm(b7);$('w2').textContent=mm(m0)+' @'+v0.toFixed(1)+' / '+mm(m45)+' @'+v45.toFixed(1);
+  const am=(c.tb*c.rb+c.tw*c.rw)*10;$('w3').textContent=am.toFixed(1)+' kg/m²';$('w4').textContent=mm(singleWallDc(tsw,c.rp,7,0))+' @7 km/s';
+  const pass=Math.min(a7,b7)>=c.req;$('w5').textContent=pass?'stops d_c at 7 km/s ✓':'fails at 7 km/s ✗';$('w5').style.color=pass?'var(--good)':'var(--bad)';}
+['wB','wS','wW','wD'].forEach(id=>$(id).addEventListener('input',drawW));['wAl','wP'].forEach(id=>$(id).addEventListener('change',drawW));
+$('wAuto').addEventListener('click',()=>{const c=wcfg();const tb=designTb(c.req,c.rp,c.rb,c.S),tw=designTw(c.req,c.rp,7,c.S,c.rb,c.rw,c.sig);
+  $('wB').value=Math.min(6,Math.max(0.2,tb*10));$('wW').value=Math.min(20,Math.max(0.5,tw*10));syncControls();drawW();});
+$('btnLog4').addEventListener('click',()=>{const c=wcfg();log(`[4] bumper ${(c.tb*10).toFixed(2)} mm, S ${c.S} cm, wall ${(c.tw*10).toFixed(2)} mm (${$('wAl').selectedOptions[0].text}), ρp ${c.rp}: dc(7 km/s) 0°/45° ${$('w1').textContent}; worst ${$('w2').textContent}; ${$('w3').textContent}; ${$('w5').textContent}`);});
+$('btnCopy').addEventListener('click',e=>copyText($('summary').innerText,e.target));
+$('btnClear').addEventListener('click',()=>{LOG.length=0;$('summary').textContent='Nothing recorded yet.';});
+pairControls(); wirePredicts(); wireUnits(); drawF(); drawP(); drawC(); drawD(); drawW();
+let rt=null; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawF();drawP();drawC();drawD();drawW();},150);});
+
+</script></body></html>
