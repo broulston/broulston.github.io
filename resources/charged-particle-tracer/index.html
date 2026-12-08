@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charged-Particle Tracer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#EEF2F1;--panel:#FFFFFF;--ink:#1E2B28;--ink2:#3D4C48;--muted:#5E6B68;--line:#D3DCD9;--amber:#C99700;--amber-t:#FFF5CC;--teal:#004E42;--teal-t:#E5F0EE;--red:#C8433E;--violet:#5E50D6;--good:#1E7A4A;--bad:#C8433E;--plotbg:#FBFCFC;--grid:#E1E8E6;--shadow:0 1px 2px rgba(0,40,34,.06),0 4px 14px rgba(0,40,34,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1F1B;--panel:#122B26;--ink:#E8F0EE;--ink2:#C3D2CE;--muted:#93A7A2;--line:#244640;--amber:#FFCD00;--amber-t:#3A3110;--teal:#4FB3A0;--teal-t:#123631;--red:#EE6B66;--violet:#9C92F5;--plotbg:#0F2622;--grid:#21403A;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+header .eyebrow{font:600 12px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(34px,6vw,58px)/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.01em;margin:10px 0 10px}
+h2{font:700 26px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em}
+h3{font-size:17px;margin:14px 0 6px}
+.intro{max-width:760px;color:var(--ink2);font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;box-shadow:var(--shadow)}
+.station-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#FFCD00;font:700 15px "JetBrains Mono",monospace;margin-right:10px;vertical-align:middle}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+.mono,.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+canvas{width:100%;display:block;background:var(--plotbg);border-radius:10px;border:1px solid var(--line);touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px;margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);gap:8px}
+.ctl label b{font:600 13.5px "JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:2px 0;cursor:pointer;--p:50%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--amber) 0,var(--amber) var(--p),var(--line) var(--p),var(--line) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--amber)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--amber);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--teal-t)}
+.ctl .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink2);min-height:34px}
+.ctl .top .lab{line-height:1.25}
+.ctl .top .val{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ctl input.num{width:96px;font:600 14px "JetBrains Mono",ui-monospace,monospace;text-align:right;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ctl input.num:focus{outline:2px solid var(--amber);outline-offset:0}
+.ctl .unit{font:12.5px "JetBrains Mono",monospace;color:var(--muted)}
+.ctl .hint{display:block;font:12.5px "JetBrains Mono",monospace;color:var(--teal);margin-top:-2px}
+.ctl select{width:100%}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+select,button,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--teal);border-color:var(--teal);color:#fff}button:hover{filter:brightness(1.05)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font:600 22px/1.2 "JetBrains Mono",monospace;margin-top:4px}
+.predict{background:var(--amber-t);border-radius:12px;padding:12px 14px;margin:12px 0}
+.predict .q{font-weight:700;margin-bottom:8px}
+.predict .opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict .opt{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14.5px}
+.predict .opt.right{border-color:var(--good);background:rgba(30,142,90,.12)}
+.predict .opt.wrong{border-color:var(--bad);background:rgba(200,67,62,.10)}
+.predict .fb{margin-top:8px;font-size:14.5px;display:none}
+details.math{background:var(--teal-t);border-radius:12px;padding:10px 14px;margin:12px 0}
+details.math summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.eq{display:inline-block;font:500 14.5px/1.4 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 8px;margin:2px 0}
+.yours{white-space:pre-wrap;background:var(--panel);border-radius:9px;padding:8px 12px;margin-top:8px;font:13.5px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.u{border-bottom:1.5px dotted var(--amber);cursor:help;position:relative}
+.bubble{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--panel);padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.note{font-size:13.5px;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.warn{color:var(--bad);font-weight:700}
+footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cheat summary{cursor:pointer;font-weight:600}
+@media (max-width:520px){.panel{padding:14px}.tile .v{font-size:19px}}
+</style><meta name="description" content="Solve F = q(E + v × B) step by step in the browser with the relativistic Boris method used in real plasma codes.">
+<style>
+#br-sitebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem;
+  padding:.5rem clamp(1rem,4vw,2rem);background:#f3f4f6;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,.08);
+  font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:50;margin:0 0 1rem;border-radius:6px}
+#br-sitebar a{color:#2563eb;text-decoration:none}
+#br-sitebar a:hover,#br-sitebar a:focus-visible{text-decoration:underline}
+#br-sitebar span{font-weight:400;opacity:.85}
+@media print{#br-sitebar{display:none}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-163ZQGF3WY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-163ZQGF3WY');</script>
+</head><body>
+<nav id="br-sitebar" aria-label="Site"><a href="../../resources.html">&larr; Teaching Resources</a><span><a href="../../index.html">Benjamin Roulston</a> </span></nav>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Space Environment · Charged particles in fields · Live orbit integration</div>
+  <h1>Charged-Particle Tracer</h1>
+  <p class="intro">Every proton and electron in near-Earth space follows the same rule, <b>F = q(E + v × B)</b>. This tool solves that equation step by step (the relativistic Boris method used in real plasma codes) and shows you what comes out: circles, drifts, bouncing between mirror points, and slow drift all the way around Earth. You measure radii, periods and drift speeds here; the formulas you compare them with are in the notes and homework.</p>
+  <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
+    <ul>
+      <li><b>eV:</b> 1 eV = 1.602×10⁻¹⁹ J. Ionospheric plasma ≈ 0.1–1 eV, ring current 10–200 keV, radiation belts 0.1–10 MeV (electrons) and 10–400 MeV (protons).</li>
+      <li><b>Rest energies:</b> electron 0.511 MeV, proton 938 MeV. Kinetic energy comparable to or above the rest energy means <span class="u" data-t="Use γ = 1 + K/(mc²) and p = γmv. A 1 MeV electron has γ = 2.96 and moves at 0.94c.">relativistic</span>.</li>
+      <li><b>Gyration:</b> circular motion about B. <b>Gyroradius</b> r<sub>L</sub>, <b>gyroperiod</b> T<sub>g</sub>.</li>
+      <li><b>Pitch angle α:</b> angle between v and B. α = 90° means all the motion is around B; α = 0 means straight along B. Here α is set at the magnetic equator.</li>
+      <li><b>L:</b> the field line that crosses the magnetic equator at L Earth radii (1 R<sub>E</sub> = 6371 km). GPS orbits near L = 4.2, GEO at L = 6.6.</li>
+      <li><b>Drifts:</b> slow sideways motion of the gyration centre (the <b>guiding centre</b>) caused by E, by gradients in |B|, or by curved field lines.</li>
+    </ul>
+  </details>
+</header>
+
+<section class="panel" id="explorer">
+  <h2>Explorer: a particle in Earth's dipole field</h2>
+  <p class="sub">The particle starts at the magnetic equator on the chosen L shell. Drag the 3D view to rotate it. Field: a centred dipole with B₀ = 30 000 nT at the surface equator. A particle that reaches 100 km altitude is absorbed by the atmosphere.</p>
+  <div class="controls">
+    <div class="ctl"><div class="top"><span class="lab">Particle</span></div><select id="selSp"><option value="p" selected>proton (H⁺)</option><option value="e">electron (e⁻)</option><option value="a">alpha (He²⁺)</option><option value="o">oxygen ion (O⁺)</option></select></div>
+    <div class="ctl" data-unit="keV" data-dec="0"><span class="lab">Kinetic energy (log slider)</span><input type="range" id="sK" min="0" max="5" step="0.01" value="4"></div>
+    <div class="ctl" data-unit="" data-dec="2"><span class="lab">L shell</span><input type="range" id="sL" min="1.2" max="8" step="0.01" value="3"></div>
+    <div class="ctl" data-unit="°" data-dec="1"><span class="lab">Equatorial pitch angle α</span><input type="range" id="sA" min="1" max="90" step="0.1" value="45"></div>
+  </div>
+  <div class="row">
+    <div class="chips" id="view"><span class="chip on" data-v="3d">3D</span><span class="chip" data-v="eq">Looking down on the equator</span><span class="chip" data-v="mer">Side view (along the field line)</span></div>
+    <div class="chips" id="speed"><span class="chip" data-s="g">Play: gyration speed</span><span class="chip on" data-s="b">bounce speed</span><span class="chip" data-s="d">drift speed</span></div>
+  </div>
+  <canvas id="cv3" height="470"></canvas>
+  <div class="row" style="margin-top:8px">
+    <button class="primary" id="btnPlay">Play</button><button id="btnReset">Reset</button><button id="btnDrift">Run one full drift (fast)</button>
+    <span class="chips" id="mode"><span class="chip on" data-m="auto">Method: auto</span><span class="chip" data-m="full">full orbit</span><span class="chip" data-m="gc">guiding centre</span></span>
+    <span class="note" id="status"></span>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Simulated time</div><div class="v" id="tT">0 s</div></div>
+    <div class="tile"><div class="k">Bounce period (measured)</div><div class="v" id="tTb">—</div></div>
+    <div class="tile"><div class="k">Drift period (measured)</div><div class="v" id="tTd">—</div></div>
+    <div class="tile"><div class="k">Mirror latitude · lowest altitude</div><div class="v" id="tM" style="font-size:17px">—</div></div>
+  </div>
+  <p class="note" id="modeNote"></p>
+</section>
+
+<section class="panel" id="s1">
+  <h2><span class="station-num">1</span>Gyration in a uniform field</h2>
+  <p class="sub">Uniform B pointing out of the screen, no E. The particle starts at the black dot moving to the right. Read the orbit's diameter off the axes, and time the orbits with the clock and the counter.</p>
+  <div class="predict" data-answer="b" data-why="r_L = mv/(|q|B) and T_g = 2πm/(|q|B). Doubling B halves both. The period does not depend on speed at all (non-relativistically): a faster particle runs a bigger circle in the same time. That is why a cyclotron works.">
+    <div class="q">You double B and keep the particle's energy the same. What happens to the gyroradius and the gyroperiod?</div>
+    <div class="opts"><span class="opt" data-k="a">radius halves, period stays the same</span><span class="opt" data-k="b">both halve</span><span class="opt" data-k="c">radius halves, period doubles</span><span class="opt" data-k="d">radius drops by √2, period halves</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl"><div class="top"><span class="lab">Particle</span></div><select id="selSp1"><option value="p">proton (H⁺)</option><option value="e">electron (e⁻)</option><option value="o">oxygen ion (O⁺)</option></select></div>
+    <div class="ctl" data-unit="eV" data-dec="0"><span class="lab">Kinetic energy (log slider)</span><input type="range" id="sK1" min="0" max="6.5" step="0.01" value="3"></div>
+    <div class="ctl" data-unit="nT" data-dec="0"><span class="lab">Field strength B (log slider)</span><input type="range" id="sB1" min="0" max="5" step="0.01" value="3"><span class="hint" id="hB1"></span></div>
+  </div>
+  <canvas id="cv1" height="400"></canvas>
+  <div class="row" style="margin-top:8px"><button class="primary" id="btnPlay1">Play</button><button id="btnReset1">Reset</button><button id="btnLog1">Record my reading</button></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Clock (simulated)</div><div class="v" id="t1t">0</div></div>
+    <div class="tile"><div class="k">Orbits completed</div><div class="v" id="t1n">0</div></div>
+    <div class="tile"><div class="k">Speed · γ</div><div class="v" id="t1v" style="font-size:17px">—</div></div>
+  </div>
+  <p class="note">Try an electron at 1 keV, 100 keV and 3 MeV in the same field. Up to about 10 keV the period hardly changes. Above that it grows: the γ in T<sub>g</sub> = 2πγm/(|q|B).</p>
+</section>
+
+<section class="panel" id="s2">
+  <h2><span class="station-num">2</span>Drifts: why the circles walk sideways</h2>
+  <p class="sub">The same uniform B, now with something that changes the circle's size around the orbit. The plot shows the whole path for the number of gyrations you choose. The tiles give the guiding-centre displacement and the elapsed time; you work out the drift velocity.</p>
+  <div class="chips" id="dcase"><span class="chip on" data-c="exb">Electric field E (in +y)</span><span class="chip" data-c="grad">Field stronger toward +y (∇B)</span></div>
+  <div class="predict" data-answer="c" data-why="In E × B drift the ion speeds up on the half of its orbit where E pushes it along, so that half has the bigger radius; the electron gyrates the other way and is pushed the other way, and the two effects cancel. Both drift along E × B at E/B, independent of charge, mass and energy. So E × B drift moves the whole plasma together and makes no current. The gradient drift is different: ions and electrons go opposite ways, and that does make a current (the ring current).">
+    <div class="q">With E in +y and B out of the screen, which way do the proton and the electron drift?</div>
+    <div class="opts"><span class="opt" data-k="a">Proton along +y (along E), electron along −y</span><span class="opt" data-k="b">Proton +x, electron −x</span><span class="opt" data-k="c">Both along +x, at the same speed</span><span class="opt" data-k="d">Neither: E just tilts the circle</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="controls">
+    <div class="ctl"><div class="top"><span class="lab">Particle</span></div><select id="selSp2"><option value="p">proton (H⁺)</option><option value="e">electron (e⁻)</option><option value="o">oxygen ion (O⁺)</option></select></div>
+    <div class="ctl" data-unit="eV" data-dec="0"><span class="lab">Kinetic energy (log slider)</span><input type="range" id="sK2" min="0" max="5" step="0.01" value="2"></div>
+    <div class="ctl" data-unit="nT"><span class="lab">B at y = 0</span><input type="range" id="sB2" min="100" max="5000" step="10" value="1000"></div>
+    <div class="ctl" data-unit="mV/m" data-dec="2" id="cE"><span class="lab">Electric field E</span><input type="range" id="sE2" min="0" max="5" step="0.01" value="1"></div>
+    <div class="ctl" data-unit="km" id="cG" style="display:none"><span class="lab">Gradient scale L<sub>B</sub> (B doubles over L<sub>B</sub>)</span><input type="range" id="sG2" min="1" max="500" step="1" value="50"></div>
+    <div class="ctl" data-unit=""><span class="lab">Gyrations to run</span><input type="range" id="sN2" min="1" max="30" step="1" value="8"></div>
+  </div>
+  <canvas id="cv2" height="380"></canvas>
+  <div class="tiles">
+    <div class="tile"><div class="k">Elapsed time</div><div class="v" id="t2t">—</div></div>
+    <div class="tile"><div class="k">Guiding centre moved Δx</div><div class="v" id="t2x">—</div></div>
+    <div class="tile"><div class="k">Guiding centre moved Δy</div><div class="v" id="t2y">—</div></div>
+    <div class="tile"><div class="k">Starting gyroradius</div><div class="v" id="t2r">—</div></div>
+  </div>
+  <button id="btnLog2">Record this run</button>
+  <p class="note">For E × B: change the particle, the energy and the sign of the charge. Does Δx/Δt change? Compare it with E/B. For ∇B: double the energy, then halve L<sub>B</sub>. How does the drift speed scale?</p>
+</section>
+
+<section class="panel" id="s3">
+  <h2><span class="station-num">3</span>Magnetic mirrors and the loss cone</h2>
+  <p class="sub">Back in the Explorer above. As a particle slides toward a pole, B grows, its pitch angle opens toward 90°, and it turns around: a magnetic mirror. If it mirrors below about 100 km, it hits the atmosphere and is lost.</p>
+  <div class="predict" data-answer="a" data-why="The mirror point depends only on B_mirror/B_eq = 1/sin²α_eq, not on the energy or the species. The loss cone is the set of equatorial pitch angles small enough that the mirror field would be stronger than B at 100 km altitude. Out at large L the field at the equator is weak compared with the footpoint, so the loss cone is narrow: only about 2.5° at GEO.">
+    <div class="q">Does the loss cone at a given L depend on the particle's energy or species?</div>
+    <div class="opts"><span class="opt" data-k="a">No, only on the field geometry (on L)</span><span class="opt" data-k="b">Yes: faster particles punch deeper</span><span class="opt" data-k="c">Yes: electrons are lost more easily</span><span class="opt" data-k="d">It depends on both energy and L</span></div>
+    <div class="fb"></div>
+  </div>
+  <ol class="steps">
+    <li>Set L = 4, a 1 MeV proton, and play at bounce speed. Note the mirror latitude.</li>
+    <li>Lower α until the particle is lost. Narrow down the largest α that is lost to within 0.2°. That is the loss-cone angle at L = 4.</li>
+    <li>Repeat at L = 2 and L = 6.6. Then try an electron at L = 4: does the answer change?</li>
+  </ol>
+  <button id="btnLog3">Record the current Explorer run (trapped or lost)</button>
+</section>
+
+<section class="panel" id="s4">
+  <h2><span class="station-num">4</span>Three periods: gyration, bounce, drift</h2>
+  <p class="sub">In the Explorer, press "Run one full drift" for several energies of the same particle at L = 4, α = 45°, then press "Log". The plot shows your measured bounce and drift periods against energy.</p>
+  <button class="primary" id="btnLog4">Log the Explorer's last full-drift run</button>
+  <canvas id="cv4" height="340"></canvas>
+  <div class="tablewrap"><table id="tab4"><thead><tr><th>particle</th><th>K</th><th>L</th><th>α<sub>eq</sub></th><th>T<sub>g</sub> at equator</th><th>T<sub>b</sub></th><th>T<sub>d</sub></th></tr></thead><tbody></tbody></table></div>
+  <p class="note">On log–log axes a power law is a straight line. What slope do you get for T<sub>d</sub> against K at low energy? What happens to the electron line above 0.5 MeV?</p>
+</section>
+
+<section class="panel">
+  <h2>Your results</h2>
+  <div class="yours" id="summary">Nothing recorded yet.</div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="btnCopy">Copy my results</button><button id="btnClear">Clear</button></div>
+</section>
+<footer>Full-orbit motion: relativistic Boris integrator (Boris 1970; as in Birdsall &amp; Langdon) with a fixed time step of 1/20 of the shortest gyroperiod on the orbit. Guiding-centre motion: relativistic first-order guiding-centre equations with gradient and curvature drift and the mirror force, integrated with 4th-order Runge–Kutta. Field: centred dipole, B₀ = 3.0×10⁻⁵ T, R<sub>E</sub> = 6371.2 km (IGRF-14 gives 29 700 nT for 2027). Constants: CODATA 2018. Tool works offline.</footer>
+</div>
+
+<script>// shared helpers: retina-safe canvas plotting, predict-then-check, unit bubbles
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function setupCanvas(c){
+  if(!c.dataset.h) c.dataset.h=c.getAttribute('height')||300;
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=+c.dataset.h;
+  c.style.height=h+'px'; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g,w,h};
+}
+// axes helper: returns mapping funcs
+function axes(g,w,h,o){
+  const m={l:o.ml||56,r:o.mr||16,t:o.mt||14,b:o.mb||40};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(w-m.l-m.r);
+  const Y=y=>h-m.b-(y-o.y0)/(o.y1-o.y0)*(h-m.t-m.b);
+  g.clearRect(0,0,w,h);
+  g.font='12px "JetBrains Mono",monospace'; g.lineWidth=1;
+  const ticks=(a,b,n)=>{const s=niceStep((b-a)/n);const out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)out.push(+v.toFixed(10));return out;};
+  g.strokeStyle=css('--grid'); g.fillStyle=css('--muted');
+  ticks(o.x0,o.x1,o.nx||8).forEach(v=>{g.beginPath();g.moveTo(X(v),m.t);g.lineTo(X(v),h-m.b);g.stroke();g.textAlign='center';g.fillText((o.fx||String)(v),X(v),h-m.b+16);});
+  ticks(o.y0,o.y1,o.ny||5).forEach(v=>{g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(w-m.r,Y(v));g.stroke();g.textAlign='right';g.fillText((o.fy||String)(v),m.l-6,Y(v)+4);});
+  g.fillStyle=css('--ink2'); g.font='13px "Atkinson Hyperlegible",sans-serif';
+  if(o.xl){g.textAlign='center';g.fillText(o.xl,(m.l+w-m.r)/2,h-6);}
+  if(o.yl){g.save();g.translate(13,(m.t+h-m.b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(o.yl,0,0);g.restore();}
+  return {X,Y,m};
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
+function line(g,xs,ys,X,Y,col,lw){g.strokeStyle=col;g.lineWidth=lw||1.5;g.beginPath();let on=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(y==null||isNaN(y)){on=false;continue;}if(!on){g.moveTo(X(xs[i]),Y(y));on=true;}else g.lineTo(X(xs[i]),Y(y));}g.stroke();}
+// predict-then-check: <div class="predict" data-answer="b" data-why="..."> with .opt[data-k]
+function wirePredicts(){
+  document.querySelectorAll('.predict').forEach(p=>{
+    const fb=p.querySelector('.fb');
+    p.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      p.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      const ok=o.dataset.k===p.dataset.answer; o.classList.add(ok?'right':'wrong');
+      fb.style.display='block'; fb.innerHTML=(ok?'<span class="ok">Yes.</span> ':'<span class="warn">Not quite.</span> ')+p.dataset.why;
+      if(p.dataset.unlock) document.querySelectorAll(p.dataset.unlock).forEach(e=>e.style.display='');
+    }));
+  });
+}
+// tap-to-translate units: <span class="u" data-t="...">
+function wireUnits(){
+  let open=null;
+  document.addEventListener('click',e=>{
+    const u=e.target.closest('.u');
+    if(open){open.remove();open=null;}
+    if(!u)return;
+    const b=document.createElement('div');b.className='bubble';b.innerHTML=u.dataset.t;document.body.appendChild(b);
+    const r=u.getBoundingClientRect();const bw=Math.min(300,window.innerWidth-20);b.style.maxWidth=bw+'px';
+    let x=r.left+window.scrollX;if(x+bw>window.innerWidth-10)x=window.innerWidth-10-bw;
+    b.style.left=Math.max(10,x)+'px';b.style.top=(r.bottom+window.scrollY+8)+'px';open=b;e.stopPropagation();
+  });
+}
+function fmt(x,d){return (x==null||isNaN(x))?'—':(+x).toFixed(d==null?1:d);}
+function copyText(t,btn){navigator.clipboard?.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=o,1500);}).catch(()=>{prompt('Copy your results:',t);});}
+
+// ---- slider + number pairing. Markup: <div class="ctl" data-unit="yr" data-dec="2"><span class="lab">Label</span><input type="range" ...><span class="hint" id="..."></span></div>
+function pairControls(root){
+  (root||document).querySelectorAll('.ctl').forEach(ctl=>{
+    const r=ctl.querySelector('input[type=range]'); if(!r||ctl.dataset.paired) return; ctl.dataset.paired=1;
+    const lab=ctl.querySelector('.lab'); const top=document.createElement('div'); top.className='top';
+    ctl.insertBefore(top,ctl.firstChild); if(lab) top.appendChild(lab);
+    const val=document.createElement('span'); val.className='val';
+    const n=document.createElement('input'); n.type='number'; n.className='num'; n.min=r.min; n.max=r.max; n.step=r.step||'any';
+    n.setAttribute('aria-label',(lab?lab.textContent:'value')+' (number)'); r.setAttribute('aria-label',(lab?lab.textContent:'value'));
+    val.appendChild(n); if(ctl.dataset.unit){const u=document.createElement('span');u.className='unit';u.textContent=ctl.dataset.unit;val.appendChild(u);} top.appendChild(val);
+    r._num=n; r._dec=ctl.dataset.dec;
+    const fromNum=()=>{let v=parseFloat(n.value); if(isNaN(v)) return; v=Math.min(+r.max,Math.max(+r.min,v)); r.value=v; paint(r); r.dispatchEvent(new Event('input',{bubbles:true}));};
+    n.addEventListener('change',fromNum); n.addEventListener('keydown',e=>{if(e.key==='Enter'){fromNum();n.select();}});
+    r.addEventListener('input',()=>{showNum(r);});
+    showNum(r);
+  });
+}
+function showNum(r){ if(!r._num) {paint(r);return;} const d=r._dec!=null?+r._dec:(String(r.step).includes('.')?String(r.step).split('.')[1].length:0); if(document.activeElement!==r._num) r._num.value=(+r.value).toFixed(d); paint(r); }
+function paint(r){ const p=(r.value-r.min)/(r.max-r.min)*100; r.style.setProperty('--p',p+'%'); }
+function syncControls(){ document.querySelectorAll('input[type=range]').forEach(showNum); }
+
+// Charged-Particle Tracer
+const $=id=>document.getElementById(id);
+const QE=1.602176634e-19, ME=9.1093837e-31, MP=1.67262192e-27, AMU=1.66053907e-27, C=2.99792458e8;
+const RE=6.3712e6, B0=3.0e-5, HATM=100e3;
+const SP={p:{q:QE,m:MP,n:'proton'},e:{q:-QE,m:ME,n:'electron'},a:{q:2*QE,m:4.001506*AMU,n:'alpha'},o:{q:QE,m:15.99*AMU,n:'O⁺'}};
+const LOG=[]; function log(s){LOG.push(s);$('summary').textContent=LOG.join('\n');}
+function eng(x,u,d=3){ if(!isFinite(x))return '—'; if(Math.abs(x)<1e-30) return '0 '+u; const a=Math.abs(x); const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']];
+  for(const [f,p] of P){ if(a>=f*0.9999){const t=(x/f).toPrecision(d);return (Math.abs(x/f)>=Math.pow(10,d)?String(Math.round(x/f)):t)+' '+p+u;} } return x.toExponential(d-1)+' '+u; }
+function tstr(s){ if(s<1) return eng(s,'s'); if(s<120) return s.toPrecision(3)+' s'; if(s<7200) return (s/60).toPrecision(3)+' min'; return (s/3600).toPrecision(3)+' h'; }
+const kev=v=>Math.pow(10,+v); // slider value -> keV / eV
+function Kstr(eV){return eV>=1e6?(eV/1e6).toPrecision(3)+' MeV':eV>=1e3?(eV/1e3).toPrecision(3)+' keV':eV.toPrecision(3)+' eV';}
+function gammaOf(KJ,m){return 1+KJ/(m*C*C);} function speedOf(KJ,m){const g=gammaOf(KJ,m);return C*Math.sqrt(1-1/(g*g));}
+// ---------- dipole field
+function Bdip(x,y,z,o){const r2=x*x+y*y+z*z,r=Math.sqrt(r2),k=B0*RE*RE*RE/(r2*r2*r);o[0]=-3*k*x*z;o[1]=-3*k*y*z;o[2]=-k*(3*z*z-r2);return o;}
+function Bmag(x,y,z){const r=Math.hypot(x,y,z),s=z/r;return B0*Math.pow(RE/r,3)*Math.sqrt(1+3*s*s);}
+// ---------- Explorer simulation state
+const S={};
+function setup(){
+  const sp=SP[$('selSp').value]; const eV0=kev($('sK').value)*1e3; const L=+$('sL').value; const al=+$('sA').value*Math.PI/180;
+  const KJ=eV0*QE, g=gammaOf(KJ,sp.m), v=speedOf(KJ,sp.m), p=g*sp.m*v;
+  const Beq=B0/(L*L*L), Tg=2*Math.PI*g*sp.m/(Math.abs(sp.q)*Beq);
+  const vpar=v*Math.cos(al), vperp=v*Math.sin(al);
+  const rf=RE+HATM, lf=Math.acos(Math.sqrt(Math.min(1,rf/(L*RE)))), Bfoot=Bmag(rf*Math.cos(lf),0,rf*Math.sin(lf));
+  const Bmir=Math.min(Beq/Math.sin(al)**2,Bfoot), dtFull=2*Math.PI*g*sp.m/(Math.abs(sp.q)*Bmir)/20;
+  let mode=MODE; if(mode==='auto') mode=(sp.n==='electron')?'gc':'full';
+  Object.assign(S,{sp,eV0,L,al,g,v,p,Beq,Tg,mode,dtFull,t:0,trail:[],crossPhi:[],extrap:false,phi0:0,phiAcc:0,lastPhi:0,zPrev:0,cross:[],maxLat:0,minAlt:1e12,lost:null,done:false,steps:0});
+  // estimated periods (for playback speed only)
+  S.TbEst=4*L*RE/v*(1.30-0.56*Math.sin(al)); S.TdEst=Math.PI*Math.abs(sp.q)*B0*RE*RE/(3*L*(g*sp.m*v*v/2))/(0.35+0.15*Math.sin(al));
+  if(mode==='full'){ // start guiding centre at (L RE,0,0): particle offset by -gamma m (v x B)/(qB^2)
+    // gyration velocity v_perp along +y; add the guiding-centre drift (gradient + curvature) so that
+    // the pitch angle set on the slider is the pitch angle in the drifting frame
+    const vd=-3*g*sp.m*(vpar*vpar+vperp*vperp/2)/(sp.q*Beq*L*RE);
+    const vy=vperp+vd, vz=Math.sqrt(Math.max(0,v*v-vy*vy))*(vpar>=0?1:-1);
+    const f=g*sp.m/(sp.q*Beq*Beq); // r = r_gc - gamma m (v_g x B)/(q B^2), v_g x B = vperp*Beq xhat
+    S.x=L*RE-f*vperp*Beq; S.y=0; S.z=0; S.ux=0; S.uy=g*vy; S.uz=g*vz;
+  } else { S.x=L*RE; S.y=0; S.z=0; S.ppar=g*sp.m*vpar; S.mu=(p*Math.sin(al))**2/(2*sp.m*Beq); }
+  S.lastPhi=Math.atan2(S.y,S.x); S.zPrev=S.z;
+  $('modeNote').textContent=mode==='full'?`Full-orbit integration: every gyration is computed (gyroperiod at the equator ${tstr(Tg)}).`:
+    `Guiding-centre integration: the gyration (period ${tstr(Tg)} at the equator) is averaged out so the bounce and drift can run fast. Switch to "full orbit" to see the gyration (slow for electrons).`;
+  updStatus(); tiles();
+}
+const bb=new Float64Array(3);
+function stepFull(n){
+  const q=S.sp.q,m=S.sp.m; let {x,y,z,ux,uy,uz}=S;
+  for(let k=0;k<n;k++){
+    Bdip(x,y,z,bb); const B=Math.hypot(bb[0],bb[1],bb[2]); const g=Math.sqrt(1+(ux*ux+uy*uy+uz*uz)/(C*C));
+    const dt=S.dtFull;
+    const f=q*dt/(2*m*g); const tx=f*bb[0],ty=f*bb[1],tz=f*bb[2]; const s=2/(1+tx*tx+ty*ty+tz*tz);
+    const px=ux+(uy*tz-uz*ty), py=uy+(uz*tx-ux*tz), pz=uz+(ux*ty-uy*tx);
+    ux+=s*(py*tz-pz*ty); uy+=s*(pz*tx-px*tz); uz+=s*(px*ty-py*tx);
+    const g2=Math.sqrt(1+(ux*ux+uy*uy+uz*uz)/(C*C)); x+=ux/g2*dt; y+=uy/g2*dt; z+=uz/g2*dt; S.t+=dt;
+    if(track(x,y,z)) break;
+  }
+  Object.assign(S,{x,y,z,ux,uy,uz});
+}
+function gcDeriv(X,Y,Z,pp,o){
+  const m=S.sp.m,q=S.sp.q,g=S.g; Bdip(X,Y,Z,bb); const B=Math.hypot(bb[0],bb[1],bb[2]); const bx=bb[0]/B,by=bb[1]/B,bz=bb[2]/B;
+  const r2=X*X+Y*Y+Z*Z, sq=Math.sqrt(r2+3*Z*Z), c0=B0*RE*RE*RE/(r2*r2), a1=1/sq-4*sq/r2; const gx=c0*X*a1, gy=c0*Y*a1, gz=c0*Z*(4/sq-4*sq/r2);
+  const vpar=pp/(g*m), pperp2=2*m*S.mu*B, vperp2=pperp2/(g*m*g*m);
+  const fac=g*m*(vpar*vpar+vperp2/2)/(q*B*B); // times (b x gradB)
+  o[0]=vpar*bx+fac*(by*gz-bz*gy); o[1]=vpar*by+fac*(bz*gx-bx*gz); o[2]=vpar*bz+fac*(bx*gy-by*gx);
+  o[3]=-(pperp2/(2*g*m*B))*(bx*gx+by*gy+bz*gz); return o;}
+const k1=new Float64Array(4),k2=new Float64Array(4),k3=new Float64Array(4),k4=new Float64Array(4);
+function stepGC(n){
+  let X=S.x,Y=S.y,Z=S.z,P=S.ppar; const dt=S.L*RE/S.v/300;
+  for(let k=0;k<n;k++){
+    gcDeriv(X,Y,Z,P,k1); gcDeriv(X+k1[0]*dt/2,Y+k1[1]*dt/2,Z+k1[2]*dt/2,P+k1[3]*dt/2,k2);
+    gcDeriv(X+k2[0]*dt/2,Y+k2[1]*dt/2,Z+k2[2]*dt/2,P+k2[3]*dt/2,k3); gcDeriv(X+k3[0]*dt,Y+k3[1]*dt,Z+k3[2]*dt,P+k3[3]*dt,k4);
+    X+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]); Y+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]); Z+=dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]); P+=dt/6*(k1[3]+2*k2[3]+2*k3[3]+k4[3]);
+    S.t+=dt; if(track(X,Y,Z)) break;
+  }
+  S.x=X;S.y=Y;S.z=Z;S.ppar=P;
+}
+let TRAIL_EVERY=1, trailCount=0;
+function track(x,y,z){
+  S.steps++;
+  const r=Math.hypot(x,y,z), lat=Math.asin(z/r)*180/Math.PI, alt=r-RE;
+  if(Math.abs(lat)>S.maxLat) S.maxLat=Math.abs(lat); if(alt<S.minAlt) S.minAlt=alt;
+  const ph=Math.atan2(y,x); let d=ph-S.lastPhi; if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; S.phiAcc+=d; S.lastPhi=ph;
+  if(S.zPrev<0&&z>=0){ if(!S.cross.length||S.t-S.cross[S.cross.length-1]>0.3*S.TbEst){ S.cross.push(S.t); S.crossPhi.push(S.phiAcc); if(STOP_AT_CROSS&&S.cross.length>=3){S.done=true;S.extrap=true;return true;} } }
+  S.zPrev=z;
+  if(++trailCount>=TRAIL_EVERY){trailCount=0;S.trail.push(x/RE,y/RE,z/RE); if(S.trail.length>3*9000) S.trail.splice(0,S.trail.length-3*9000);}
+  if(alt<HATM){S.lost={lat,t:S.t};return true;}
+  if(DRIFTRUN&&Math.abs(S.phiAcc)>=2*Math.PI){S.done=true;return true;}
+  return false;
+}
+function Tb(){const c=S.cross;if(c.length<2)return NaN;return (c[c.length-1]-c[0])/(c.length-1);}
+function Td(){const c=S.cross,p=S.crossPhi;if(c.length>=3){const dp=Math.abs(p[p.length-1]-p[0]);if(dp>1e-6)return 2*Math.PI*(c[c.length-1]-c[0])/dp;}
+  if(Math.abs(S.phiAcc)<0.05)return NaN;return 2*Math.PI*S.t/Math.abs(S.phiAcc);}
+function tiles(){
+  $('tT').textContent=tstr(S.t);
+  $('tTb').textContent=S.lost?'—':isNaN(Tb())?'running…':tstr(Tb());
+  const td=Td(); $('tTd').textContent=S.lost?'—':isNaN(td)?'running…':tstr(td)+(Math.abs(S.phiAcc)<2*Math.PI&&!S.extrap?` (after ${(Math.abs(S.phiAcc)*180/Math.PI).toFixed(0)}°)`:'');
+  $('tM').textContent=S.lost?`lost at ${Math.abs(S.lost.lat).toFixed(1)}°`:S.steps?`${S.maxLat.toFixed(1)}° · ${Math.max(0,S.minAlt/1e3).toFixed(0)} km`:'—';
+  updStatus();}
+function updStatus(){ $('status').innerHTML=S.lost?'<span class="warn">Lost: hit the atmosphere (100 km).</span>':S.done?(S.extrap?`<span class="ok">Drift period measured over ${S.cross.length-1} whole bounces (${(Math.abs(S.phiAcc)*180/Math.PI).toFixed(1)}° of drift) and scaled to 360°.</span>`:'<span class="ok">One full drift completed.</span>'):''; }
+// ---------- playback
+let MODE='auto', VIEW='3d', SPEED='b', playing=false, DRIFTRUN=false, STOP_AT_CROSS=false, last=0;
+let az=-0.6, el=0.35;
+function simRate(){ return SPEED==='g'?S.Tg/2.5:SPEED==='b'?Math.max(S.TbEst/3,S.Tg*2):Math.max(S.TdEst/12,S.TbEst); }
+function advance(simdt){
+  const per=S.mode==='full'?S.dtFull:S.L*RE/S.v/300;
+  let n=Math.ceil(simdt/per); const cap=S.mode==='full'?60000:15000; if(n>cap)n=cap;
+  TRAIL_EVERY=Math.max(1,Math.floor(n/(SPEED==='d'?60:250)));
+  if(S.mode==='full')stepFull(n);else stepGC(n);
+}
+function frame(ts){
+  if(!playing){last=0;return;}
+  const dtr=last?Math.min(0.05,(ts-last)/1000):0.016; last=ts;
+  if(!S.lost&&!S.done){advance(simRate()*dtr);}
+  draw(); tiles();
+  if(S.lost||S.done){playing=false;$('btnPlay').textContent='Play';return;}
+  requestAnimationFrame(frame);
+}
+$('btnPlay').addEventListener('click',()=>{ if(S.lost||S.done) setup(); playing=!playing; $('btnPlay').textContent=playing?'Pause':'Play'; if(playing)requestAnimationFrame(frame);});
+$('btnReset').addEventListener('click',()=>{playing=false;DRIFTRUN=false;$('btnPlay').textContent='Play';setup();draw();});
+let LASTDRIFT=null;
+$('btnDrift').addEventListener('click',()=>{
+  playing=false;$('btnPlay').textContent='Play';setup(); DRIFTRUN=true; const btn=$('btnDrift'); btn.disabled=true;
+  TRAIL_EVERY=Math.max(1,Math.round(S.TdEst/(S.mode==='full'?S.dtFull:S.L*RE/S.v/300)/9000));
+  const t0=performance.now(); STOP_AT_CROSS=false;
+  const chunk=()=>{ if(performance.now()-t0>6000&&S.cross.length>=4) STOP_AT_CROSS=true; const n=S.mode==='full'?200000:40000; if(S.mode==='full')stepFull(n);else stepGC(n);
+    $('status').textContent=`computing… ${(Math.abs(S.phiAcc)*180/Math.PI).toFixed(0)}° of 360°`; tiles();
+    if(S.done||S.lost||performance.now()-t0>90000){ DRIFTRUN=false; STOP_AT_CROSS=false; btn.disabled=false; draw(); tiles();
+      if(S.done) LASTDRIFT={sp:S.sp.n,K:S.eV0,L:S.L,al:S.al*180/Math.PI,Tg:S.Tg,Tb:Tb(),Td:Td(),mode:S.mode};
+      if(!S.done&&!S.lost) $('status').textContent='Stopped after 90 s of computing: try guiding-centre mode.'; return; }
+    setTimeout(chunk,0); };
+  setTimeout(chunk,0);
+});
+// ---------- drawing
+function proj(x,y,z){const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  const x1=ca*x-sa*y, y1=sa*x+ca*y; return [x1, ce*z-se*y1, se*z+ce*y1];} // screen x, screen up, depth toward viewer
+function draw(){
+  const c=$('cv3');const {g,w,h}=setupCanvas(c); g.clearRect(0,0,w,h); g.fillStyle=css('--plotbg');g.fillRect(0,0,w,h);
+  const L=S.L, ext=L*1.25+0.4; const sc=VIEW==='mer'?Math.min((w*0.84)/(L*1.08),(h/2-22)/Math.max(0.42*L,1.08)):Math.min(w,h)/2/ext*0.92; const cx=w/2, cy=h/2;
+  const trail=S.trail, N=trail.length/3;
+  const orange=css('--amber'), teal=css('--teal');
+  if(VIEW==='3d'){
+    // field line of the start shell (phi = current) and equator ring
+    const P=(x,y,z)=>{const p=proj(x,y,z);return [cx+p[0]*sc,cy-p[1]*sc,p[2]];};
+    const hidden=(p,x,y,z)=>{const pr=proj(x,y,z);return pr[2]<0&&Math.hypot(pr[0],pr[1])<1;};
+    // back half of trail first
+    const drawTrail=(front)=>{g.lineWidth=1.3;g.strokeStyle=front?orange:'rgba(201,151,0,.35)';g.beginPath();let on=false;
+      for(let i=0;i<N;i++){const x=trail[3*i],y=trail[3*i+1],z=trail[3*i+2];const pr=proj(x,y,z);const isFront=pr[2]>=0||Math.hypot(pr[0],pr[1])>=1;
+        if(isFront!==front){on=false;continue;} const X=cx+pr[0]*sc,Y=cy-pr[1]*sc; if(!on){g.moveTo(X,Y);on=true;}else g.lineTo(X,Y);} g.stroke();};
+    // L shell field line in the starting meridian
+    g.strokeStyle='rgba(0,78,66,.45)';g.lineWidth=1.2;g.setLineDash([5,4]);
+    [0,Math.PI].forEach(ph=>{g.beginPath();let on=false;for(let la=-89;la<=89;la+=1){const lr=la*Math.PI/180,r=L*Math.cos(lr)**2;if(r<1){on=false;continue;}
+      const x=r*Math.cos(lr)*Math.cos(ph),y=r*Math.cos(lr)*Math.sin(ph),z=r*Math.sin(lr);const p=P(x,y,z);if(!on){g.moveTo(p[0],p[1]);on=true;}else g.lineTo(p[0],p[1]);}g.stroke();});
+    g.beginPath();for(let a=0;a<=360;a+=3){const p=P(L*Math.cos(a*Math.PI/180),L*Math.sin(a*Math.PI/180),0);a?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}g.stroke();g.setLineDash([]);
+    drawTrail(false);
+    // Earth
+    const gr=g.createRadialGradient(cx-sc*0.35,cy-sc*0.35,sc*0.1,cx,cy,sc);gr.addColorStop(0,'#8FC3EA');gr.addColorStop(1,'#2C5F8F');
+    g.fillStyle=gr;g.beginPath();g.arc(cx,cy,sc,0,7);g.fill();
+    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();let on=false;for(let a=0;a<=360;a+=4){const x=Math.cos(a*Math.PI/180),y=Math.sin(a*Math.PI/180);const pr=proj(x,y,0);if(pr[2]<0){on=false;continue;}const X=cx+pr[0]*sc,Y=cy-pr[1]*sc;if(!on){g.moveTo(X,Y);on=true;}else g.lineTo(X,Y);}g.stroke();
+    {const pn=proj(0,0,1);if(pn[2]>0){g.fillStyle='#fff';g.font='bold 12px "Atkinson Hyperlegible",sans-serif';g.textAlign='center';g.fillText('N',cx+pn[0]*sc,cy-pn[1]*sc-4);}}
+    drawTrail(true);
+    // particle
+    const cur=S.mode==='full'||true?[S.x/RE,S.y/RE,S.z/RE]:null; const pp=P(...cur); g.fillStyle=S.lost?css('--red'):css('--ink');g.beginPath();g.arc(pp[0],pp[1],4.5,0,7);g.fill();
+    g.fillStyle=css('--muted');g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillText('drag to rotate · dashed: the L shell',10,h-10);
+  } else if(VIEW==='eq'){
+    g.strokeStyle=css('--grid');g.lineWidth=1;for(let r=1;r<=Math.ceil(ext);r++){g.beginPath();g.arc(cx,cy,r*sc,0,7);g.stroke();}
+    g.fillStyle=css('--muted');g.font='11px "JetBrains Mono",monospace';g.textAlign='left';for(let r=2;r<=Math.ceil(ext);r+=2)g.fillText(r+' Rᴇ',cx+r*sc*0.71+3,cy-r*sc*0.71);
+    g.strokeStyle='rgba(0,78,66,.5)';g.setLineDash([5,4]);g.beginPath();g.arc(cx,cy,L*sc,0,7);g.stroke();g.setLineDash([]);
+    g.fillStyle='#3B82C4';g.beginPath();g.arc(cx,cy,sc,0,7);g.fill();
+    g.strokeStyle=orange;g.lineWidth=1.2;g.beginPath();for(let i=0;i<N;i++){const X=cx+trail[3*i]*sc,Y=cy-trail[3*i+1]*sc;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();
+    g.fillStyle=css('--ink');g.beginPath();g.arc(cx+S.x/RE*sc,cy-S.y/RE*sc,4.5,0,7);g.fill();
+    g.fillStyle=css('--muted');g.font='12px "Atkinson Hyperlegible",sans-serif';g.fillText('north pole toward you · Earth rotates counter-clockwise = eastward',10,h-10);
+  } else {
+    const ox=w*0.06; const X=r=>ox+r*sc, Y=z=>cy-z*sc;
+    g.strokeStyle=css('--grid');g.lineWidth=1;for(let r=0;r<=L*1.1+1;r++){g.beginPath();g.moveTo(X(r),0);g.lineTo(X(r),h);g.stroke();}
+    g.fillStyle=css('--muted');g.font='11px "JetBrains Mono",monospace';g.textAlign='center';for(let r=1;r<=L*1.1;r++)g.fillText(r+' Rᴇ',X(r),h-6);
+    g.strokeStyle='rgba(0,78,66,.5)';g.setLineDash([5,4]);g.beginPath();let on=false;for(let la=-89;la<=89;la+=0.5){const lr=la*Math.PI/180,r=L*Math.cos(lr)**2;if(r<1){on=false;continue;}const p=[X(r*Math.cos(lr)),Y(r*Math.sin(lr))];if(!on){g.moveTo(...p);on=true;}else g.lineTo(...p);}g.stroke();g.setLineDash([]);
+    g.fillStyle='#3B82C4';g.beginPath();g.arc(X(0),cy,sc,-Math.PI/2,Math.PI/2);g.fill();
+    g.strokeStyle=css('--red');g.setLineDash([2,3]);g.beginPath();g.arc(X(0),cy,sc*(1+HATM/RE),-Math.PI/2,Math.PI/2);g.stroke();g.setLineDash([]);
+    g.strokeStyle=orange;g.lineWidth=1.2;g.beginPath();for(let i=0;i<N;i++){const x=trail[3*i],y=trail[3*i+1],z=trail[3*i+2];const p=[X(Math.hypot(x,y)),Y(z)];i?g.lineTo(...p):g.moveTo(...p);}g.stroke();
+    g.fillStyle=css('--ink');g.beginPath();g.arc(X(Math.hypot(S.x,S.y)/RE),Y(S.z/RE),4.5,0,7);g.fill();
+    g.fillStyle=css('--muted');g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillText('distance from the axis vs height (all longitudes folded together) · red dotted: 100 km',X(L*0.55),h-26);
+    g.fillText('magnetic equator →',X(L)+8,cy-6);
+  }
+}
+(()=>{const c=$('cv3');let drag=null;c.addEventListener('pointerdown',e=>{if(VIEW!=='3d')return;drag=[e.clientX,e.clientY,az,el];c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*0.01;el=Math.max(-1.5,Math.min(1.5,drag[3]+(e.clientY-drag[1])*0.01));if(!playing)draw();});
+  c.addEventListener('pointerup',()=>drag=null);c.style.touchAction='none';})();
+function chips(id,cb){document.querySelectorAll('#'+id+' .chip').forEach(ch=>ch.addEventListener('click',()=>{document.querySelectorAll('#'+id+' .chip').forEach(x=>x.classList.remove('on'));ch.classList.add('on');cb(ch.dataset);}));}
+chips('view',d=>{VIEW=d.v;draw();}); chips('speed',d=>{SPEED=d.s;}); chips('mode',d=>{MODE=d.m;playing=false;$('btnPlay').textContent='Play';setup();draw();});
+function hintK(){}
+['selSp','sK','sL','sA'].forEach(id=>$(id).addEventListener('input',()=>{hintK();playing=false;DRIFTRUN=false;$('btnPlay').textContent='Play';setup();draw();}));
+// keV slider shows log value in the number box: override display
+function logCtl(rangeId,fmt){const r=$(rangeId);const n=r._num;if(!n)return;n.type='text';n.readOnly=true;const show=()=>{n.value=fmt(Math.pow(10,+r.value));};r.addEventListener('input',show);show();r._logShow=show;}
+// ---------- Station 3 log
+$('btnLog3').addEventListener('click',()=>{ if(!S.steps){log('[3] run the Explorer first');return;}
+  log(`[3] ${S.sp.n}, ${Kstr(S.eV0)}, L = ${S.L.toFixed(2)}, α_eq = ${(S.al*180/Math.PI).toFixed(1)}°: `+(S.lost?`LOST at latitude ${Math.abs(S.lost.lat).toFixed(1)}°`:`trapped, mirrors at ${S.maxLat.toFixed(1)}° (lowest altitude ${Math.max(0,S.minAlt/1e3).toFixed(0)} km)`)); });
+// ---------- Station 4
+const RUNS=[];
+$('btnLog4').addEventListener('click',()=>{ if(!LASTDRIFT){log('[4] press "Run one full drift" in the Explorer first');return;} RUNS.push(LASTDRIFT); const r=LASTDRIFT;
+  log(`[4] ${r.sp}, ${Kstr(r.K)}, L = ${r.L.toFixed(2)}, α = ${r.al.toFixed(1)}°: Tg(eq) = ${tstr(r.Tg)}, Tb = ${tstr(r.Tb)}, Td = ${tstr(r.Td)} [${r.mode==='full'?'full orbit':'guiding centre'}]`);
+  LASTDRIFT=null; drawRuns(); });
+function drawRuns(){
+  const tb=document.querySelector('#tab4 tbody'); tb.innerHTML=RUNS.map(r=>`<tr><td>${r.sp}</td><td>${Kstr(r.K)}</td><td>${r.L.toFixed(2)}</td><td>${r.al.toFixed(1)}°</td><td>${tstr(r.Tg)}</td><td>${tstr(r.Tb)}</td><td>${tstr(r.Td)}</td></tr>`).join('');
+  const c=$('cv4');const {g,w,h}=setupCanvas(c);const ax=axes(g,w,h,{x0:0,x1:5,y0:-3,y1:6,nx:5,ny:9,fx:v=>Kstr(Math.pow(10,v)*1e3),fy:v=>'10'+String(v).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),xl:'kinetic energy',yl:'period (s)'});
+  const col={proton:'#C99700',electron:'#004E42',alpha:'#5E50D6','O⁺':'#C8433E'};
+  RUNS.forEach(r=>{const x=ax.X(Math.log10(r.K/1e3));g.fillStyle=col[r.sp];g.beginPath();g.arc(x,ax.Y(Math.log10(r.Td)),6,0,7);g.fill();
+    g.strokeStyle=col[r.sp];g.lineWidth=2;g.beginPath();g.rect(x-5,ax.Y(Math.log10(r.Tb))-5,10,10);g.stroke();});
+  g.fillStyle=css('--ink2');g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillText('● drift period   □ bounce period   (colour = particle)',ax.m.l+8,ax.m.t+14);
+}
+// ---------- Station 1: uniform field gyration
+const U1={};
+function setup1(){const sp=SP[$('selSp1').value];const eV=Math.pow(10,+$('sK1').value),B=Math.pow(10,+$('sB1').value)*1e-9;
+  const KJ=eV*QE,g=gammaOf(KJ,sp.m),v=speedOf(KJ,sp.m),rl=g*sp.m*v/(Math.abs(sp.q)*B),Tg=2*Math.PI*g*sp.m/(Math.abs(sp.q)*B);
+  Object.assign(U1,{sp,eV,B,g,v,rl,Tg,x:0,y:0,ux:g*v,uy:0,t:0,phi:0,last:null,trail:[0,0]});
+  // view half-width: nice number above 2.4 rl
+  const raw=1.25*rl,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p; U1.ext=[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k>=f)*p;
+  $('hB1').textContent=eng(B,'T');
+  $('t1v').textContent=`${eng(v,'m/s')} · ${g.toFixed(g<1.01?4:3)}`; $('t1t').textContent=tstr(0); $('t1n').textContent='0'; draw1();}
+function step1(n){const q=U1.sp.q,m=U1.sp.m,B=U1.B;const dt=U1.Tg/200;let {x,y,ux,uy}=U1;
+  for(let k=0;k<n;k++){const g=Math.sqrt(1+(ux*ux+uy*uy)/(C*C));const t=q*B*dt/(2*m*g),s=2*t/(1+t*t);
+    const px=ux+uy*t,py=uy-ux*t; ux=ux+py*s; uy=uy-px*s; x+=ux/g*dt; y+=uy/g*dt; U1.t+=dt;
+    const a=Math.atan2(uy,ux); if(U1.last!=null){let d=a-U1.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;U1.phi+=d;} U1.last=a;
+    if(k%2===0)U1.trail.push(x,y);}
+  if(U1.trail.length>2000)U1.trail.splice(0,U1.trail.length-2000); Object.assign(U1,{x,y,ux,uy});}
+function draw1(){const c=$('cv1');const {g,w,h}=setupCanvas(c);const E=U1.ext;const ratio=(w-70)/(h-54);
+  const ax=axes(g,w,h,{x0:-E*ratio,x1:E*ratio,y0:-E,y1:E,nx:Math.max(4,Math.round(8*ratio/1.6)),ny:6,ml:62,xl:'x',yl:'y',fx:v=>eng(v,'m',2).replace(' ',''),fy:v=>eng(v,'m',2).replace(' ','')});
+  const T=U1.trail;g.strokeStyle=U1.sp.q>0?css('--amber'):css('--teal');g.lineWidth=2.4;g.beginPath();for(let i=0;i<T.length;i+=2){const X=ax.X(T[i]),Y=ax.Y(T[i+1]);i?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();
+  g.fillStyle=css('--ink');g.beginPath();g.arc(ax.X(0),ax.Y(0),4,0,7);g.fill();
+  g.fillStyle=U1.sp.q>0?'#C8433E':'#1E7A4A';g.beginPath();g.arc(ax.X(U1.x),ax.Y(U1.y),7,0,7);g.fill();g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(U1.sp.q>0?'+':'−',ax.X(U1.x),ax.Y(U1.y)+4);
+  g.fillStyle=css('--muted');g.font='13px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';g.fillText('B ⊙ out of the screen',w-24,ax.m.t+16);}
+let play1=false,last1=0;
+function frame1(ts){if(!play1){last1=0;return;}const dtr=last1?Math.min(0.05,(ts-last1)/1000):0.016;last1=ts;step1(Math.max(1,Math.round(200*dtr/1.6)));
+  $('t1t').textContent=tstr(U1.t);$('t1n').textContent=Math.floor(Math.abs(U1.phi)/(2*Math.PI));draw1();requestAnimationFrame(frame1);}
+$('btnPlay1').addEventListener('click',()=>{play1=!play1;$('btnPlay1').textContent=play1?'Pause':'Play';if(play1)requestAnimationFrame(frame1);});
+$('btnReset1').addEventListener('click',()=>{play1=false;$('btnPlay1').textContent='Play';setup1();});
+['selSp1','sK1','sB1'].forEach(id=>$(id).addEventListener('input',()=>{setup1();}));
+$('btnLog1').addEventListener('click',()=>log(`[1] ${U1.sp.n}, ${Kstr(U1.eV)}, B = ${eng(U1.B,'T')}: clock ${tstr(U1.t)} after ${Math.floor(Math.abs(U1.phi)/(2*Math.PI))} orbits (axes span ±${eng(U1.ext,'m',2)} vertically). Write your diameter reading next to this line.`));
+// ---------- Station 2: drifts (static run)
+let DC='exb';
+function run2(){const sp=SP[$('selSp2').value];const eV=Math.pow(10,+$('sK2').value),B0_=+$('sB2').value*1e-9,E=+$('sE2').value*1e-3,LB=+$('sG2').value*1e3,N=+$('sN2').value;
+
+  const KJ=eV*QE,g0=gammaOf(KJ,sp.m),v=speedOf(KJ,sp.m),q=sp.q,m=sp.m;
+  const Bf=DC==='exb'?(x,y)=>B0_:(x,y)=>B0_*(1+y/LB); const Ey=DC==='exb'?E:0;
+  const Tg=2*Math.PI*g0*m/(Math.abs(q)*B0_), dt=Tg/400; const rl=g0*m*v/(Math.abs(q)*B0_);
+  // start moving in +x... start velocity along +y so the circle is symmetric about the start in x
+  let x=0,y=0,ux=0,uy=g0*v,t=0; const P=[0,0]; const steps=400*N;
+  for(let k=0;k<steps;k++){const g=Math.sqrt(1+(ux*ux+uy*uy)/(C*C));const B=Bf(x,y);
+    ux+=q*0*dt/(2*m); uy+=q*Ey*dt/(2*m);
+    const tz=q*B*dt/(2*m*Math.sqrt(1+(ux*ux+uy*uy)/(C*C))),s=2*tz/(1+tz*tz);const px=ux+uy*tz,py=uy-ux*tz;ux=ux+py*s;uy=uy-px*s;
+    uy+=q*Ey*dt/(2*m); const g2=Math.sqrt(1+(ux*ux+uy*uy)/(C*C)); x+=ux/g2*dt; y+=uy/g2*dt; t+=dt; if(k%4===0)P.push(x,y);}
+  // guiding centre estimate: average position over first and last gyration
+  const per=100; const n=P.length/2; let x0=0,y0=0,x1=0,y1=0; for(let i=0;i<per;i++){x0+=P[2*i];y0+=P[2*i+1];x1+=P[2*(n-per+i)];y1+=P[2*(n-per+i)+1];}
+  x0/=per;y0/=per;x1/=per;y1/=per; const Tspan=t-Tg; // centres are one gyration apart less
+  $('t2t').textContent=tstr(Tspan); $('t2x').textContent=eng(x1-x0,'m'); $('t2y').textContent=eng(y1-y0,'m'); $('t2r').textContent=eng(rl,'m');
+  R2={sp:sp.n,eV,B:B0_,E,LB,N,dx:x1-x0,dy:y1-y0,T:Tspan,rl,DC};
+  // draw
+  const c=$('cv2');const {g,w,h}=setupCanvas(c);let mnx=1e99,mxx=-1e99,mny=1e99,mxy=-1e99;for(let i=0;i<P.length;i+=2){mnx=Math.min(mnx,P[i]);mxx=Math.max(mxx,P[i]);mny=Math.min(mny,P[i+1]);mxy=Math.max(mxy,P[i+1]);}
+  const cxm=(mnx+mxx)/2,cym=(mny+mxy)/2;let hw=(mxx-mnx)/2*1.1,hh=(mxy-mny)/2*1.15;const ar=(w-80)/(h-54);if(hw/hh>ar)hh=hw/ar;else hw=hh*ar;
+  const ax=axes(g,w,h,{x0:cxm-hw,x1:cxm+hw,y0:cym-hh,y1:cym+hh,nx:8,ny:5,ml:70,xl:'x',yl:'y',fx:v=>eng(v,'m',2).replace(' ',''),fy:v=>eng(v,'m',2).replace(' ','')});
+  g.strokeStyle=q>0?css('--amber'):css('--teal');g.lineWidth=2;g.beginPath();for(let i=0;i<P.length;i+=2){const X=ax.X(P[i]),Y=ax.Y(P[i+1]);i?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();
+  g.fillStyle=css('--ink');[[x0,y0],[x1,y1]].forEach(([a,b])=>{g.beginPath();g.arc(ax.X(a),ax.Y(b),5,0,7);g.fill();});
+  g.strokeStyle=css('--ink');g.setLineDash([4,3]);g.beginPath();g.moveTo(ax.X(x0),ax.Y(y0));g.lineTo(ax.X(x1),ax.Y(y1));g.stroke();g.setLineDash([]);
+  g.fillStyle=css('--muted');g.font='13px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';
+  g.fillText(DC==='exb'?'B ⊙ out of screen · E ↑ (+y)':'B ⊙ out of screen, stronger toward +y ↑',w-20,ax.m.t+16);g.fillText('● guiding centre at the first and last gyration',w-20,ax.m.t+34);}
+let R2=null;
+chips('dcase',d=>{DC=d.c;$('cE').style.display=DC==='exb'?'':'none';$('cG').style.display=DC==='grad'?'':'none';run2();});
+['selSp2','sK2','sB2','sE2','sG2','sN2'].forEach(id=>$(id).addEventListener('input',run2));
+$('btnLog2').addEventListener('click',()=>{const r=R2;log(`[2] ${r.DC==='exb'?'E×B':'∇B'}: ${r.sp}, ${Kstr(r.eV)}, B = ${eng(r.B,'T')}, `+(r.DC==='exb'?`E = ${(r.E*1e3).toFixed(2)} mV/m`:`L_B = ${(r.LB/1e3).toFixed(0)} km`)+`; ${r.N} gyrations: Δx = ${eng(r.dx,'m')}, Δy = ${eng(r.dy,'m')} in ${tstr(r.T)}; r_L = ${eng(r.rl,'m')}`);});
+$('btnCopy').addEventListener('click',e=>copyText($('summary').innerText,e.target));
+$('btnClear').addEventListener('click',()=>{LOG.length=0;$('summary').textContent='Nothing recorded yet.';});
+// ---------- init
+pairControls(); wirePredicts(); wireUnits();
+logCtl('sK',v=>Kstr(v*1e3)); logCtl('sK1',Kstr); logCtl('sB1',v=>v>=1000?(v/1000).toPrecision(3)+'k':v.toPrecision(3)); logCtl('sK2',Kstr);
+document.querySelectorAll('.ctl').forEach(c=>{if(['sK','sK1','sK2'].includes(c.querySelector('input[type=range]')?.id)){const u=c.querySelector('.unit');if(u)u.remove();}});
+hintK(); setup(); draw(); setup1(); run2(); drawRuns();
+let rt=null; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{draw();draw1();run2();drawRuns();},120);});
+
+</script></body></html>
