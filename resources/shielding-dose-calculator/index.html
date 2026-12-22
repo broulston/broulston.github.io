@@ -129,7 +129,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <p><b>What is included:</b> cosmic-ray ions from hydrogen to nickel at solar minimum (the worst case for cosmic rays), slowed in the shield. The secondary particles they make are left out. The solar events are the ones measured near Earth.</p>
     <p><b>Scaling to another distance d (in AU):</b> a first estimate for a solar event is <span class="eq">fluence ∝ 1/d²</span>, because the particles spread out as they leave the Sun. At Mars (1.52 AU) that is 0.43 of the value here. Single events can be far from this average. The European space-environment standard (ECSS-E-ST-10-04C) scales as 1/d² inside 1 AU but keeps the full 1 AU value beyond it, to be safe.</p>
     <p><b>What is not covered:</b> Jupiter's radiation belts. They are far more intense than Earth's, and a mission there needs a Jupiter belt model, not a scaled Earth orbit.</p>
-    <p class="note">For Earth orbits this page leaves cosmic-ray dose out. In deep space it is less than 20 rad per year (the Curiosity rover's detector measured about 12 rad per year in silicon on the way to Mars in 2011 and 2012, when the Sun was more active), which matters for total dose only behind very thick shields. Cosmic rays matter far more for single-event upsets (Station 3) and for crews.</p>
+    <p class="note">For Earth orbits this page leaves cosmic-ray dose out. In deep space this model gives about 15 rad per year behind a thin shield (the Curiosity rover's detector measured about 12 rad per year in silicon on the way to Mars in 2011 and 2012, when the Sun was more active), which matters for total dose only behind very thick shields. Cosmic rays matter far more for single-event upsets (Station 3) and for crews.</p>
   </details>
   <details class="math"><summary>Where this curve comes from</summary>
     <p><b>Start:</b> dose is energy deposited per mass. A fluence Φ (particles per cm²) of particles with mass stopping power S (MeV cm²/g) deposits <span class="eq">D = Φ × S</span> MeV per gram, and 1 MeV/g = 1.602×10⁻⁸ rad.</p>
@@ -284,9 +284,11 @@ function doseProtons(E,f,t,sh,tg,nuc=true){const lE=E.map(Math.log),lf=f.map(v=>
 function doseElectrons(E,f,t,sh,tg){const De=trapz(E.map((e,i)=>{const res=R_kp(e)-t;if(res<=0)return 0;const Er=E_from_Rkp(res);return Er>1e-3?f[i]*S_e(tg,Math.max(Er,1e-2)):0;}),E)*MEVG_GY;
   const Db=0.5*trapz(E.map((e,i)=>{const Eg=Math.max(e/3,0.01);return f[i]*e*Y_e(sh,e)*MU(tg,Eg,true)*Math.exp(-MU(sh,Eg)*t);}),E)*MEVG_GY;return [De,Db];}
 const YR=3.156e7;
+// Cosmic-ray energy (MeV/n) outside the shield for an ion that leaves it with tr. The range tables stop at 10 GeV/n; above 9 GeV/n the shield loss is small next to the energy, so take T0 = tr.
+function gcrT0(sh,tr,Z,A,t){return tr>=9e3?tr:E_from_R(sh,(R_p(sh,tr)*A/(Z*Z)+t)*Z*Z/A);}
 // cosmic-ray dose in silicon (rad per year): primary ions H to Ni slowed in the shield, secondaries not included
 function gcrDose(phi,t,sh){const Tr=logspace(0,5,300);let tot=0;for(const ion in DD.gcr){const [Z,A]=DD.gcr[ion],att=Math.exp(-t/DD.mat[sh].lam[ion]);
-  tot+=trapz(Tr.map(tr=>{const T0=E_from_R(sh,(R_p(sh,tr)*A/(Z*Z)+t)*Z*Z/A);return T0<1e5?gcrJ(phi,ion,T0)*S_p(sh,T0)/S_p(sh,tr)*S_p('Si',tr)*Z*Z*4*Math.PI*att:0;}),Tr);}return tot*YR*MEVG_GY*100;}
+  tot+=trapz(Tr.map(tr=>{const T0=gcrT0(sh,tr,Z,A,t);return gcrJ(phi,ion,T0)*S_p(sh,T0)/S_p(sh,tr)*S_p('Si',tr)*Z*Z*4*Math.PI*att;}),Tr);}return tot*YR*MEVG_GY*100;}
 function orbitDose(name,t,sh,years){if(name===DEEP){const c=gcrDose(400,t,sh)*years;return {e:0,b:0,p:0,c,tot:c};}const o=DD.trap.orbits[name];const EE=DD.trap.EE,EP=DD.trap.EP;
   const EF=logspace(Math.log10(EE[0]),Math.log10(EE[EE.length-1]),300);const lEE=EE.map(Math.log),lFe=o.e.map(v=>Math.log(Math.max(v,1e-30)));const Fe=EF.map(e=>Math.exp(interp(Math.log(e),lEE,lFe)));const fe=diffFromInt(EF,Fe).map(v=>v*YR*years),fp=diffFromInt(EP,o.p.map(v=>Math.max(v,1e-30))).map(v=>v*YR*years);
   const [De,Db]=doseElectrons(EF,fe,t,sh,'Si');const Dp=doseProtons(EP,fp,t,sh,'Si');return {e:De*100,b:Db*100,p:Dp*100,tot:(De+Db+Dp)*100};}
@@ -298,8 +300,8 @@ function gcrJ(phi,ion,T){const [Z,A,ab]=DD.gcr[ion];const P=phi*Z/A,m=938.272;re
 function zeff(Z,T){const g=1+T/931.494,b=Math.sqrt(1-1/(g*g));return Z*(1-Math.exp(-125*b*Math.pow(Z,-2/3)));}
 function letSpectrum(phi,t,sh,L){const Tr=logspace(-1,5,900);const F=new Array(L.length).fill(0);
   for(const ion in DD.gcr){const [Z,A]=DD.gcr[ion];const att=Math.exp(-t/DD.mat[sh].lam[ion]);
-    const ph=[],LET=[];for(const tr of Tr){const T0=E_from_R(sh,(R_p(sh,tr)*A/(Z*Z)+t)*Z*Z/A);const ok=T0<1e5;
-      ph.push(ok?gcrJ(phi,ion,Math.min(T0,1e5))*S_p(sh,Math.min(T0,1e5))/S_p(sh,tr)*4*Math.PI*86400*att:0);LET.push(S_p('Si',tr)*Math.pow(zeff(Z,tr),2)/1000);}
+    const ph=[],LET=[];for(const tr of Tr){const T0=gcrT0(sh,tr,Z,A,t);
+      ph.push(gcrJ(phi,ion,T0)*S_p(sh,T0)/S_p(sh,tr)*4*Math.PI*86400*att);LET.push(S_p('Si',tr)*Math.pow(zeff(Z,tr),2)/1000);}
     for(let i=0;i<L.length;i++)F[i]+=trapz(ph.map((p,k)=>LET[k]>L[i]?p:0),Tr);}
   return F;}
 function weibull(L,L0,W,s,sig){return L>L0?sig*(1-Math.exp(-Math.pow((L-L0)/W,s))):0;}
@@ -471,7 +473,7 @@ function drawD2(){const yrs=+$('sYr').value,tol=+$('sTol').value*1000,rdm=+$('sR
   $('t2a').textContent=fmtD(allowed);$('t2t').textContent=t==null?'> 50 g/cm²':(t<=0.02?'< 0.02 g/cm²':thick(t,'Al'));
   $('t2m').textContent=t==null?'—':(6*a*a*Math.max(t,0.02)/1000).toPrecision(3)+' kg';}
 ['sTol','sRDM','sBox','sYr'].forEach(id=>$(id).addEventListener('input',drawD2));
-$('btnLog2').addEventListener('click',()=>log(`[2] ${SHORT(ORB)}, ${$('sYr').value} yr, part fails at ${$('sTol').value} krad, RDM ${$('sRDM').value}: allowed ${$('t2a').textContent}, needs ${$('t2t').textContent}; ${$('sBox').value} cm box walls ${$('t2m').textContent}`));
+$('btnLog2').addEventListener('click',()=>log(`[2] ${SHORT(ORB)}${deepSep()?' + '+deepSep()+' event':''}, ${$('sYr').value} yr, part fails at ${$('sTol').value} krad, RDM ${$('sRDM').value}: allowed ${$('t2a').textContent}, needs ${$('t2t').textContent}; ${$('sBox').value} cm box walls ${$('t2m').textContent}`));
 // ---------- Station 3
 const LG3=logspace(-3,2,300);let LSPEC=null,LKEY='';
 function getL(){const k=$('sPhi').value+'|'+$('sSh').value;if(k!==LKEY){LSPEC=letSpectrum(+$('sPhi').value,+$('sSh').value,'Al',LG3);LKEY=k;}return LSPEC;}
