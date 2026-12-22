@@ -123,6 +123,8 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   </div>
   <details class="math"><summary>How the math works</summary>
     <p>Drag force <span class="eq">F = ½ ρ v² C<sub>D</sub> A</span>. Orbital energy <span class="eq">E = −μm/(2a)</span>, and drag removes energy at the rate <span class="eq">dE/dt = −F v</span> with <span class="eq">v = √(μ/a)</span>. Together: <span class="eq">da/dt = −√(μ a) ρ / B</span>.</p>
+    <p><b>Where this comes from, step by step.</b> (1) Start with energy: a circular orbit has E = −μm/(2a), so losing energy means a smaller a. (2) Drag does work at the rate F v. (3) Differentiate E: dE/dt = (μm/2a²) da/dt. (4) Set that equal to −½ρv³C<sub>D</sub>A, use v² = μ/a, and collect m/(C<sub>D</sub>A) into B. Assumptions: the orbit stays nearly circular and the decay is slow compared with one orbit.</p>
+    <p><b>A lifetime estimate you can do by hand.</b> As the satellite sinks, density grows like e<sup>Δh/H</sup>, where H is the density scale height. Integrating da/dt with that growth gives <span class="eq">t ≈ B H / (√(μ a₀) ρ₀)</span>: the lifetime is about the time it would take to fall one scale height at the starting rate. After that the fall runs away.</p>
     <p>The lab steps this forward in time, updating ρ(h) from the model at every step. Keeping altitude needs a thrust that cancels drag: <span class="eq">Δv per year = (ρ v² / 2B) × 1 yr</span>.</p>
     <div class="yours" id="math0"></div>
   </details>
@@ -131,7 +133,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s1">
   <h2><span class="station-num">1</span>The Sun sets the lifetime</h2>
   <p class="sub">Same satellite, same starting altitude, three levels of solar activity held constant. Real missions see a mix, but this shows how big the effect is.</p>
-  <div class="predict" data-answer="c" data-why="At 400–500 km the density at solar maximum is 10–20× the density at solar minimum (the hot thermosphere puffs up), and lifetime scales roughly as 1/ρ. A CubeSat that lasts years at solar minimum can come down within months at solar maximum.">
+  <div class="predict" data-answer="c" data-why="Between F10.7 = 70 and 200 the density in this model rises about 9× at 400 km, 12× at 450 km and 15× at 500 km (the hot thermosphere puffs up), and lifetime scales roughly as 1/ρ. A CubeSat that lasts years at solar minimum can come down within months at solar maximum.">
     <div class="q">A CubeSat starts at 450 km. Compared with a quiet Sun (F10.7 = 70), at solar maximum (F10.7 = 200) its lifetime will be…</div>
     <div class="opts"><span class="opt" data-k="a">About the same</span><span class="opt" data-k="b">About half</span><span class="opt" data-k="c">5–10× shorter</span><span class="opt" data-k="d">1000× shorter</span></div>
     <div class="fb"></div>
@@ -144,6 +146,10 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">min ÷ max lifetime</div><div class="v" id="t1r">—</div></div>
   </div>
   <p class="note">Uses B and starting altitude from the Explorer. Ap = 15 for all three.</p>
+  <h3>Mission challenge: pick an altitude you can defend</h3>
+  <p class="sub">A United States rule adopted in 2022 asks satellites in low orbit to be out of orbit within 5 years of finishing their mission (the older guideline was 25 years). Suppose your mission lasts 1 year and has no propulsion. Too low and drag ends the mission early; too high and you break the rule. You do not get to choose the Sun. Change the starting altitude and B in the Explorer until you find an orbit you would sign off on, and say which solar activity level worries you most.</p>
+  <div class="yours" id="rule1"></div>
+  <p class="note">A real case: Skylab. Solar activity rose faster than forecast in the late 1970s, the thermosphere swelled, and the station came down in July 1979, before the Space Shuttle was ready to boost it higher.</p>
 </section>
 
 <section class="panel" id="s2">
@@ -181,7 +187,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s3">
   <h2><span class="station-num">3</span>Storm day: Starlink, February 2022</h2>
   <p class="sub">On Feb 3 2022, 49 Starlink satellites were released with a perigee near 210 km, planning to raise their orbits with their own thrusters. A minor-to-moderate geomagnetic storm began the next day; SpaceX reported drag up to 50% higher than on earlier launches, and 38 satellites reentered. Here: a circular orbit at your starting altitude, with NRLMSIS 2.1 driven by the real daily activity. Real storms can heat the thermosphere more than a daily-average model predicts, so add an extra storm factor if you want.</p>
-  <div class="predict" data-answer="b" data-why="At ~210 km the air is already ~100× denser than at 400 km, so a satellite there has days, not years. A storm that adds tens of percent to the density shortens that further and, more importantly, raises the drag above what the thrusters can overcome, so the satellites could never climb out.">
+  <div class="predict" data-answer="b" data-why="At ~210 km the air is already about 60× denser than at 400 km, so a satellite there has days, not years. A storm that adds tens of percent to the density shortens that further and, more importantly, raises the drag above what the thrusters can overcome, so the satellites could never climb out.">
     <div class="q">Why could a storm this ordinary (Kp ≈ 5) destroy satellites when the ISS barely noticed?</div>
     <div class="opts"><span class="opt" data-k="a">The storm's radiation fried their electronics</span><span class="opt" data-k="b">They were very low, where drag is huge and even +50% decides whether thrust can win</span><span class="opt" data-k="c">The ISS is shielded from storms</span></div>
     <div class="fb"></div>
@@ -205,7 +211,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s4">
   <h2><span class="station-num">4</span>Atomic oxygen: the air that eats spacecraft</h2>
   <p class="sub">Above ~180 km the most common particle is atomic oxygen. A ram-facing surface sweeps through it at orbital speed, and each impact (~5 eV) can break polymer bonds. Erosion depth = erosion yield × fluence.</p>
-  <div class="predict" data-answer="c" data-why="At 400 km the O density is ~10¹⁴–10¹⁵ m⁻³; times 7.7 km/s gives ~10¹⁴–10¹⁵ atoms cm⁻² s⁻¹, or ~10²¹–10²² atoms/cm² per year. With E_y = 3×10⁻²⁴ cm³/atom that is tens to hundreds of µm per year: a typical 25–50 µm Kapton blanket lasts months to a couple of years on the ram face, depending on the Sun.">
+  <div class="predict" data-answer="c" data-why="At 400 km the O density runs from about 3×10¹³ m⁻³ (quiet Sun) to 2×10¹⁴ m⁻³ (active Sun); times 7.7 km/s that is about 2×10¹³ to 2×10¹⁴ atoms cm⁻² s⁻¹, or roughly 7×10²⁰ to 5×10²¹ atoms/cm² per year. With E_y = 3×10⁻²⁴ cm³/atom that is about 20 to 160 µm per year: a typical 25–50 µm Kapton blanket lasts months to a couple of years on the ram face, depending on the Sun.">
     <div class="q">A 50 µm Kapton film faces the ram direction at 400 km. Roughly how long until it's eroded through?</div>
     <div class="opts"><span class="opt" data-k="a">Days</span><span class="opt" data-k="b">Centuries</span><span class="opt" data-k="c">Months to a few years (depends on the Sun)</span><span class="opt" data-k="d">Never: there's no air at 400 km</span></div>
     <div class="fb"></div>
@@ -363,8 +369,9 @@ function ex(){
    g.fillStyle=col('--teal');g.beginPath();g.arc(ax.X(Math.log10(rhoGrid(f,ap,h0))),ax.Y(h0),5,0,7);g.fill();
    g.fillStyle=col('--muted');g.font='11px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';g.fillText('gray: F10.7 = 70 and 200',w-10,ax.m.t+12);}
   const rho0=rhoGrid(f,ap,h0),a0=RE+h0*1e3,v0=Math.sqrt(MU/a0),rate=Math.sqrt(MU*a0)*rho0/B*DAY/1e3,P=2*Math.PI*Math.sqrt(a0**3/MU)/60,dv=rho0*v0*v0/(2*B)*YR;
+  const Hloc=20/Math.log(rhoGrid(f,ap,h0-10)/rhoGrid(f,ap,h0+10));
   $('tLife').textContent=r.done?dur(r.life):'> 3000 yr';$('tRho').textContent=sci(rho0)+' kg/m³';$('tRate').textContent=(rate<0.1?(rate*1000).toFixed(1)+' m/day':rate.toFixed(2)+' km/day');$('tPer').textContent=P.toFixed(1)+' min';$('tDv').textContent=dv<1?(dv*100).toFixed(1)+' cm/s':dv.toFixed(1)+' m/s';
-  $('math0').innerHTML=`a = R + h = ${(a0/1e3).toFixed(0)} km, v = √(μ/a) = ${(v0/1e3).toFixed(3)} km/s, ρ = ${sci(rho0)} kg/m³<br>da/dt = −√(μa) ρ/B = −√(3.986×10¹⁴ · ${sci(a0,4)}) · ${sci(rho0)} / ${B} = ${sci(-rate*1e3/DAY)} m/s = ${(-rate).toPrecision(3)} km/day<br>Δv/yr = ρ v²/(2B) × 3.156×10⁷ s = ${sci(dv)} m/s`;
+  $('math0').innerHTML=`a = R + h = ${(a0/1e3).toFixed(0)} km, v = √(μ/a) = ${(v0/1e3).toFixed(3)} km/s, ρ = ${sci(rho0)} kg/m³<br>da/dt = −√(μa) ρ/B = −√(3.986×10¹⁴ · ${sci(a0,4)}) · ${sci(rho0)} / ${B} = ${sci(-rate*1e3/DAY)} m/s = ${(-rate).toPrecision(3)} km/day<br>Δv/yr = ρ v²/(2B) × 3.156×10⁷ s = ${sci(dv)} m/s<br>Local scale height from the model, H = 20 km / ln[ρ(h−10)/ρ(h+10)] = ${Hloc.toFixed(1)} km<br>Hand estimate t ≈ BH/(√(μa₀)ρ₀) = H / (initial decay rate) = ${Hloc.toFixed(1)} km / ${rate.toPrecision(3)} km/day = ${dur(Hloc/rate)} ; full integration: ${r.done?dur(r.life):'> 3000 yr'}`;
   R.ex={B,h0,f,ap,life:r.done?r.life:Infinity,rate,dv};summary();
 }
 ['sB','sH0','sF','sAp'].forEach(id=>$(id).addEventListener('input',()=>{document.querySelectorAll('#presets .chip').forEach(x=>x.classList.remove('on'));ex();st1();}));
@@ -373,9 +380,10 @@ function st1(){const B=+$('sB').value,h0=+$('sH0').value;const runs=[[70,'--teal
   const mx=Math.max(...runs.map(x=>x.r.life));const ta=timeAxis(mx);
   const c=$('cvCyc');const {g,w,h}=setupCanvas(c);const ax=axes(g,w,h,{x0:0,x1:mx/ta.s*1.05,y0:100,y1:Math.max(500,Math.ceil(h0/100)*100+50),nx:8,ny:5,fx:v=>+v.toFixed(2),xl:'time ('+ta.u+')',yl:'altitude (km)'});
   runs.forEach(x=>line(g,x.r.ts.map(t=>t/ta.s),x.r.hs,ax.X,ax.Y,col(x.c),2.6));
-  let lx=ax.m.l+10;runs.forEach(x=>{g.fillStyle=col(x.c);g.font='bold 12px "JetBrains Mono",monospace';g.textAlign='left';g.fillText('F10.7='+x.f,lx,ax.m.t+14);lx+=110;});
+  let lx=ax.m.l+10;runs.forEach(x=>{g.fillStyle=col(x.c);g.font='bold 12px "JetBrains Mono",monospace';g.textAlign='left';g.fillText('F10.7='+x.f,lx,ax.m.t+14);lx+=Math.min(110,(w-ax.m.l-24)/3);});
   ['t1a','t1b','t1c'].forEach((id,i)=>$(id).textContent=runs[i].r.done?dur(runs[i].r.life):'> 3000 yr');
   $('t1r').textContent=(runs[0].r.life/runs[2].r.life).toFixed(1)+'×';
+  $('rule1').innerHTML='1-year mission, then reentry within 5 more years: lifetime must be between 1 and 6 years.<br>'+runs.map(x=>{const y=x.r.life/365.25;return 'F10.7 = '+x.f+': '+(x.r.done?dur(x.r.life):'> 3000 yr')+' → '+(y<1?'<span class="warn">falls before the mission ends</span>':y<=6?'<span class="ok">works</span>':'<span class="warn">stays up too long</span>');}).join('<br>');
   R.s1={B,h0,L:runs.map(x=>x.r.life)};summary();}
 // ---- Station 2
 const SATS={picsat:{pts:DD.picsat,name:'PicSat'},light1:{pts:DD.light1,name:'Light-1'}};

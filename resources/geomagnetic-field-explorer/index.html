@@ -122,7 +122,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s1">
   <h2><span class="station-num">1</span>How good is the dipole?</h2>
   <p class="sub">Set the map to Total F, year 2027, altitude 0. Slide "highest degree" from 13 down to 1 and watch what disappears.</p>
-  <div class="predict" data-answer="c" data-why="A centred dipole gives F = B₀√(1+3 sin²λ_m): 2B₀ at the magnetic poles and B₀ along the magnetic equator, the same at every longitude. With B₀ ≈ 29 700 nT the dipole map runs from about 29 700 to 59 400 nT. The real field spans 22 000 to 67 000 nT, so the higher-degree terms are worth several thousand nT at the surface.">
+  <div class="predict" data-answer="c" data-why="A centred dipole gives F = B₀√(1+3 sin²λ_m): 2B₀ at the magnetic poles and B₀ along the magnetic equator, the same at every longitude. With B₀ ≈ 29 700 nT the dipole map runs from about 29 700 to 59 400 nT. The real field spans 22 000 to 67 000 nT, so the higher-degree terms are worth several thousand nT at the surface. The map's tile reads 2.02 and not 2.00 because the tool evaluates the field on the real, flattened Earth: the poles are 21 km closer to the centre than the equator, and (6378/6357)³ = 1.01.">
     <div class="q">With only the dipole (n = 1), what is the ratio of the strongest to the weakest surface field anywhere on Earth?</div>
     <div class="opts"><span class="opt" data-k="a">1 (the dipole field is the same everywhere)</span><span class="opt" data-k="b">about 1.4</span><span class="opt" data-k="c">exactly 2</span><span class="opt" data-k="d">about 3</span></div>
     <div class="fb"></div>
@@ -135,6 +135,15 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   </div>
   <button id="btnLog1">Record this degree in my results</button>
   <p class="note">Record n = 1, 2, 4 and 13. Then raise the altitude to 2000 km at n = 13: the small-scale lumps fade first, because degree n falls off as r<sup>−(n+2)</sup>.</p>
+  <details class="math"><summary>Where the model comes from, with this year's numbers</summary>
+    <ol>
+      <li><b>Start:</b> above the surface and below the ionosphere there are almost no currents, so ∇ × B = 0 and the field can be written as the slope of a potential, <span class="eq">B = −∇V</span>. With ∇ · B = 0 that potential obeys Laplace's equation.</li>
+      <li><b>Assume:</b> every source is inside Earth. The solutions that die away outward are spherical harmonics: <span class="eq">V = R_E Σ (R_E/r)ⁿ⁺¹ [gₙᵐ cos mφ + hₙᵐ sin mφ] Pₙᵐ(cos θ)</span>. The numbers gₙᵐ and hₙᵐ (in nT) are fitted to observatory and satellite measurements. IGRF-14 lists 195 of them, up to n = 13.</li>
+      <li><b>Result:</b> taking the slope adds one more power of r, so the degree-n part of B falls as <span class="eq">(R_E/r)ⁿ⁺²</span>. The dipole (n = 1) falls as r⁻³ and outlasts everything else, which is why a dipole is a fair model at GEO and a poor one at the surface.</li>
+      <li><b>The dipole part:</b> the three n = 1 numbers are the components of one tilted dipole. Its equatorial surface field is <span class="eq">B₀ = √(g₁₀² + g₁₁² + h₁₁²)</span> and its tilt from the rotation axis is <span class="eq">cos⁻¹(−g₁₀ / B₀)</span>.</li>
+    </ol>
+    <div class="yours" id="y1"></div>
+  </details>
 </section>
 
 <section class="panel" id="s2">
@@ -147,6 +156,13 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   </div>
   <button id="btnLog2">Record the minimum for this year and altitude</button>
   <p class="note">Record the minimum at 500 km for 1900, 1950, 2000 and 2027. Which way is the SAA moving, and is it getting weaker or stronger?</p>
+  <div class="predict" data-answer="c" data-why="The lines below are computed from the model for the year, altitude and degree set on the map. The whole dipole is fading, and the weak patch is fading faster, because the non-dipole part of the field under the South Atlantic is growing as well. Trapped particles mirror at a fixed field strength, so a weaker field lets them reach lower altitudes. A mission designed for LEO today has to plan for a larger and deeper anomaly than the one its predecessors flew through.">
+    <div class="q">Predict, then check. Between 1900 and 2027 Earth's dipole weakened by about 8%. Set the map to 500 km: how has the weakest field there changed over the same time?</div>
+    <div class="opts"><span class="opt" data-k="a">It has not changed: the anomaly only moves</span><span class="opt" data-k="b">It weakened by the same 8%</span><span class="opt" data-k="c">It weakened by clearly more than 8%</span><span class="opt" data-k="d">It has grown stronger</span></div>
+    <div class="fb"></div>
+  </div>
+  <div class="yours" id="y2"></div>
+  <p class="note">Mission tidbit: the Hubble Space Telescope, in a 28.5° orbit near 500 km, takes no science exposures while it crosses the anomaly, because trapped protons flood its detectors and guide sensors with background. Mission challenge: your Earth-imaging cubesat needs a 10-minute window with no upsets to load new flight software. Use the map at your orbit's altitude to pick a stretch of longitude to avoid, and say how your answer would change for a launch ten years later.</p>
 </section>
 
 <section class="panel" id="s3">
@@ -182,12 +198,21 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Change in F since 1900</div><div class="v" id="t4c">—</div></div>
   </div>
   <button id="btnLog4">Record this place and year</button>
+  <details class="math"><summary>From X, Y, Z to what a compass shows, with your numbers</summary>
+    <ol>
+      <li><b>Start:</b> the model gives three components in the local frame: X toward geographic north, Y toward east, Z straight down.</li>
+      <li><b>Horizontal part:</b> a compass needle can only follow <span class="eq">H = √(X² + Y²)</span>. The angle it makes with true north is the declination, <span class="eq">D = atan2(Y, X)</span>, positive to the east.</li>
+      <li><b>Total field and dip:</b> <span class="eq">F = √(H² + Z²)</span> and <span class="eq">I = atan2(Z, H)</span>. For a pure dipole tan I = 2 tan λ_m, so the dip tells you your magnetic latitude.</li>
+      <li><b>Using it:</b> true bearing = compass bearing + D. A magnetometer on a spacecraft does the reverse: it measures the vector, compares it with this model, and solves for the spacecraft's attitude.</li>
+    </ol>
+    <div class="yours" id="y4"></div>
+  </details>
 </section>
 
 <section class="panel" id="s5">
   <h2><span class="station-num">5</span>Test the dipole at geostationary orbit</h2>
   <p class="sub">The NOAA GOES-16 weather satellite (75.2° W, 35 786 km up, so r = 6.6 R<sub>E</sub>) carries a magnetometer on a boom. Here are its 5-minute measurements of |B| for May 8–12 2024, a quiet stretch followed by the strongest geomagnetic storm in 20 years. Drag on the plot to read values.</p>
-  <div class="predict" data-answer="a" data-why="The dipole falls as 1/r³: B₀/6.6³ = 29 700/287 ≈ 103 nT. GOES saw 85–115 nT on the quiet day, so a dipole fit to the surface predicts GEO within about 10%. During the storm the measured field swings by hundreds of nT, and at times points south: the magnetopause was pushed inside geostationary orbit. That is Module 4.">
+  <div class="predict" data-answer="a" data-why="The dipole falls as 1/r³: B₀/6.6³ = 29 700/287 ≈ 103 nT. GOES saw 85–115 nT on the quiet day, so a dipole fit to the surface predicts GEO within about 10%. During the storm the measured field swings by hundreds of nT, and at times points south: the magnetopause was pushed inside geostationary orbit, and for a while the satellite sat in the solar wind's own field. No model of Earth's internal field can show that.">
     <div class="q">Before you look: if Earth's field at the surface equator is about 30 000 nT, what should a dipole give at r = 6.6 R<sub>E</sub>?</div>
     <div class="opts"><span class="opt" data-k="a">about 100 nT</span><span class="opt" data-k="b">about 700 nT</span><span class="opt" data-k="c">about 4 500 nT</span><span class="opt" data-k="d">about 15 nT</span></div>
     <div class="fb"></div>
@@ -355,6 +380,12 @@ function compute(){
   grid={G,F,y,h,n,mn,mx,imn,minLat:89-Math.floor(imn/NLON)*(178/(NLAT-1)),minLon:-180+(imn%NLON)*2};
 }
 let off=document.createElement('canvas');
+// Station 2 live comparison: minimum of F now and in 1900 at the same altitude, against the dipole's decline
+let saaT=null; const SAA0={};
+function saaLine(){ if(!grid||!$('y2'))return; const key=grid.h+'|'+grid.n; if(SAA0[key]==null){let mn=1e9;
+    for(let j=0;j<NLAT;j++){const lat=89-j*(178/(NLAT-1));for(let i=0;i<NLON;i++){const F=IGRF.elements(lat,-180+i*2,grid.h,1900,grid.n).F;if(F<mn)mn=F;}} SAA0[key]=mn;}
+  const m0=SAA0[key],d0=IGRF.dipole(1900).B0,d1=IGRF.dipole(grid.y).B0;
+  $('y2').textContent=`Weakest field at ${grid.h} km: ${fmtn(m0)} nT in 1900, ${fmtn(grid.mn)} nT in ${grid.y.toFixed(1)} (at ${Math.abs(grid.minLat).toFixed(0)}°${grid.minLat<0?'S':'N'}, ${Math.abs(grid.minLon).toFixed(0)}°${grid.minLon<0?'W':'E'}): change ${((grid.mn/m0-1)*100).toFixed(1)}%\nDipole B₀: ${fmtn(d0)} nT in 1900, ${fmtn(d1)} nT in ${grid.y.toFixed(1)}: change ${((d1/d0-1)*100).toFixed(1)}%`; }
 function drawMap(){
   const c=$('cvMap');const {g,w,h}=setupCanvas(c);
   const m={l:46,r:84,t:10,b:30}, W=w-m.l-m.r, H=h-m.t-m.b;
@@ -389,6 +420,9 @@ function drawMap(){
   // station 1 tiles
   $('t1min').textContent=fmtn(grid.mn)+' nT'; $('t1max').textContent=fmtn(grid.mx)+' nT'; $('t1rat').textContent=(grid.mx/grid.mn).toFixed(2);
   $('t1B0').textContent=fmtn(IGRF.dipole(grid.y).B0)+' nT';
+  {const c=IGRF.coeffs(grid.y),d=IGRF.dipole(grid.y),k=RE/(RE+grid.h);
+   $('y1').textContent=`${grid.y.toFixed(1)}: g₁₀ = ${fmtn(c.g[1][0])}, g₁₁ = ${fmtn(c.g[1][1])}, h₁₁ = ${fmtn(c.h[1][1])} nT\nB₀ = √(g₁₀² + g₁₁² + h₁₁²) = ${fmtn(d.B0)} nT;  tilt = ${(90-d.lat).toFixed(1)}°, axis through ${d.lat.toFixed(1)}°N, ${Math.abs(d.lon).toFixed(1)}°${d.lon<0?'W':'E'}\nAt ${grid.h} km, (R_E/r) = ${k.toFixed(3)}: the dipole keeps ${(100*k**3).toFixed(0)}% of its surface strength, degree 4 keeps ${(100*k**6).toFixed(0)}%, degree 13 keeps ${(100*k**15).toFixed(1)}%.`;}
+  clearTimeout(saaT); saaT=setTimeout(saaLine,300);
 }
 function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.stroke();g.fill();}
 function readPick(){ if(!pick)return; const e=IGRF.elements(pick.lat,pick.lon,+$('sAlt').value,+$('sYear').value,+$('sN').value);
@@ -454,6 +488,7 @@ function drawHist(){const H=hist();const v=H.map(e=>e[HQ]);let lo=Math.min(...v)
   line(g,YRS,v,ax.X,ax.Y,css('--teal'),2.6);const y4=+$('sYear4').value;const e=IGRF.elements(+$('sLat').value,+$('sLon').value,0,y4);
   g.fillStyle=css('--amber');g.beginPath();g.arc(ax.X(y4),ax.Y(e[HQ]),6,0,7);g.fill();
   $('t4a').textContent=`${e.D.toFixed(1)}° · ${e.I.toFixed(1)}°`;$('t4b').textContent=fmtn(e.F)+' nT';$('t4c').textContent=((e.F/H[0].F-1)*100).toFixed(1)+' %';
+  $('y4').textContent=`${Math.abs(+$('sLat').value).toFixed(2)}°${+$('sLat').value<0?'S':'N'}, ${Math.abs(+$('sLon').value).toFixed(2)}°${+$('sLon').value<0?'W':'E'}, ${y4.toFixed(1)}: X = ${fmtn(e.X)}, Y = ${fmtn(e.Y)}, Z = ${fmtn(e.Z)} nT\nH = √(X² + Y²) = ${fmtn(e.H)} nT;  F = √(H² + Z²) = ${fmtn(e.F)} nT\nD = atan2(Y, X) = ${e.D.toFixed(1)}°  (true north is ${Math.abs(e.D).toFixed(1)}° ${e.D<0?'east':'west'} of where the needle points)\nI = atan2(Z, H) = ${e.I.toFixed(1)}°;  a dipole with this dip would put you at magnetic latitude ${(Math.atan(Math.tan(e.I*Math.PI/180)/2)*180/Math.PI).toFixed(1)}°`;
   drawComp(e);}
 function drawComp(e){const c=$('cvComp');const {g,w,h}=setupCanvas(c);g.clearRect(0,0,w,h);const cx=w/2,cy=h/2+6,R=Math.min(w,h)/2-30;
   g.fillStyle=css('--bg');g.beginPath();g.arc(cx,cy,R+12,0,7);g.fill();g.strokeStyle=css('--line');g.lineWidth=2;g.stroke();

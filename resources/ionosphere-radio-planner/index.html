@@ -103,6 +103,11 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="explorer">
   <h2>Explorer: the ionosphere around the world</h2>
   <p class="sub">Model peak plasma frequency (foF2) or peak height (hmF2) from the International Reference Ionosphere. The dashed line is the magnetic (dip) equator, the star the subsolar point. Tap the map to read a value.</p>
+  <div class="predict" data-answer="c" data-why="At the magnetic equator the field is horizontal. The daytime east-west electric field lifts the plasma (E × B drift), and it then slides down the field lines to either side: the equatorial fountain. On this map at 75° W and 18 UT, foF2 is 12.0 MHz at the dip equator (10° S) but 14.5 MHz at 5° N and 15.2 MHz at 25° to 30° S. Tap along that longitude to check.">
+    <div class="q">Predict, then check. In the early afternoon, where is the F2 layer densest?</div>
+    <div class="opts"><span class="opt" data-k="a">Directly under the Sun (the star)</span><span class="opt" data-k="b">Along the magnetic equator (the dashed line)</span><span class="opt" data-k="c">In two bands, about 15° either side of the magnetic equator</span><span class="opt" data-k="d">Over the poles</span></div>
+    <div class="fb"></div>
+  </div>
   <div class="chips" id="seas"><span class="chip on" data-k="Mar">March equinox</span><span class="chip" data-k="Jun">June solstice</span><span class="chip" data-k="Dec">December solstice</span></div>
   <div class="chips" id="sol"><span class="chip" data-k="70">Solar minimum (F10.7 = 70)</span><span class="chip on" data-k="180">Solar maximum (F10.7 = 180)</span></div>
   <div class="chips" id="par"><span class="chip on" data-k="fo">foF2</span><span class="chip" data-k="hm">hmF2</span></div>
@@ -173,6 +178,14 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">MUF for the link distance</div><div class="v" id="t2m">—</div></div>
     <div class="tile"><div class="k">MUF ÷ foF2</div><div class="v" id="t2r">—</div></div>
   </div>
+  <details class="math"><summary>Where this comes from: the secant law, with your numbers</summary>
+    <p><b>Start.</b> In a plasma with no magnetic field the refractive index is n² = 1 − f<sub>p</sub>²/f². It is less than 1, so a ray entering denser plasma bends away from the vertical.</p>
+    <p><b>Assume.</b> A flat, horizontally layered ionosphere. Snell's law keeps n sin θ constant along the ray, equal to sin θ<sub>0</sub>, where θ<sub>0</sub> is the angle from the vertical at the bottom of the layer.</p>
+    <p><b>Result.</b> The ray turns back where it is horizontal: n = sin θ<sub>0</sub>, which is f<sub>p</sub> = f cos θ<sub>0</sub>. A slanted wave at f reflects at the height where a vertical wave at f cos θ<sub>0</sub> would. The highest frequency that returns is MUF = foF2 sec θ<sub>0</sub>. For a mirror at height h and a link of length D, tan θ<sub>0</sub> = (D/2)/h.</p>
+    <p><b>The limit.</b> On a curved Earth a ray that leaves along the horizon meets a layer at 300 km at θ<sub>0</sub> = arcsin(6371/6671) = 73°, so one hop cannot use more than about 3.4 × foF2. For a curved Earth of radius R, replace the flat triangle with tan θ<sub>0</sub> = sin(D/2R) / (1 + h/R − cos(D/2R)).</p>
+    <p><b>Your numbers.</b> <span id="yn2">—</span></p>
+  </details>
+  <p class="note"><b>Mission challenge.</b> You run a 3000 km HF link from this site. Operators plan for about 85 % of the MUF, to leave room for day-to-day changes. Find the MUF at noon and at midnight, at solar maximum and at solar minimum. Can one frequency serve all four cases? If not, write a frequency schedule and defend it.</p>
   <h3>The ionogram this profile would give</h3>
   <p class="sub">Virtual height h′(f): the height the echo seems to come from if the wave always traveled at c. Tap to read a value.</p>
   <canvas id="cvIono" height="300"></canvas>
@@ -183,7 +196,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s3">
   <h2><span class="station-num">3</span>Through the ionosphere: GPS errors from real TEC maps</h2>
   <p class="sub">NASA JPL global ionosphere maps, made from hundreds of GPS receivers (vertical TEC, 2-hour steps). Tap the map to move your receiver; the star starts at Potsdam, NY.</p>
-  <div class="predict" data-answer="d" data-why="The delay is 40.3·TEC/f². Low elevation raises the slant TEC by about ×2.5 at 10°, and the storm-time enhancement over North America on May 10 2024 roughly doubled TEC in the afternoon. Together they give tens of meters at L1. That is why the FAA's WAAS lost vertical guidance from about 18:45 UT May 10 to 10:45 UT May 11, 2024.">
+  <div class="predict" data-answer="d" data-why="The delay is 40.3·TEC/f². Low elevation raises the slant TEC by about ×2.5 at 10°, and on May 10 2024 the storm raised afternoon TEC over the central United States by about 60%, to nearly 100 TECU. Together they give tens of meters at L1. That is why the FAA's WAAS lost vertical guidance from about 18:45 UT May 10 to 10:45 UT May 11, 2024.">
     <div class="q">Which gives the largest GPS L1 range error?</div>
     <div class="opts"><span class="opt" data-k="a">Satellite overhead, solar minimum night</span><span class="opt" data-k="b">Satellite overhead, solar maximum afternoon</span><span class="opt" data-k="c">Satellite at 10° elevation, solar minimum night</span><span class="opt" data-k="d">Satellite at 10° elevation, solar maximum afternoon during a storm</span></div>
     <div class="fb"></div>
@@ -201,6 +214,13 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">L1 error left by a 50% broadcast model</div><div class="v" id="t3k">—</div></div>
   </div>
   <canvas id="cvTS" height="230"></canvas>
+  <details class="math"><summary>Where this comes from: 40.3 TEC/f², with your numbers</summary>
+    <p><b>Start.</b> The same refractive index as in Station 2: n² = 1 − f<sub>p</sub>²/f², with f<sub>p</sub>² = 80.6 n<sub>e</sub> (Hz², n<sub>e</sub> in m⁻³).</p>
+    <p><b>Assume.</b> GPS frequencies are more than 100 times the plasma frequency, so expand: n ≈ 1 − f<sub>p</sub>²/2f². The ranging code travels at the group speed c·n, slower than light, so its group index is 1/n ≈ 1 + f<sub>p</sub>²/2f². The magnetic field and ray bending are ignored.</p>
+    <p><b>Result.</b> The extra apparent range is the group index minus 1, added up along the path: Δρ = ∫ (80.6 n<sub>e</sub>/2f²) ds = 40.3 TEC/f², with TEC = ∫ n<sub>e</sub> ds along the slant path. The carrier phase is advanced by the same amount.</p>
+    <p><b>Removing it.</b> The delay goes as 1/f², so two frequencies give two equations for two unknowns. The combination ρ<sub>IF</sub> = (f<sub>1</sub>²ρ<sub>1</sub> − f<sub>2</sub>²ρ<sub>2</sub>)/(f<sub>1</sub>² − f<sub>2</sub>²) = 2.546 ρ<sub>1</sub> − 1.546 ρ<sub>2</sub> cancels it.</p>
+    <p><b>Your numbers.</b> <span id="yn3">—</span></p>
+  </details>
   <button id="btnLog3">Record</button>
   <p class="note">The dual-frequency (ionosphere-free) combination removes the first-order delay completely, at the price of about 3× more receiver noise. Single-frequency receivers rely on broadcast models that remove about half of it, on a typical day.</p>
 </section>
@@ -379,7 +399,7 @@ function drawRay(){if(!PROF)return;clearTimeout(rayT);rayT=setTimeout(()=>{FP=fi
   const ax=axes(g,w,h,{x0:0,x1:4200,y0:0,y1:500,nx:7,ny:5,xl:'ground range (km)',yl:'altitude (km)'});
   for(let b=2;b<89;b+=4){const p=pathOf(f,b,FP);if(p)line(g,p.T.map(t=>t*RE),p.H,ax.X,ax.Y,css('--amber'),1.2);else{const K=RE*Math.cos(b*Math.PI/180);g.strokeStyle=css('--grid');g.lineWidth=1;g.beginPath();g.moveTo(ax.X(0),ax.Y(0));const d=500/Math.tan(b*Math.PI/180);g.lineTo(ax.X(Math.min(d,4200)),ax.Y(Math.min(500,4200*Math.tan(b*Math.PI/180))));g.stroke();}}
   const S=skipOf(f,FP);const muf=mufOf(D,FP,PROF.fo);
-  $('t2s').textContent=isFinite(S.mn)?(S.mn<30?'none (f < foF2)':S.mn.toFixed(0)+' km'):'all rays escape';$('t2l').textContent=S.mx>0?S.mx.toFixed(0)+' km':'—';$('t2m').textContent=muf.toFixed(1)+' MHz';$('t2r').textContent=(muf/PROF.fo).toFixed(2);
+  $('t2s').textContent=isFinite(S.mn)?(S.mn<30?'none (f < foF2)':S.mn.toFixed(0)+' km'):'all rays escape';$('t2l').textContent=S.mx>0?S.mx.toFixed(0)+' km':'—';$('t2m').textContent=muf.toFixed(1)+' MHz';$('t2r').textContent=(muf/PROF.fo).toFixed(2);{const hm=PROF.hm,th=Math.atan(D/2/hm),mf=PROF.fo/Math.cos(th),ph=D/2/RE,tc=Math.atan(Math.sin(ph)/(1+hm/RE-Math.cos(ph))),mc=PROF.fo/Math.cos(tc);$('yn2').textContent=`Link ${D} km, mirror at hmF2 = ${hm.toFixed(0)} km. Flat Earth: θ₀ = arctan(${(D/2).toFixed(0)}/${hm.toFixed(0)}) = ${(th*180/Math.PI).toFixed(1)}°, so MUF ≈ ${PROF.fo.toFixed(2)} MHz × sec θ₀ = ${mf.toFixed(1)} MHz. Curved Earth: θ₀ = ${(tc*180/Math.PI).toFixed(1)}°, MUF ≈ ${mc.toFixed(1)} MHz. The ray tracing gives ${muf.toFixed(1)} MHz, ${Math.abs(100*(1-muf/mc)).toFixed(0)} % ${muf<mc?'below':'above'} the curved-mirror value. The real ray bends gradually in a thick layer, so its equivalent mirror is not at hmF2.`;}
   g.fillStyle=css('--ink2');g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';g.fillText(`f = ${f} MHz, foF2 = ${PROF.fo.toFixed(2)} MHz (gray lines: escaping rays)`,w-20,ax.m.t+14);},40);}
 ['sF','sD'].forEach(id=>$(id).addEventListener('input',drawRay));
 function vh(f,P){const a=P.alt,n=P.ne;let s=0;const X=i=>80.64e-12*n[i]/(f*f);let ipk=0;for(let i=1;i<a.length;i++)if(n[i]>n[ipk])ipk=i;
@@ -407,7 +427,7 @@ function drawTEC(){const ut=+$('sUT3').value,el=+$('sEl').value;const c=$('cvTEC
   g.fillStyle=css('--muted');[-120,-60,0,60,120].forEach(lo=>{g.textAlign='center';g.fillText(lo+'°',X(lo),h-8);});
   const V=tecAt(DAY,ut,rx.lat,rx.lon),F=obl(el),S=V*F;const d=f=>40.3*S*1e16/(f*f);
   $('t3v').textContent=V.toFixed(1)+' TECU';$('t3f').textContent='× '+F.toFixed(2)+'  →  '+S.toFixed(0)+' TECU slant';$('t3d').textContent=`${d(1575.42e6).toFixed(1)} / ${d(1227.6e6).toFixed(1)} / ${d(1176.45e6).toFixed(1)} m`;$('t3k').textContent='≈ '+(0.5*d(1575.42e6)).toFixed(1)+' m';
-  c._geo={m,W,H};drawTS();}
+  {const d1=d(1575.42e6),d2=d(1227.6e6),a=1575.42**2/(1575.42**2-1227.6**2);$('yn3').textContent=`Slant TEC = ${V.toFixed(1)} × ${F.toFixed(2)} = ${S.toFixed(1)} TECU. L1 delay = 40.3 × ${S.toFixed(1)} × 10¹⁶ / (1.57542 × 10⁹)² = ${d1.toFixed(2)} m, and L2 delay = ${d2.toFixed(2)} m. Ionosphere-free: ${a.toFixed(3)} × ${d1.toFixed(2)} − ${(a-1).toFixed(3)} × ${d2.toFixed(2)} = ${Math.abs(a*d1-(a-1)*d2).toFixed(2)} m of ionospheric error left.`;}c._geo={m,W,H};drawTS();}
 $('cvTEC').addEventListener('pointerdown',e=>{const c=$('cvTEC'),r=c.getBoundingClientRect(),G=c._geo;const lo=-180+(e.clientX-r.left-G.m.l)/G.W*360,la=90-(e.clientY-r.top-G.m.t)/G.H*180;if(Math.abs(la)>87||lo<-180||lo>180)return;rx={lat:la,lon:lo};drawTEC();});
 ['sUT3','sEl'].forEach(id=>$(id).addEventListener('input',drawTEC));
 function drawTS(){const c=$('cvTS');const {g,w,h}=setupCanvas(c);const dd=DAYS.filter(d=>d.startsWith('2024-05'));const xs=[],ys=[];dd.forEach((d,k)=>{for(let u=0;u<24;u+=2){xs.push(k+u/24);ys.push(tecAt(d,u,rx.lat,rx.lon));}});

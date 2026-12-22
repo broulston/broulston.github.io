@@ -113,7 +113,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   </div>
   <div class="controls">
     <div class="ctl"><div class="top"><span class="lab">Planet</span></div><select id="selPl"><option value="earth">Earth</option><option value="mars">Mars</option><option value="none">None (deep space)</option></select></div>
-    <div class="ctl" data-unit="AU" data-dec="2"><span class="lab">Distance from Sun</span><input type="range" id="sD" min="0.3" max="5.2" step="0.01" value="1"></div>
+    <div class="ctl" data-unit="AU" data-dec="2"><span class="lab">Distance from Sun</span><input type="range" id="sD" min="0.3" max="5.2" step="0.01" value="1"><span class="hint">Earth 1.00, Mars 1.52 (set when you pick a planet)</span></div>
     <div class="ctl" data-unit="km"><span class="lab">Altitude</span><input type="range" id="sH" min="200" max="40000" step="10" value="500"></div>
     <div class="ctl" data-unit="°"><span class="lab">β angle</span><input type="range" id="sB" min="0" max="90" step="1" value="0"></div>
     <div class="ctl"><div class="top"><span class="lab">Shape</span></div><select id="selShape"><option value="cube">Cube (Sun face + nadir face)</option><option value="sphere">Sphere</option></select></div>
@@ -145,6 +145,14 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="fb"></div>
   </div>
   <details class="math"><summary>How the math works</summary>
+    <p><b>Where this comes from.</b></p>
+    <ol>
+      <li><b>Start:</b> conservation of energy. In steady state the temperature is not changing, so power in equals power out.</li>
+      <li><b>In:</b> the spacecraft intercepts sunlight over the area it shows the Sun, A_sun (often written A⊥), and keeps the fraction α. Add the electronics heat Q_int.</li>
+      <li><b>Out:</b> every surface radiates like a gray body, ε σ T⁴ per square meter, over the total area A_tot.</li>
+      <li><b>Assume:</b> one temperature for the whole body, no planet nearby, and space itself (3 K) sends back nothing that matters.</li>
+      <li><b>Result:</b> solve for T. For a sphere with Q_int = 0 this is <span class="eq">T = (α S / 4 ε σ)^¼</span>. Set α/ε = 0.70 and you get 255 K, the same balance that gives Earth's effective temperature.</li>
+    </ol>
     <p>Steady state, sunlight only: <span class="eq">α S A_sun + Q_int = ε σ T⁴ A_tot</span> ⇒ <span class="eq">T = [(α S A_sun + Q_int) / (ε σ A_tot)]^¼</span>. Sphere: A_sun/A_tot = ¼. Cube with one face on the Sun: A_sun/A_tot = ⅙.</p>
     <div class="yours" id="math1"></div>
   </details>
@@ -191,6 +199,13 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   </div>
   <details class="math"><summary>How the math works</summary>
     <p>Transient balance: <span class="eq">m c dT/dt = Q_sun(t) + Q_alb(t) + Q_IR + Q_int − ε σ A_tot T⁴</span>, stepped forward in time until the orbit repeats.</p>
+    <p><b>Where τ comes from.</b></p>
+    <ol>
+      <li><b>Start:</b> the transient balance above, at a temperature T₀ where heat in equals heat out.</li>
+      <li><b>Nudge it:</b> let T = T₀ + δT with δT small. The radiated power changes by <span class="eq">4 ε σ A_tot T₀³ · δT</span> (the derivative of T⁴).</li>
+      <li><b>Result:</b> <span class="eq">m c d(δT)/dt = −4 ε σ A_tot T₀³ · δT</span>, so δT decays as e^(−t/τ) with <span class="eq">τ = m c / (4 ε σ A_tot T₀³)</span>.</li>
+      <li><b>Use it:</b> if τ is much longer than the eclipse, the spacecraft barely cools before the Sun returns. If τ is shorter, it nearly reaches the cold steady temperature.</li>
+    </ol>
     <div class="yours" id="math4"></div>
   </details>
 </section>
@@ -198,6 +213,12 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s5">
   <h2><span class="station-num">5</span>Design challenge</h2>
   <p class="sub">Most presets start <b>outside</b> the battery limits on purpose: an untuned design. Pick one. Using only surface finish (α, ε), internal power (heaters count) and mass, keep the battery within limits through the whole orbit. Then move the same design to GEO and to Mars orbit. Does it still work?</p>
+  <div class="predict" style="background:var(--teal-t)">
+    <div class="q">Mission challenge: one design, two seasons</div>
+    <p style="margin:0 0 8px">A real orbit does not keep one β. For most low orbits β drifts through the year, so the same spacecraft sees a cold case (β = 0°, longest eclipse) and a hot case (β above β*, no eclipse at all). Start from <b>CubeSat, 500 km LEO</b> with at most 4 W of internal power. Find one finish and heater setting that keeps the battery in limits at both β = 0° and β = 75°. Then defend it: which case set your design, and what would you change if the battery limits were 10 to 30 °C?</p>
+    <div class="yours" id="mathC"></div>
+    <p class="note" style="margin:8px 0 0">Real designers also vary the sunlight. Earth's orbit is slightly eccentric, so S runs from about 1317 W/m² in early July (1.017 AU) to about 1408 W/m² in early January (0.983 AU). Set the distance to 1.02 and 0.98 AU to bracket that range.</p>
+  </div>
   <div class="row"><button class="primary" id="btnReveal">Reveal: what real designers do</button></div>
   <div id="reveal" class="predict" style="display:none;background:var(--teal-t)"></div>
 </section>
@@ -330,7 +351,7 @@ function simulate(){
   const tau=C/(4*p.ep*SIG*p.G.Atot*Tavg**3);
   return {p,out,Tmax,Tmin,Tavg,sums,hot,cold,tau};
 }
-const C2K=t=>t-273.15, fT=t=>`${C2K(t).toFixed(0)} °C`;
+const C2K=t=>t-273.15, fT=t=>`${C2K(t).toFixed(0).replace(/^-0$/,'0')} °C`;
 function draw(){
   syncControls();
   const lo=+limLo.value, hi=+limHi.value;
@@ -375,15 +396,17 @@ function drawMath(){
   math2.innerHTML=selPl.value==='none'?'No planet selected.':`R/(R+h) = ${p.rho.toFixed(4)} → F = ${p.F.toFixed(4)}<br>Peak albedo input = ${p.al} · ${p.pl.a} · ${p.S.toFixed(0)} · ${p.F.toFixed(3)} · ${p.G.Ap.toExponential(2)} = ${(p.al*p.pl.a*p.S*p.F*p.G.Ap).toFixed(2)} W (orbit avg ${sums.qa.toFixed(2)} W)<br>IR input = ${p.ep} · ${p.pl.q} · ${p.F.toFixed(3)} · ${p.G.Ap.toExponential(2)} = ${sums.qi.toFixed(2)} W`;
   if(selPl.value==='none') math3.innerHTML='No planet, no eclipse.'; else {const bs=Math.asin(p.rho)*180/Math.PI;
   math3.innerHTML=`h = ${(p.h/1e3).toFixed(0)} km, R = ${(p.pl.R/1e3).toFixed(0)} km, β* = asin(${p.rho.toFixed(4)}) = ${bs.toFixed(1)}°<br>${Math.abs(+sB.value)<bs?`f_e = (1/π)·acos[√(h²+2Rh)/((R+h)cos ${sB.value}°)] = ${p.fe.toFixed(3)} → ${(p.fe*p.P/60).toFixed(1)} min of a ${(p.P/60).toFixed(1)} min orbit`:`β = ${sB.value}° > β*: no eclipse`}`;}
-  math4.innerHTML=`m c = ${p.m} · 900 = ${(p.m*CP).toExponential(2)} J/K; τ ≈ m c / (4 ε σ A T³) = ${(tau/60).toFixed(1)} min (eclipse lasts ${(p.fe*p.P/60).toFixed(1)} min)<br>Infinite-mass bounds: hot steady ${fT(hot)}, cold steady ${fT(cold)}. Simulated swing: ${fT(Tmin)} to ${fT(Tmax)}`;
+  math4.innerHTML=`m c = ${p.m} · 900 = ${(p.m*CP).toExponential(2)} J/K; τ ≈ m c / (4 ε σ A T³) = ${(tau/60).toFixed(1)} min (eclipse lasts ${(p.fe*p.P/60).toFixed(1)} min)<br>Infinite-mass bounds: hot steady ${fT(hot)}, cold steady ${fT(cold)}. Simulated swing: ${fT(Tmin)} to ${fT(Tmax)}`+(p.fe>0?`<br>Hand check of the eclipse drop: at eclipse entry the body radiates ${(p.ep*SIG*p.G.Atot*Tmax**4).toFixed(1)} W and takes in ${(sums.qi+p.Q).toFixed(1)} W (planet IR + Q_int). Net loss × eclipse time / (m c) = ${((p.ep*SIG*p.G.Atot*Tmax**4-sums.qi-p.Q)*p.fe*p.P/(p.m*CP)).toFixed(1)} K. This is an upper estimate, because the loss shrinks as the body cools. The simulation gives ${(Tmax-Tmin).toFixed(1)} K.`:'');
 }
 function summarize(){const {p,Tmax,Tmin,Tavg}=SIM;
+  {const lo=+limLo.value,hi=+limHi.value,bs=p.pl.R>0?Math.asin(p.rho)*180/Math.PI:0;mathC.innerHTML=`Your design now: α/ε = ${(p.al/p.ep).toFixed(2)}, Q_int = ${p.Q} W, m = ${p.m} kg, β = ${sB.value}° (${p.pl.R>0?(p.fe>0?'eclipse '+(p.fe*p.P/60).toFixed(1)+' min':'no eclipse, β* = '+bs.toFixed(1)+'°'):'no planet'}).<br>T min ${fT(Tmin)}, T max ${fT(Tmax)}. Margin to the cold limit ${(C2K(Tmin)-lo).toFixed(1)} K, margin to the hot limit ${(hi-C2K(Tmax)).toFixed(1)} K.`;}
   summary.innerHTML=`Planet ${p.pl.name}, d = ${p.d.toFixed(2)} AU, h = ${(p.h/1e3).toFixed(0)} km, β = ${sB.value}°<br>${selShape.value}, size ${(+sS.value).toFixed(2)} m, α = ${p.al}, ε = ${p.ep}, Q_int = ${p.Q} W, m = ${p.m} kg<br>Eclipse ${(p.fe*100).toFixed(1)}% · T range ${fT(Tmin)} to ${fT(Tmax)} · average ${fT(Tavg)} · battery ${limLo.value} to ${limHi.value} °C: ${tVerdict.innerText}`;}
 function applyFinish(){const f=FIN[selFin.value]; if(f){sA.value=f[0];sE.value=f[1];}}
 function setPreset(k){const q=PRE[k];selPl.value=q.pl;sD.value=q.d;sH.value=q.h;sB.value=q.b;selShape.value=q.shape;sS.value=q.s;selFin.value=q.fin;applyFinish();sQ.value=q.q;sM.value=q.m;
   document.querySelectorAll('#presets .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===k));draw();}
 document.querySelectorAll('#presets .chip').forEach(c=>c.onclick=()=>setPreset(c.dataset.p));
 selFin.onchange=()=>{applyFinish();draw();};
+selPl.addEventListener('change',()=>{if(selPl.value==='mars')sD.value=1.52;else if(selPl.value==='earth')sD.value=1;document.querySelectorAll('#presets .chip').forEach(c=>c.classList.remove('on'));draw();});
 [sA,sE].forEach(e=>e.addEventListener('input',()=>{selFin.value='custom';}));
 [selPl,sD,sH,sB,selShape,sS,sA,sE,sQ,sM,limLo,limHi].forEach(e=>e.addEventListener('input',draw));
 btnReveal.onclick=()=>{reveal.style.display='block';reveal.innerHTML='<b>Real thermal design</b> combines what you just did: pick coatings for the right α/ε (OSR or white-paint radiators, MLI blankets to isolate), add heaters for the cold case, and size thermal mass and radiator area so both the <b>hot case</b> (no eclipse, end-of-life α, perihelion, max power) and the <b>cold case</b> (longest eclipse, aphelion, safe-mode power) stay in limits. Real spacecraft are not isothermal: engineers build multi-node thermal models (tens to thousands of nodes) and verify them in thermal-vacuum testing. Many CubeSats also use the battery itself as a heated, insulated node. Compare with your design: which knob did the most work?';};

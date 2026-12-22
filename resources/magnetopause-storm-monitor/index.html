@@ -126,7 +126,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s1">
   <h2><span class="station-num">1</span>Pressure balance</h2>
   <p class="sub">The magnetopause sits where the solar wind's dynamic pressure equals the magnetic pressure of Earth's compressed field: ρv² = (2B)²/(2μ₀) with B the dipole field. Change the solar wind and watch the nose move.</p>
-  <div class="predict" data-answer="c" data-why="r ∝ (ρv²)^(−1/6), so doubling v multiplies ρv² by 4 and r by 4^(−1/6) = 0.79. The 1/6 power makes the magnetopause stiff: you need about 40 times the normal pressure to push it from 10 to GEO.">
+  <div class="predict" data-answer="c" data-why="r ∝ (ρv²)^(−1/6), so doubling v multiplies ρv² by 4 and r by 4^(−1/6) = 0.79. The 1/6 power makes the magnetopause stiff: pressure balance needs about 11 times the quiet pressure (17 nPa against 1.6 nPa) to push the nose from 10 R_E in to geostationary orbit, and the Shue model with Bz = 0 needs about 24 times (37 nPa).">
     <div class="q">The solar wind speed doubles (density the same). The magnetopause moves in by about:</div>
     <div class="opts"><span class="opt" data-k="a">a factor of 2</span><span class="opt" data-k="b">a factor of 4</span><span class="opt" data-k="c">about 20% (to 0.79 of its distance)</span><span class="opt" data-k="d">it doesn't move: speed isn't pressure</span></div>
     <div class="fb"></div>
@@ -142,14 +142,30 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Shue model r<sub>0</sub></div><div class="v" id="t1S">—</div></div>
     <div class="tile"><div class="k">GEO satellites</div><div class="v" id="t1G" style="font-size:16px">—</div></div>
   </div>
+  <details class="math"><summary>Where this comes from</summary>
+    <ol>
+      <li><b>Start.</b> The solar wind carries momentum. A stream of density ρ and speed v that is stopped by an obstacle pushes on it with the dynamic pressure ρv² (its own thermal and magnetic pressures are much smaller).</li>
+      <li><b>Assume.</b> Inside the boundary there is almost no plasma pressure, only magnetic pressure B²/(2μ₀). The current that flows on the magnetopause cancels Earth's field outside and about doubles it just inside, so B ≈ 2B₀(R<sub>E</sub>/r)³ with B₀ = 3.0 × 10⁻⁵ T at the equator on the ground.</li>
+      <li><b>Balance.</b> <span class="eq">ρv² = (2B₀)²/(2μ₀) · (R<sub>E</sub>/r)⁶</span></li>
+      <li><b>Result.</b> <span class="eq">r/R<sub>E</sub> = [2B₀²/(μ₀ρv²)]<sup>1/6</sup></span> The dipole field falls as 1/r³, its pressure as 1/r⁶, and that is where the stiff 1/6 power comes from.</li>
+      <li><b>Real boundary.</b> Shue et al. (1998) fitted the positions where spacecraft actually crossed the boundary: <span class="eq">r₀ = {10.22 + 1.29 tanh[0.184(B<sub>z</sub> + 8.14)]} · P<sup>−1/6.6</sup></span> with P in nPa and B<sub>z</sub> in nT. The exponent is almost the 1/6 you just derived. The B<sub>z</sub> term is new: it stands for the flux that reconnection strips off the dayside.</li>
+    </ol>
+    <div class="yours" id="y1"></div>
+  </details>
+  <details class="math"><summary>Other planets: the same balance, a different field and a thinner wind</summary>
+    <p>Pick a planet. The wind you set above is taken as the wind at 1 AU. Its speed hardly changes with distance d, but its density thins as 1/d², so <span class="eq">ρv²(d) = ρv²(1 AU)/d²</span>. Then the same pressure balance gives the distance in planet radii.</p>
+    <div class="row"><label>Planet <select id="selWorld"></select></label></div>
+    <div class="yours" id="yW"></div>
+    <p class="note">This is the dipole-only estimate. Shue's formula was fitted at Earth and does not apply elsewhere. Mars and Venus have no global dipole, so the solar wind stops against their ionospheres and this balance does not apply to them.</p>
+  </details>
   <button id="btnLog1">Record these conditions</button>
-  <p class="note">Find the dynamic pressure that puts the nose at 6.6 R<sub>E</sub> for B<sub>z</sub> = 0 and for B<sub>z</sub> = −20 nT. Why does a southward IMF move the magnetopause in even at the same pressure? (Hint: reconnection removes flux from the dayside, L20.)</p>
+  <p class="note">Find the dynamic pressure that puts the nose at 6.6 R<sub>E</sub> for B<sub>z</sub> = 0 and for B<sub>z</sub> = −20 nT. Why does a southward IMF move the magnetopause in even at the same pressure? (Hint: reconnection removes magnetic flux from the dayside and carries it to the tail.)</p>
 </section>
 
 <section class="panel" id="s2">
   <h2><span class="station-num">2</span>Cause and effect: B<sub>z</sub> south, then the storm</h2>
   <p class="sub">In the May 2024 event, use the Explorer to find (1) the shock arrival (sudden jump in v and ρv²), (2) the first long southward turning of B<sub>z</sub>, (3) the time SYM-H crosses −100 nT and (4) its minimum. Press "Record this moment" at each.</p>
-  <div class="predict" data-answer="b" data-why="The shock compresses the magnetopause first: the Chapman–Ferraro current at the magnetopause increases, so SYM-H jumps UP (the sudden commencement, about +80 nT here). The ring current only grows while vBs stays large, over hours.">
+  <div class="predict" data-answer="b" data-why="The shock compresses the magnetopause first: the Chapman–Ferraro current at the magnetopause increases, so SYM-H jumps UP (the sudden commencement: here it rises from about +12 to +78 nT within ten minutes). The ring current only grows while vBs stays large, over hours.">
     <div class="q">Right when the CME's shock hits, before any southward B<sub>z</sub>, what does SYM-H do?</div>
     <div class="opts"><span class="opt" data-k="a">drops sharply negative</span><span class="opt" data-k="b">jumps positive for a while</span><span class="opt" data-k="c">nothing until B<sub>z</sub> turns south</span><span class="opt" data-k="d">oscillates around zero</span></div>
     <div class="fb"></div>
@@ -164,6 +180,16 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="ctl" data-unit="h" data-dec="1"><span class="lab">Decay time τ</span><input type="range" id="sTau" min="1" max="30" step="0.1" value="12"></div>
     <div class="ctl" data-unit="mV/m" data-dec="2"><span class="lab">Threshold E<sub>c</sub></span><input type="range" id="sEc" min="0" max="2" step="0.01" value="0.5"></div>
   </div>
+  <details class="math"><summary>Where this comes from: Dst as an energy gauge</summary>
+    <ol>
+      <li><b>Start.</b> Ions of 10 to 200 keV trapped near 3 to 5 R<sub>E</sub> drift westward around Earth. That ring of current makes a southward field at the ground, which is what SYM-H and Dst measure.</li>
+      <li><b>Key result</b> (Dessler, Parker and Sckopke): the field drop is proportional to the total energy E of the trapped particles, whatever their orbits: <span class="eq">|ΔB|/B₀ = 2E/(3E<sub>dip</sub>)</span> with E<sub>dip</sub> = 4πB₀²R<sub>E</sub>³/(3μ₀) = 7.8 × 10¹⁷ J, the energy of Earth's dipole field above the surface.</li>
+      <li><b>So Dst is an energy meter.</b> A −100 nT storm holds E = (3/2)(100/30 000)(7.8 × 10¹⁷ J) = 3.9 × 10¹⁵ J, close to the energy of a one-megaton explosion (4.2 × 10¹⁵ J).</li>
+      <li><b>Energy balance.</b> Energy in minus energy out: dE/dt = input − E/τ. Burton, McPherron and Russell (1975) found the input follows the solar-wind electric field vB<sub>s</sub>, the rate at which southward flux reconnects. Dividing by the constant in step 2 gives the equation above.</li>
+      <li><b>One correction.</b> The magnetopause current adds a positive field that grows as √P (Station 1 shows why: more pressure, closer current). Subtracting it leaves the ring current alone: Dst* = SYM-H − 7.26√P + 11, with P in nPa.</li>
+    </ol>
+    <p class="note">Check a unit: v = 700 km/s and B<sub>s</sub> = 30 nT give vB<sub>s</sub> = (7 × 10⁵ m/s)(3 × 10⁻⁸ T) = 0.021 V/m = 21 mV/m. With a = 4 that injects 84 nT every hour.</p>
+  </details>
   <canvas id="cvRC" height="330"></canvas>
   <div class="row" style="margin-top:8px"><button id="btnOB">Use O'Brien &amp; McPherron (2000)</button><button id="btnLog3">Record my fit</button></div>
   <div class="tiles">
@@ -171,7 +197,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Model minimum</div><div class="v" id="t3m">—</div></div>
     <div class="tile"><div class="k">Measured minimum SYM-H</div><div class="v" id="t3d">—</div></div>
   </div>
-  <p class="note">The published model (a = 4.4, E<sub>c</sub> = 0.49, τ shrinking from ~11 h to ~3 h as vB<sub>s</sub> grows) underestimates the May 2024 minimum. Your hand fit can do better on this storm. Try the same values on the 2017 event: does a fit for one storm work for another?</p>
+  <p class="note">The published model (a = 4.4, E<sub>c</sub> = 0.49, τ shrinking from ~11 h to ~3 h as vB<sub>s</sub> grows) underestimates the May 2024 minimum (about −280 nT against −498 nT measured). A hand fit with one fixed τ can reach a deeper minimum, but watch what it costs you in the recovery phase and in the RMS. Try the same values on the 2017 event: does a fit for one storm work for another?</p>
 </section>
 
 <section class="panel" id="s4">
@@ -189,6 +215,15 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">GOES-16 hours with B<sub>p</sub> &lt; 0</div><div class="v" id="t4g">—</div></div>
   </div>
   <button id="btnLog4">Record for this event</button>
+  <details class="math"><summary>Mission challenge: you are on console</summary>
+    <p>You fly a geostationary satellite at 75° W. It reads the local magnetic field to decide which way to fire its magnetic torquers when it unloads momentum, and it expects the field to point north. An L1 monitor has just reported ρv² = 40 nPa and B<sub>z</sub> = −20 nT, which will arrive within the hour. It is 16:30 UT.</p>
+    <ol>
+      <li>Put those numbers into Station 1. Where is the nose, and is your satellite near local noon?</li>
+      <li>Decide: do you suspend automatic momentum unloading, and for how long? Defend the choice with the Station 4 numbers for May 2024, when the model nose was inside 6.6 R<sub>E</sub> for many hours but GOES-16 saw a reversed field for far fewer.</li>
+      <li>What would you want from the forecaster that the L1 data cannot give you that far ahead?</li>
+    </ol>
+    <p class="note">The May 2024 event is called the Gannon storm after space-weather physicist Jennifer Gannon. It was the strongest geomagnetic storm in two decades, and farmers in the U.S. Midwest reported GPS-guided tractors losing their precision in the middle of planting season.</p>
+  </details>
 </section>
 
 <section class="panel">
@@ -346,7 +381,13 @@ $('cvTS').addEventListener('pointerdown',e=>{const c=$('cvTS'),r=c.getBoundingCl
 // Station 1
 function st1(){const n=+$('sN').value,v=+$('sV').value,bz=+$('sBz').value;const P=1.16*n*1e6*MP*Math.pow(v*1e3,2)*1e9; // 4% He by number adds ~16% mass
   $('t1P').textContent=P.toFixed(2)+' nPa'; $('t1C').textContent=cf(P).toFixed(1)+' Rᴇ'; const r0=shue(bz,P); $('t1S').textContent=r0.toFixed(1)+' Rᴇ';
-  $('t1G').innerHTML=r0<6.6?'<span class="warn">dayside GEO outside</span>':'inside the magnetosphere'; return {n,v,bz,P,r0};}
+  if($('y1'))$('y1').textContent=`Your numbers\nρ = 1.16 × ${n.toFixed(1)} × 10⁶ m⁻³ × 1.6726 × 10⁻²⁷ kg = ${(1.16*n*1e6*MP).toExponential(2)} kg/m³\nρv² = ρ × (${(v*1e3).toExponential(2)} m/s)² = ${(P*1e-9).toExponential(2)} Pa = ${P.toFixed(2)} nPa\nr/Rᴇ = [2 × (3.0 × 10⁻⁵)² / (4π × 10⁻⁷ × ${(P*1e-9).toExponential(2)})]^(1/6) = ${cf(P).toFixed(2)}\nShue with Bz = ${bz.toFixed(1)} nT: (${(10.22+1.29*Math.tanh(0.184*(bz+8.14))).toFixed(2)}) × ${P.toFixed(2)}^(−1/6.6) = ${r0.toFixed(2)}`;
+  $('t1G').innerHTML=r0<6.6?'<span class="warn">dayside GEO outside</span>':'inside the magnetosphere'; world(P);return {n,v,bz,P,r0};}
+const WORLDS={Mercury:[0.39,190e-9,2440,'The field barely clears the surface. A strong pressure pulse can push the boundary down to the ground.'],Jupiter:[5.2,4.3e-4,71492,'The observed distance is 45 to 100 planet radii. Volcanic gas from the moon Io fills the magnetosphere with plasma, and the fast rotation flings it outward, so the dipole does not hold off the wind alone.'],Saturn:[9.5,2.1e-5,60268,'The observed distance is about 20 to 25 planet radii. Plasma from the moon Enceladus helps inflate it.'],Uranus:[19.2,2.3e-5,25559,'The dipole is tilted 59° from the spin axis, so the whole magnetosphere tumbles once per rotation. Only Voyager 2 has been there.'],Neptune:[30.1,1.4e-5,24764,'The dipole is tilted 47° from the spin axis. Only Voyager 2 has been there.']};
+Object.keys(WORLDS).forEach(k=>{const o=document.createElement('option');o.value=o.textContent=k;$('selWorld').appendChild(o);});$('selWorld').value='Jupiter';
+function world(P){const k=$('selWorld').value,[d,B,R,txt]=WORLDS[k],Pd=P/d/d,r=Math.pow(2*B*B/(MU0*Pd*1e-9),1/6);
+  $('yW').textContent=`${k}, ${d} AU from the Sun, equatorial surface field ${B.toExponential(1)} T\nρv² there = ${P.toFixed(2)} nPa / ${d}² = ${Pd.toPrecision(3)} nPa\nr/R = [2B₀²/(μ₀ρv²)]^(1/6) = ${r.toPrecision(3)} planet radii = ${r*R>1e6?(r*R/1e6).toPrecision(3)+' million':Math.round(r*R).toLocaleString('en-US')} km (R = ${R} km)\n${txt}`;}
+$('selWorld').addEventListener('change',()=>st1());
 ['sN','sV','sBz'].forEach(id=>$(id).addEventListener('input',st1));
 $('btnLog1').addEventListener('click',()=>{const s=st1();log(`[1] n=${s.n} cm^-3, v=${s.v} km/s, Bz=${s.bz} nT: ρv²=${s.P.toFixed(2)} nPa, pressure balance ${cf(s.P).toFixed(2)} Re, Shue r0=${s.r0.toFixed(2)} Re`);});
 // Station 3

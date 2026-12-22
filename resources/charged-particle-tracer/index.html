@@ -88,7 +88,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <header>
   <div class="eyebrow">Space Environment · Charged particles in fields · Live orbit integration</div>
   <h1>Charged-Particle Tracer</h1>
-  <p class="intro">Every proton and electron in near-Earth space follows the same rule, <b>F = q(E + v × B)</b>. This tool solves that equation step by step (the relativistic Boris method used in real plasma codes) and shows you what comes out: circles, drifts, bouncing between mirror points, and slow drift all the way around Earth. You measure radii, periods and drift speeds here; the formulas you compare them with are in the notes and homework.</p>
+  <p class="intro">Every proton and electron in near-Earth space follows the same rule, <b>F = q(E + v × B)</b>. This tool solves that equation step by step (the relativistic Boris method used in real plasma codes) and shows you what comes out: circles, drifts, bouncing between mirror points, and slow drift all the way around Earth. You measure radii, periods and drift speeds here. Each station has a box you can open after you have measured, with the formula, where it comes from, and your own settings substituted in.</p>
   <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
     <ul>
       <li><b>eV:</b> 1 eV = 1.602×10⁻¹⁹ J. Ionospheric plasma ≈ 0.1–1 eV, ring current 10–200 keV, radiation belts 0.1–10 MeV (electrons) and 10–400 MeV (protons).</li>
@@ -150,6 +150,16 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Speed · γ</div><div class="v" id="t1v" style="font-size:17px">—</div></div>
   </div>
   <p class="note">Try an electron at 1 keV, 100 keV and 3 MeV in the same field. Up to about 10 keV the period hardly changes. Above that it grows: the γ in T<sub>g</sub> = 2πγm/(|q|B).</p>
+  <details class="math"><summary>Where this comes from, and a check on your measurement</summary>
+    <ol>
+      <li><b>Start:</b> with E = 0 the only force is <span class="eq">F = q v × B</span>. It is always at right angles to v, so it does no work: the speed stays constant and only the direction turns.</li>
+      <li><b>Assume:</b> B is uniform and v is perpendicular to B. A constant sideways force on a constant speed is circular motion, so set the magnetic force equal to the centripetal force: <span class="eq">|q| v B = γ m v² / r</span>.</li>
+      <li><b>Result:</b> <span class="eq">r_L = γ m v / (|q| B)</span> and, since one orbit is 2πr_L at speed v, <span class="eq">T_g = 2π r_L / v = 2π γ m / (|q| B)</span>. The speed cancels out of the period. Below about 1% of the rest energy γ ≈ 1.</li>
+      <li><b>Sense of rotation:</b> the force on a positive charge moving right with B out of the screen points down, so ions circle clockwise here and electrons counter-clockwise. Each one's own little current loop makes a field that opposes B.</li>
+    </ol>
+    <div class="yours" id="y1"></div>
+    <p class="note">Measure first, then open this. If your diameter is off by more than the width of a grid square, check that you read the full diameter and not the radius.</p>
+  </details>
 </section>
 
 <section class="panel" id="s2">
@@ -178,6 +188,16 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   </div>
   <button id="btnLog2">Record this run</button>
   <p class="note">For E × B: change the particle, the energy and the sign of the charge. Does Δx/Δt change? Compare it with E/B. For ∇B: double the energy, then halve L<sub>B</sub>. How does the drift speed scale?</p>
+  <details class="math"><summary>Where the drift formulas come from, with your numbers</summary>
+    <ol>
+      <li><b>One idea for every drift:</b> anything that makes the gyroradius bigger on one side of the orbit than on the other stops the circle from closing. The leftover step each turn is at right angles to both B and the thing that caused it.</li>
+      <li><b>E × B:</b> move to a frame travelling at <span class="eq">v_d = E × B / B²</span>. In that frame the electric force is cancelled by q v_d × B, and the particle just gyrates. So in the lab frame every particle drifts at <span class="eq">E / B</span>, whatever its charge, mass or energy. Assumption: E much smaller than cB.</li>
+      <li><b>General force:</b> replace qE by any steady force F and the same argument gives <span class="eq">v_d = F × B / (q B²)</span>. Now the charge does not cancel, so ions and electrons go opposite ways.</li>
+      <li><b>∇B:</b> a gyrating particle is a little magnet with moment <span class="eq">μ = W⊥ / B</span>, and a magnet in a non-uniform field feels <span class="eq">F = −μ ∇B</span>. Put that in step 3: <span class="eq">v_∇B = W⊥ (B × ∇B) / (q B³)</span>. With |∇B| = B / L_B the speed is <span class="eq">W⊥ / (|q| B L_B)</span>. Assumption: r_L much smaller than L_B, so the field changes little across one orbit.</li>
+    </ol>
+    <div class="yours" id="y2"></div>
+    <p class="note">In a dipole the same formula, with L_B about one third of the distance from Earth's centre and the curvature drift added, sends ions west and electrons east around Earth. That opposite motion is the ring current you will measure in Station 4.</p>
+  </details>
 </section>
 
 <section class="panel" id="s3">
@@ -194,6 +214,15 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <li>Repeat at L = 2 and L = 6.6. Then try an electron at L = 4: does the answer change?</li>
   </ol>
   <button id="btnLog3">Record the current Explorer run (trapped or lost)</button>
+  <details class="math"><summary>Where the loss cone comes from, with your L</summary>
+    <ol>
+      <li><b>Start:</b> the magnetic force does no work, so the particle's speed v is constant along the field line.</li>
+      <li><b>Assume:</b> B changes little over one gyration. Then the magnetic moment <span class="eq">μ = p⊥² / (2 m B)</span> is conserved (the first adiabatic invariant). With v fixed, that means <span class="eq">sin²α / B = constant</span> along the field line.</li>
+      <li><b>Mirror point:</b> the particle turns where α reaches 90°, so <span class="eq">B_mirror = B_eq / sin²α_eq</span>. No mass, charge or energy appears: geometry only.</li>
+      <li><b>Loss cone:</b> the particle is lost if it would have to go below 100 km to find that field. The edge is <span class="eq">sin²α_lc = B_eq / B_100km</span>. For a dipole, B along a field line is <span class="eq">B_eq √(1 + 3 sin²λ) / cos⁶λ</span> and the line reaches radius r at cos²λ = r / (L R_E).</li>
+    </ol>
+    <div class="yours" id="y3"></div>
+  </details>
 </section>
 
 <section class="panel" id="s4">
@@ -201,8 +230,23 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   <p class="sub">In the Explorer, press "Run one full drift" for several energies of the same particle at L = 4, α = 45°, then press "Log". The plot shows your measured bounce and drift periods against energy.</p>
   <button class="primary" id="btnLog4">Log the Explorer's last full-drift run</button>
   <canvas id="cv4" height="340"></canvas>
-  <div class="tablewrap"><table id="tab4"><thead><tr><th>particle</th><th>K</th><th>L</th><th>α<sub>eq</sub></th><th>T<sub>g</sub> at equator</th><th>T<sub>b</sub></th><th>T<sub>d</sub></th></tr></thead><tbody></tbody></table></div>
+  <div class="tablewrap"><table id="tab4" class="data"><thead><tr><th>particle</th><th>K</th><th>L</th><th>α<sub>eq</sub></th><th>T<sub>g</sub> at equator</th><th>T<sub>b</sub></th><th>T<sub>d</sub></th></tr></thead><tbody></tbody></table></div>
   <p class="note">On log–log axes a power law is a straight line. What slope do you get for T<sub>d</sub> against K at low energy? What happens to the electron line above 0.5 MeV?</p>
+  <details class="math"><summary>Where the three periods come from, with your numbers</summary>
+    <ol>
+      <li><b>Gyration:</b> from Station 1, <span class="eq">T_g = 2π γ m / (|q| B)</span>. It depends on the field and the mass, hardly on energy.</li>
+      <li><b>Bounce:</b> the particle travels a path of a few L R_E along the field line at speed v, so <span class="eq">T_b ≈ (4 L R_E / v)(1.30 − 0.56 sin α)</span>. The bracket is a fit to the exact dipole integral. Faster particles bounce faster: T_b scales as 1/v.</li>
+      <li><b>Drift:</b> put the dipole into the gradient and curvature drift of Station 2 (L_B is about L R_E / 3) and divide the circumference 2π L R_E by the drift speed: <span class="eq">T_d ≈ 2π |q| B₀ R_E² / (3 L γ m v²) ÷ (0.35 + 0.15 sin α)</span>. Mass only enters through γmv², which is twice the kinetic energy at low speed, so a proton and an electron of the same energy drift at nearly the same rate, in opposite directions.</li>
+      <li><b>Why it matters:</b> the three periods are separated by factors of hundreds to thousands. That separation is what lets each motion keep its own conserved quantity, and it is why radiation-belt models can follow drift shells and ignore the gyration.</li>
+    </ol>
+    <div class="yours" id="y4"></div>
+    <p class="note">The bounce and drift fits are from Hamlin, Karplus, Vik and Watson (1961) and are good to a few per cent for a dipole. Compare them with what you measured.</p>
+  </details>
+  <div class="predict" data-answer="b" data-why="Electrons drift east, so the cloud leaves midnight toward dawn and reaches a satellite sitting at 6 h local time after a quarter of a drift period. Ions drift west toward dusk. Tens-of-keV electrons are the ones that charge spacecraft surfaces, and decades of anomaly records from geostationary satellites show surface-charging problems clustered between local midnight and dawn. Measure the drift period for a 30 keV electron at L = 6.6 and work out how much warning the dawn satellite gets.">
+    <div class="q">Mission challenge. A substorm dumps a cloud of 30 keV electrons into geostationary orbit (L = 6.6) near local midnight. You operate one satellite sitting over the dawn side and one over the dusk side. Which one should you worry about first?</div>
+    <div class="opts"><span class="opt" data-k="a">Dusk: electrons drift west</span><span class="opt" data-k="b">Dawn: electrons drift east</span><span class="opt" data-k="c">Both at once: the cloud spreads evenly</span><span class="opt" data-k="d">Neither: 30 keV electrons are lost before they drift</span></div>
+    <div class="fb"></div>
+  </div>
 </section>
 
 <section class="panel">
@@ -327,6 +371,9 @@ function setup(){
   S.lastPhi=Math.atan2(S.y,S.x); S.zPrev=S.z;
   $('modeNote').textContent=mode==='full'?`Full-orbit integration: every gyration is computed (gyroperiod at the equator ${tstr(Tg)}).`:
     `Guiding-centre integration: the gyration (period ${tstr(Tg)} at the equator) is averaged out so the bounce and drift can run fast. Switch to "full orbit" to see the gyration (slow for electrons).`;
+  {const alc=Math.asin(Math.sqrt(Beq/Bfoot))*180/Math.PI, ad=al*180/Math.PI;
+   $('y3').textContent=`L = ${L.toFixed(2)}: B_eq = B₀/L³ = ${eng(Beq,'T')};  the field line reaches 100 km at magnetic latitude ${(lf*180/Math.PI).toFixed(1)}°, where B = ${eng(Bfoot,'T')}\nα_lc = asin √(B_eq / B_100km) = ${alc.toFixed(2)}°\nYour α_eq = ${ad.toFixed(1)}°: it needs B_mirror = B_eq/sin²α = ${eng(Beq/Math.sin(al)**2,'T')}, so it is `+(ad>alc?'trapped.':'inside the loss cone.');
+   $('y4').textContent=`Your Explorer settings: ${sp.n}, K = ${Kstr(eV0)}, L = ${L.toFixed(2)}, α_eq = ${ad.toFixed(1)}°  (γ = ${g.toFixed(3)}, v = ${(v/C).toPrecision(3)} c)\nT_g = 2πγm/(|q|B_eq) = ${tstr(Tg)}\nT_b ≈ (4 L R_E / v)(1.30 − 0.56 sin α) = ${tstr(S.TbEst)}\nT_d ≈ 2π|q|B₀R_E² / (3 L γ m v²) ÷ (0.35 + 0.15 sin α) = ${tstr(S.TdEst)}\nRatios T_g : T_b : T_d = 1 : ${Number((S.TbEst/Tg).toPrecision(2)).toLocaleString('en-US')} : ${Number((S.TdEst/Tg).toPrecision(2)).toLocaleString('en-US')}`;}
   updStatus(); tiles();
 }
 const bb=new Float64Array(3);
@@ -488,7 +535,7 @@ $('btnLog4').addEventListener('click',()=>{ if(!LASTDRIFT){log('[4] press "Run o
   LASTDRIFT=null; drawRuns(); });
 function drawRuns(){
   const tb=document.querySelector('#tab4 tbody'); tb.innerHTML=RUNS.map(r=>`<tr><td>${r.sp}</td><td>${Kstr(r.K)}</td><td>${r.L.toFixed(2)}</td><td>${r.al.toFixed(1)}°</td><td>${tstr(r.Tg)}</td><td>${tstr(r.Tb)}</td><td>${tstr(r.Td)}</td></tr>`).join('');
-  const c=$('cv4');const {g,w,h}=setupCanvas(c);const ax=axes(g,w,h,{x0:0,x1:5,y0:-3,y1:6,nx:5,ny:9,fx:v=>Kstr(Math.pow(10,v)*1e3),fy:v=>'10'+String(v).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),xl:'kinetic energy',yl:'period (s)'});
+  const c=$('cv4');const {g,w,h}=setupCanvas(c);const ax=axes(g,w,h,{x0:0,x1:5,y0:-3,y1:6,nx:5,ny:9,mr:34,fx:v=>Kstr(Math.pow(10,v)*1e3),fy:v=>'10'+String(v).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),xl:'kinetic energy',yl:'period (s)'});
   const col={proton:'#C99700',electron:'#004E42',alpha:'#5E50D6','O⁺':'#C8433E'};
   RUNS.forEach(r=>{const x=ax.X(Math.log10(r.K/1e3));g.fillStyle=col[r.sp];g.beginPath();g.arc(x,ax.Y(Math.log10(r.Td)),6,0,7);g.fill();
     g.strokeStyle=col[r.sp];g.lineWidth=2;g.beginPath();g.rect(x-5,ax.Y(Math.log10(r.Tb))-5,10,10);g.stroke();});
@@ -502,6 +549,7 @@ function setup1(){const sp=SP[$('selSp1').value];const eV=Math.pow(10,+$('sK1').
   // view half-width: nice number above 2.4 rl
   const raw=1.25*rl,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p; U1.ext=[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k>=f)*p;
   $('hB1').textContent=eng(B,'T');
+  $('y1').textContent=`Your settings: ${sp.n}, K = ${Kstr(eV)}, B = ${eng(B,'T')}\nγ = 1 + K/(mc²) = ${g.toFixed(4)},  v = ${eng(v,'m/s')} (${(v/C).toPrecision(3)} c)\nr_L = γmv/(|q|B) = ${eng(rl,'m')}   (diameter ${eng(2*rl,'m')})\nT_g = 2πγm/(|q|B) = ${eng(Tg,'s')}`;
   $('t1v').textContent=`${eng(v,'m/s')} · ${g.toFixed(g<1.01?4:3)}`; $('t1t').textContent=tstr(0); $('t1n').textContent='0'; draw1();}
 function step1(n){const q=U1.sp.q,m=U1.sp.m,B=U1.B;const dt=U1.Tg/200;let {x,y,ux,uy}=U1;
   for(let k=0;k<n;k++){const g=Math.sqrt(1+(ux*ux+uy*uy)/(C*C));const t=q*B*dt/(2*m*g),s=2*t/(1+t*t);
@@ -540,6 +588,9 @@ function run2(){const sp=SP[$('selSp2').value];const eV=Math.pow(10,+$('sK2').va
   x0/=per;y0/=per;x1/=per;y1/=per; const Tspan=t-Tg; // centres are one gyration apart less
   $('t2t').textContent=tstr(Tspan); $('t2x').textContent=eng(x1-x0,'m'); $('t2y').textContent=eng(y1-y0,'m'); $('t2r').textContent=eng(rl,'m');
   R2={sp:sp.n,eV,B:B0_,E,LB,N,dx:x1-x0,dy:y1-y0,T:Tspan,rl,DC};
+  {const Wp=g0*m*v*v/2, vg=Wp/(Math.abs(q)*B0_*LB), eps=rl/LB;
+   $('y2').textContent=DC==='exb'?`Your settings: ${sp.n}, K = ${Kstr(eV)}, E = ${(E*1e3).toFixed(2)} mV/m, B = ${eng(B0_,'T')}\nE/B = ${E.toExponential(2)} V/m ÷ ${B0_.toExponential(2)} T = ${eng(E/B0_,'m/s')}, toward +x for every particle\nCompare with your Δx/Δt from the tiles.`:
+   `Your settings: ${sp.n}, K = ${Kstr(eV)}, B = ${eng(B0_,'T')}, L_B = ${(LB/1e3).toFixed(0)} km\nW⊥/(|q| B L_B) = ${eng(vg,'m/s')}, toward ${q>0?'−x':'+x'} (the direction of q B × ∇B)\nr_L / L_B = ${eps.toPrecision(2)}`+(eps>0.2?'  This is not small, so expect the formula to miss.':'  Small, so the formula should hold to a few per cent.')+`\nCompare with your Δx/Δt from the tiles.`;}
   // draw
   const c=$('cv2');const {g,w,h}=setupCanvas(c);let mnx=1e99,mxx=-1e99,mny=1e99,mxy=-1e99;for(let i=0;i<P.length;i+=2){mnx=Math.min(mnx,P[i]);mxx=Math.max(mxx,P[i]);mny=Math.min(mny,P[i+1]);mxy=Math.max(mxy,P[i+1]);}
   const cxm=(mnx+mxx)/2,cym=(mny+mxy)/2;let hw=(mxx-mnx)/2*1.1,hh=(mxy-mny)/2*1.15;const ar=(w-80)/(h-54);if(hw/hh>ar)hh=hw/ar;else hw=hh*ar;
