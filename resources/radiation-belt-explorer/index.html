@@ -92,8 +92,8 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
     <ul>
       <li><b>Integral flux</b> (cm⁻² s⁻¹): particles above the stated energy crossing 1 cm² per second, from all directions. Multiply by time for <b>fluence</b> (cm⁻²).</li>
-      <li><b>AE8/AP8 min/max:</b> the models come in solar-minimum and solar-maximum versions. At LEO, solar max heats and expands the atmosphere, which removes inner-belt protons faster (M2!).</li>
-      <li><b>SAA:</b> the South Atlantic Anomaly, where the weak field lets the inner belt reach LEO (L17, L18).</li>
+      <li><b>AE8/AP8 min/max:</b> the models come in solar-minimum and solar-maximum versions. At LEO, solar max heats and expands the atmosphere, which removes inner-belt protons faster.</li>
+      <li><b>SAA:</b> the South Atlantic Anomaly, where the weak field lets the inner belt reach down to low Earth orbit.</li>
       <li><b>Rigidity</b> R = pc/(Ze), in GV. <b>Cutoff rigidity</b> R<sub>c</sub>: a cosmic ray needs R &gt; R<sub>c</sub> to reach a given place from outside. Störmer's dipole formula: R<sub>c</sub> ≈ 14.2 cos⁴λ<sub>m</sub>/(r/R<sub>E</sub>)² GV (with the 2027 dipole moment).</li>
     </ul>
   </details>
@@ -123,7 +123,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s1">
   <h2><span class="station-num">1</span>Two belts and a slot</h2>
   <p class="sub">Flux along the magnetic equator (solar maximum models). L is the distance in Earth radii; GPS satellites orbit at L ≈ 4.2 and geostationary ones at 6.6. Tap to read values.</p>
-  <div class="predict" data-answer="b" data-why="Energetic protons (tens of MeV) live mostly in the inner belt, L ≈ 1.2–2.5, where they are made by cosmic-ray neutrons decaying (CRAND) and are very stable. The outer belt is mostly electrons, peaking near L = 4–5, and changes a lot during storms. Between them, around L = 2–3, waves scatter electrons into the loss cone: the slot.">
+  <div class="predict" data-answer="b" data-why="Energetic protons (tens of MeV) live mostly in the inner belt, L ≈ 1.2–2.5, where they are made by cosmic-ray neutrons decaying (CRAND) and are very stable. The outer belt is mostly electrons, peaking near L = 4 in this long-term average, and it changes a lot during storms. Between them, around L = 2–3, waves scatter electrons into the loss cone: the slot.">
     <div class="q">A GPS satellite (L ≈ 4.2) has to be shielded mainly against:</div>
     <div class="opts"><span class="opt" data-k="a">inner-belt protons above 10 MeV</span><span class="opt" data-k="b">outer-belt electrons</span><span class="opt" data-k="c">nothing: GPS orbits in the slot</span><span class="opt" data-k="d">solar-wind protons</span></div>
     <div class="fb"></div>
@@ -131,6 +131,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   <canvas id="cvProf" height="340"></canvas>
   <div class="tiles"><div class="tile"><div class="k">Readout</div><div class="v" id="t1r" style="font-size:15px">tap the plot</div></div></div>
   <button id="btnLog1">Record this readout</button>
+  <p class="note">This plot is a long-term average, and the real belts do not sit still. The inner belt was found in 1958 when the Geiger counter on Explorer 1, the first U.S. satellite, counted nothing at high altitude. Data from Explorer 3 and laboratory tests then showed James Van Allen's group that the counter was not reading zero but was swamped by far too many particles to count. In September 2012 the Van Allen Probes, a few days after launch, watched the outer electron belt split in two, giving a third belt that lasted about four weeks. A model like AE8 cannot show you either surprise, which is why designers add margin to its numbers.</p>
 </section>
 
 <section class="panel" id="s2">
@@ -141,8 +142,20 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="opts"><span class="opt" data-k="a">ISS-like (420 km, 51.6°)</span><span class="opt" data-k="b">Hubble-like (540 km, 28.5°)</span><span class="opt" data-k="c">Sun-synchronous (800 km, 98.6°)</span><span class="opt" data-k="d">They are all about the same</span></div>
     <div class="fb"></div>
   </div>
+  <div class="predict" data-answer="c" data-why="At solar maximum the orbit-averaged flux of protons above 10 MeV goes from 43 to 121 cm⁻² s⁻¹, a factor of 2.8, for an altitude change of only 180 km. The bottom edge of the inner belt is set by the atmosphere, so the flux climbs very steeply with height there. Set 600 km and 51.6° in the Explorer to check.">
+    <div class="q">A station at 420 km (51.6°) spends propellant fighting drag. Raising it to 600 km would nearly end the drag problem. What happens to its trapped-proton flux?</div>
+    <div class="opts"><span class="opt" data-k="a">almost nothing: 180 km is small next to an Earth radius</span><span class="opt" data-k="b">up by about 40%, like the altitude</span><span class="opt" data-k="c">it roughly triples</span><span class="opt" data-k="d">it drops: less atmosphere to make protons</span></div>
+    <div class="fb"></div>
+  </div>
+  <details class="math"><summary>Mission challenge: pick the orbit</summary>
+    <p>Your Earth-imaging smallsat can fly sun-synchronous at 500 km or at 800 km. The higher orbit sees a wider swath and decays far more slowly. Its flight computer uses commercial parts that upset when a proton above about 10 MeV hits them.</p>
+    <ol>
+      <li>Set 98.6° and each altitude in the Explorer. Record the orbit-averaged and peak proton flux, and the fraction of time in the belts, at solar maximum and solar minimum.</li>
+      <li>The upsets cluster in one place. Where, and what could the operations team schedule around it? (The Hubble Space Telescope pauses most observing while it crosses the South Atlantic Anomaly.)</li>
+      <li>Choose an altitude and defend it in three sentences: one for radiation, one for drag and lifetime, one for the mission's product.</li>
+    </ol>
+  </details>
 </section>
-
 <section class="panel" id="s3">
   <h2><span class="station-num">3</span>Who gets in? Cosmic-ray cutoff along the orbit</h2>
   <p class="sub">The same field that traps the belts deflects cosmic rays coming from outside. The map is the Störmer vertical cutoff at your orbit altitude (tilted 2027 dipole). Pick a rigidity and see what fraction of your orbit it can reach.</p>
@@ -150,6 +163,17 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="ctl" data-unit="GV" data-dec="2"><span class="lab">Particle rigidity R</span><input type="range" id="sR" min="0.1" max="16" step="0.05" value="2"></div>
     <div class="ctl" data-unit="×" data-dec="2"><span class="lab">Dipole strength relative to 2027</span><input type="range" id="sB" min="0.3" max="1.2" step="0.01" value="1"></div>
   </div>
+  <details class="math"><summary>Where this comes from: Störmer's cutoff</summary>
+    <ol>
+      <li><b>Start.</b> A charged particle in a magnetic field bends with gyroradius r<sub>g</sub> = p/(qB). Only momentum per charge matters, so we use the rigidity R = pc/q, in volts. Protons, helium nuclei and iron nuclei with the same R follow the same path.</li>
+      <li><b>Assume.</b> Earth's field is a dipole and the particle comes from far away. Störmer showed that the dipole's symmetry about its axis gives a conserved quantity, and that this forbids particles below a certain rigidity from reaching a given point from a given direction.</li>
+      <li><b>Result</b> for arrival straight down (vertical): <span class="eq">R<sub>c</sub> = (B₀R<sub>E</sub>c/4) · cos⁴λ<sub>m</sub> / (r/R<sub>E</sub>)²</span></li>
+      <li><b>Numbers.</b> B₀R<sub>E</sub>c/4 = (2.97 × 10⁻⁵ T)(6.371 × 10⁶ m)(3.00 × 10⁸ m/s)/4 = 1.42 × 10¹⁰ V = 14.2 GV. The "dipole strength" slider multiplies B₀.</li>
+      <li><b>Limits.</b> At the magnetic equator on the ground R<sub>c</sub> = 14.2 GV, so only protons above about 13 GeV arrive vertically. At the magnetic poles cos λ<sub>m</sub> = 0 and everything gets in along the field lines.</li>
+      <li><b>Energy.</b> For a proton, kinetic energy K = √(R² + 0.938²) − 0.938 in GeV with R in GV.</li>
+    </ol>
+    <div class="yours" id="y3"></div>
+  </details>
   <canvas id="cvCut" height="400"></canvas>
   <div class="tiles">
     <div class="tile"><div class="k">Proton energy with this R</div><div class="v" id="t3E">—</div></div>
@@ -320,6 +344,8 @@ function drawCut(){const h=+$('sH').value,R=+$('sR').value;const c=$('cvCut');co
   g.fillStyle='#fff';g.font='bold 12px "Atkinson Hyperlegible",sans-serif';g.fillText(`green: cutoff below ${R.toFixed(2)} GV (this particle gets in)`,m.l+8,m.t+16);
   let inn=0,mn=99,mx=0;TR.forEach(([lo,la])=>{const v=Rc(la,lo,h);if(v<R)inn++;mn=Math.min(mn,v);mx=Math.max(mx,v);});
   const K=(Math.sqrt(R*R+0.938272*0.938272)-0.938272)*1000;$('t3E').textContent=K<1000?K.toFixed(0)+' MeV':(K/1000).toFixed(2)+' GeV';$('t3f').textContent=(100*inn/TR.length).toFixed(1)+' %';$('t3min').textContent=mn.toFixed(2)+' GV';$('t3max').textContent=mx.toFixed(2)+' GV';
+  if($('y3')){const inc=+$('sI').value,k=+$('sB').value,lm=Math.min(90,(inc>90?180-inc:inc)+90-BELT.pole[0]),rr=1+h/RE,rc=14.2*k*Math.pow(Math.cos(lm*Math.PI/180),4)/(rr*rr);
+    $('y3').textContent=`Your numbers\nK = √(${R.toFixed(2)}² + 0.938²) − 0.938 = ${(K/1000).toFixed(3)} GeV\nHighest magnetic latitude on this orbit ≈ inclination + pole offset = ${(inc>90?180-inc:inc).toFixed(1)}° + ${(90-BELT.pole[0]).toFixed(1)}° = ${lm.toFixed(1)}°${lm>=90?' (capped at 90°)':''}\nr = 1 + ${h}/6371 = ${rr.toFixed(3)} Rᴇ\nLowest cutoff = 14.2 × ${k.toFixed(2)} × cos⁴(${lm.toFixed(1)}°) / ${rr.toFixed(3)}² = ${rc.toFixed(2)} GV (the track gives ${mn.toFixed(2)} GV)`;}
   return {R,K,frac:inn/TR.length,mn,mx};}
 ['sR','sB'].forEach(id=>$(id).addEventListener('input',drawCut));
 $('btnLog3').addEventListener('click',()=>{const r=drawCut();log(`[3] ${$('sH').value} km, ${$('sI').value}°, dipole ×${$('sB').value}: R = ${r.R} GV (${$('t3E').textContent} proton) reaches ${(100*r.frac).toFixed(1)} % of the orbit; cutoff ${r.mn.toFixed(2)}–${r.mx.toFixed(2)} GV`);});

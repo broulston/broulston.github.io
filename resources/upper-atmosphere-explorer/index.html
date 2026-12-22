@@ -92,7 +92,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   <details class="cheat panel"><summary>Units &amp; terms cheat sheet</summary>
     <ul>
       <li><b>u (atomic mass unit):</b> 1.66054×10⁻²⁷ kg. H = 1, He = 4, O = 16, N₂ = 28, O₂ = 32, Ar = 40, CO₂ = 44.</li>
-      <li><b>k<sub>B</sub>:</b> 1.380649×10⁻²³ J/K. <span class="u" data-t="k_B T at 1000 K is 0.086 eV, about 30× smaller than a chemical bond.">k<sub>B</sub>T</span> is the typical thermal energy per particle.</li>
+      <li><b>k<sub>B</sub>:</b> 1.380649×10⁻²³ J/K. <span class="u" data-t="k_B T at 1000 K is 0.086 eV, about 40 to 60 times smaller than a typical chemical bond (3.6 eV for C–C, 5.1 eV for O₂).">k<sub>B</sub>T</span> is the typical thermal energy per particle.</li>
       <li><b>Number density n</b> (particles per m³) and <b>mass density ρ</b> (kg/m³). Sea level: n = 2.5×10²⁵ m⁻³, ρ = 1.2 kg/m³.</li>
       <li><b>Scale height H:</b> the height over which density drops by a factor e = 2.718. Theory: H = k<sub>B</sub>T/(m g).</li>
       <li><b>F10.7:</b> solar radio flux at 10.7 cm, a proxy for the Sun's EUV output (≈70 at solar minimum, 150–250 at maximum). <b>Ap:</b> daily geomagnetic activity (≈4 quiet, &gt;100 severe storm).</li>
@@ -103,6 +103,11 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="explorer">
   <h2>Explorer: the atmosphere above Potsdam, NY</h2>
   <p class="sub">Local noon, from the NRLMSIS 2.1 empirical model driven by the measured solar (F10.7) and geomagnetic (Ap) activity of each day. Pick a day; tap or drag on a plot to read values.</p>
+  <div class="predict" data-answer="c" data-why="Density falls as e to the power −z/H, and heating the thermosphere makes H larger. A larger H matters more the more scale heights you have climbed, so the density change grows with altitude: about ×5 at 300 km and about ×22 at 600 km between these two days. Check it: pick the solar maximum day, tap the plot at 300 km and at 600 km, and read the ratio tile. Drag is proportional to ρ, so high satellites feel the solar cycle most.">
+    <div class="q">Predict, then check. Between the solar minimum day and the solar maximum day, the density at 600 km rises about 22 times. At 300 km it rises…</div>
+    <div class="opts"><span class="opt" data-k="a">By the same factor, about ×22</span><span class="opt" data-k="b">By more, about ×100</span><span class="opt" data-k="c">By less, about ×5</span></div>
+    <div class="fb"></div>
+  </div>
   <div class="chips" id="cases"><span class="chip on" data-c="min">Solar minimum · Dec 15 2019</span><span class="chip" data-c="max">Solar maximum · Oct 15 2024</span><span class="chip" data-c="storm">Superstorm · May 11 2024</span></div>
   <div class="row" style="align-items:stretch;gap:14px">
     <canvas id="cvT" height="380" style="flex:1 1 300px"></canvas>
@@ -112,6 +117,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">F10.7 · Ap that day</div><div class="v" id="tDrv">—</div></div>
     <div class="tile"><div class="k">Exosphere temperature</div><div class="v" id="tTex">—</div></div>
     <div class="tile"><div class="k">ρ at 400 km</div><div class="v" id="tR400">—</div></div>
+    <div class="tile"><div class="k">ρ this day ÷ ρ at solar minimum</div><div class="v" id="tRat" style="font-size:17px">—</div></div>
     <div class="tile"><div class="k">Readout</div><div class="v" id="tRead" style="font-size:15px">tap a plot</div></div>
   </div>
 </section>
@@ -119,7 +125,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s1">
   <h2><span class="station-num">1</span>Molecular speeds and escape</h2>
   <p class="sub">Every gas at temperature T has the same average kinetic energy, so lighter molecules move faster. A molecule moving straight up faster than the escape speed, from above the exobase where collisions stop, leaves for good.</p>
-  <div class="predict" data-answer="a" data-why="At 1000 K hydrogen's most probable speed is about 4 km/s, so a small but real fraction of atoms in the tail exceeds the 10.8 km/s escape speed. Oxygen's tail at 10.8 km/s is suppressed by a factor like e⁻¹¹⁶. Earth loses hydrogen (about 3 kg/s) but keeps its O and N₂.">
+  <div class="predict" data-answer="a" data-why="At 1000 K hydrogen's most probable speed is about 4 km/s, so a small but real fraction of atoms in the tail exceeds the 10.8 km/s escape speed. Oxygen's tail at 10.8 km/s is suppressed by a factor like e⁻¹¹² (its Jeans parameter at 500 km is 112). Earth loses hydrogen (about 3 kg/s) but keeps its O and N₂.">
     <div class="q">Earth's thermosphere is about 1000 K. Which gas can escape Earth by being thermally fast (Jeans escape) at a meaningful rate?</div>
     <div class="opts"><span class="opt" data-k="a">Hydrogen only</span><span class="opt" data-k="b">Hydrogen and helium about equally</span><span class="opt" data-k="c">All of them, slowly</span><span class="opt" data-k="d">None: nothing reaches escape speed</span></div>
     <div class="fb"></div>
@@ -143,6 +149,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   <details class="math"><summary>How the math works</summary>
     <p>Speed distribution: <span class="eq">f(v) = 4π v² (m/2πk<sub>B</sub>T)<sup>3/2</sup> exp(−m v²/2k<sub>B</sub>T)</span>. Setting df/dv = 0 gives v<sub>p</sub>; ∫v f dv gives ⟨v⟩; ∫v² f dv gives v<sub>rms</sub> (you derive v<sub>p</sub> and ⟨v⟩ in the homework).</p>
     <p>Escape speed from radius r = R + h: <span class="eq">v<sub>esc</sub> = √(2GM/r)</span>. With x = v<sub>esc</sub>/v<sub>p</sub>, the fraction faster than escape is <span class="eq">F = erfc(x) + (2x/√π) e<sup>−x²</sup></span>. The Jeans escape flux is <span class="eq">Φ = n v<sub>p</sub>(1+λ)e<sup>−λ</sup>/(2√π)</span>, λ = x². Rule of thumb: a gas survives billions of years if λ ≳ 36 (v<sub>esc</sub> ≳ 6 v<sub>p</sub>).</p>
+    <p><b>Where λ comes from.</b> Start with the escape condition ½mv² ≥ GMm/r. Compare the escape energy with the thermal energy k<sub>B</sub>T: <span class="eq">λ = GMm/(k<sub>B</sub>T r) = (v<sub>esc</sub>/v<sub>p</sub>)²</span>. So λ counts how many thermal energies deep the gravity well is. The tail of the distribution falls like e<sup>−λ</sup>, which is why a change in T of a few hundred kelvin, or a change from 16 u to 4 u, changes the escape rate by many powers of ten. Try helium at 750 K and 1250 K and watch Φ/n below.</p>
     <div class="yours" id="math1"></div>
   </details>
 </section>
@@ -150,7 +157,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s2">
   <h2><span class="station-num">2</span>Fit a scale height by hand</h2>
   <p class="sub">On a log scale, an isothermal layer is a straight line: n(z) = n(z₁) e<sup>−(z−z₁)/H</sup>. Choose a gas and an altitude window, then move the <b>H slider</b> until the gold line runs along the model data in the window. Only then reveal the least-squares fit and the theory value k<sub>B</sub>T/(m g).</p>
-  <div class="predict" data-answer="c" data-why="H = k_BT/(mg). In the thermosphere T is ~4× hotter than at the ground, and atomic oxygen (16 u) is lighter than air (29 u), so H is ~4 × (29/16) ≈ 7× larger: tens of km instead of 8 km. Heating at solar max raises T and stretches H further, which is why density at 400 km rises ×10.">
+  <div class="predict" data-answer="c" data-why="H = k_BT/(mg). On this solar-minimum day the thermosphere is about 2.5× hotter than the ground (725 K against 288 K), atomic oxygen (16 u) is lighter than air (29 u), and gravity at 350 km is about 10% weaker. So H is about 2.5 × 1.8 × 1.1 ≈ 5× larger: about 43 km instead of 8 km. Heating at solar max raises T to about 1200 K and stretches H to about 71 km, which is why density at 400 km rises about ×12 between these two days.">
     <div class="q">Near the ground the scale height is about 8 km. For atomic oxygen at 400 km at solar minimum, H is about…</div>
     <div class="opts"><span class="opt" data-k="a">2 km (thinner air, steeper drop)</span><span class="opt" data-k="b">8 km (same as the ground)</span><span class="opt" data-k="c">40–60 km</span><span class="opt" data-k="d">500 km</span></div>
     <div class="fb"></div>
@@ -308,7 +315,7 @@ const SPCOL={N2:'--violet',O2:'#3B82C4',O:'--amber',He:'--teal',H:'--red',Ar:'--
 const SPNAME={N2:'N₂',O2:'O₂',O:'O',He:'He',H:'H',Ar:'Ar',rho:'ρ'};
 const CASE_LAB={min:'Solar min (Dec 15 2019)',max:'Solar max (Oct 15 2024)',storm:'Storm (May 11 2024)'};
 const WORLDS={earth:{M:5.972e24,R:6371},mars:{M:6.417e23,R:3389.5},venus:{M:4.867e24,R:6051.8},moon:{M:7.346e22,R:1737.4},titan:{M:1.345e23,R:2574.7},jupiter:{M:1.898e27,R:69911}};
-const SURF={earth:{T:288,m:28.97,g:9.81,P:101325,lab:'Earth: N₂/O₂, 1013 hPa'},mars:{T:210,m:43.34,g:3.71,P:610,lab:'Mars: 95% CO₂, ~6 hPa (varies 4–9 hPa with season and elevation)'},venus:{T:737,m:43.45,g:8.87,P:9.2e6,lab:'Venus: 96.5% CO₂, 92 bar, 737 K'},titan:{T:94,m:28.0,g:1.352,P:146700,lab:'Titan: ~95% N₂ + CH₄, 1.47 bar at 94 K'}};
+const SURF={earth:{T:288,m:28.97,g:9.81,P:101325,lab:'Earth: N₂/O₂, 1013 hPa'},mars:{T:210,m:43.34,g:3.71,P:610,lab:'Mars: 95% CO₂, ~6 hPa (varies 4–9 hPa with season and elevation)',fact:'the Ingenuity helicopter made 72 flights in this air, which is only about 1% as dense as air at sea level on Earth.'},venus:{T:737,m:43.45,g:8.87,P:9.2e6,lab:'Venus: 96.5% CO₂, 92 bar, 737 K',fact:'the air is so dense that the later Venera landers let go of their parachutes about 50 km up and fell the rest of the way slowed only by a drag disk.'},titan:{T:94,m:28.0,g:1.352,P:146700,lab:'Titan: ~95% N₂ + CH₄, 1.47 bar at 94 K',fact:'with low gravity and a large scale height the air stays thick far above the ground, and the Huygens probe spent 2 hours 27 minutes descending by parachute in January 2005.'}};
 const $=id=>document.getElementById(id);
 const sup=n=>String(n).replace(/-/g,'⁻').replace(/[0-9]/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 const pow10=v=>'10'+sup(v);
@@ -318,7 +325,7 @@ const NA=ATMO.min.T.length, ALT=[...Array(NA)].map((_,i)=>ATMO_ALT0+i*ATMO_DALT)
 let C1='min',C2='min',C3='min'; const R={fits:[]};
 function chips(id,cb){document.querySelectorAll('#'+id+' .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#'+id+' .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');cb(c.dataset.c);}));}
 function at(arr,z){const f=(z-ATMO_ALT0)/ATMO_DALT;const i=Math.max(0,Math.min(NA-2,Math.floor(f)));const t=f-i;return arr[i]*(1-t)+arr[i+1]*t;}
-function nTot(c,i){let s=0;for(const k in MASS)s+=Math.pow(10,ATMO[c][k][i]);return s;}
+function nTot(c,i){let s=0;for(const k in MASS){const v=ATMO[c][k][i];if(v!=null&&isFinite(v))s+=Math.pow(10,v);}return s;}
 // ---------- Explorer
 let readZ=null;
 function drawExplorer(){
@@ -327,12 +334,13 @@ function drawExplorer(){
    ['min','max','storm'].forEach(k=>{line(g,ATMO[k].T,ALT,ax.X,ax.Y,k===C1?col('--amber'):col('--grid'),k===C1?2.8:1.5);});
    if(readZ!=null){g.strokeStyle=col('--teal');g.setLineDash([4,4]);g.beginPath();g.moveTo(ax.X(150),ax.Y(readZ));g.lineTo(ax.X(2000),ax.Y(readZ));g.stroke();g.setLineDash([]);}
    g.fillStyle=col('--ink2');g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillText('Temperature (gray: the other two days)',ax.m.l+6,ax.m.t+12);}
-  {const c=$('cvRho');const {g,w,h}=setupCanvas(c);const ax=axes(g,w,h,{x0:-15,x1:1,y0:0,y1:1000,nx:8,ny:5,fx:pow10,xl:'mass density ρ (kg/m³)',yl:'altitude (km)'});
+  {const c=$('cvRho');const {g,w,h}=setupCanvas(c);const ax=axes(g,w,h,{x0:-15,x1:1,y0:0,y1:1000,nx:w<420?4:8,ny:5,fx:pow10,xl:'mass density ρ (kg/m³)',yl:'altitude (km)'});
    ['min','max','storm'].forEach(k=>{line(g,ATMO[k].rho,ALT,ax.X,ax.Y,k===C1?col('--amber'):col('--grid'),k===C1?2.8:1.5);});
    if(readZ!=null){g.strokeStyle=col('--teal');g.setLineDash([4,4]);g.beginPath();g.moveTo(ax.X(-15),ax.Y(readZ));g.lineTo(ax.X(1),ax.Y(readZ));g.stroke();g.setLineDash([]);}}
   $('tDrv').textContent=A.f107.toFixed(0)+' · '+A.ap.toFixed(0);
   $('tTex').textContent=A.T[NA-1].toFixed(0)+' K';
   $('tR400').textContent=sci(Math.pow(10,at(A.rho,400)))+' kg/m³';
+  {const zr=readZ==null?400:Math.round(readZ);$('tRat').textContent='×'+Math.pow(10,at(A.rho,zr)-at(ATMO.min.rho,zr)).toPrecision(3)+' at '+zr+' km';}
   if(readZ!=null)$('tRead').textContent=`${readZ.toFixed(0)} km: ${at(A.T,readZ).toFixed(0)} K, ρ = ${sci(Math.pow(10,at(A.rho,readZ)))} kg/m³`;
 }
 function zFromEvent(c,e,y0,y1){const r=c.getBoundingClientRect();const h=+c.dataset.h;const y=e.clientY-r.top;const mt=14,mb=40;return Math.max(y0,Math.min(y1,y0+(h-mb-y)/(h-mt-mb)*(y1-y0)));}
@@ -345,6 +353,7 @@ function log10FracAbove(x){ // log10 of erfc(x)+2x/sqrt(pi) e^{-x^2}
   if(x<6){return Math.log10(erfc(x)+2*x/Math.sqrt(Math.PI)*Math.exp(-x*x));}
   // asymptotic: erfc(x) ~ e^{-x^2}/(x sqrt(pi)) (1-1/(2x^2))
   const ln=-x*x+Math.log((2*x+ (1/x)*(1-1/(2*x*x)))/Math.sqrt(Math.PI)); return ln/Math.LN10;}
+function e10(l){let e=Math.floor(l),m=Math.pow(10,l-e);if(m>=9.95){m=1;e++;}return m.toFixed(1)+'×10'+sup(e);}
 function st1(){
   const mu=+$('selSp').value, m=mu*U, T=+$('sT').value, W=WORLDS[$('selPl').value], hk=+$('sH1').value;
   const vp=Math.sqrt(2*KB*T/m), vm=Math.sqrt(8*KB*T/(Math.PI*m)), vr=Math.sqrt(3*KB*T/m);
@@ -364,10 +373,11 @@ function st1(){
   if(ve/1e3<=vmax)mark(ve/1e3,'v_esc '+(ve/1e3).toFixed(2)+' km/s',col('--red'),0.6);
   $('t1p').textContent=(vp/1e3).toFixed(3)+' km/s';$('t1m').textContent=(vm/1e3).toFixed(3)+' km/s';$('t1r').textContent=(vr/1e3).toFixed(3)+' km/s';
   $('t1e').textContent=(ve/1e3).toFixed(2)+' km/s';$('t1l').textContent=lam<1e4?lam.toFixed(1):sci(lam);
-  $('t1f').textContent=lf>-3?Math.pow(10,lf).toPrecision(3):'10'+sup(Math.round(lf));
+  $('t1f').textContent=lf>-3?Math.pow(10,lf).toPrecision(3):e10(lf);
+  const lphi=Math.log10(vp*(1+lam)/(2*Math.sqrt(Math.PI)))-lam/Math.LN10;
   const keep=lam>=36?'<span class="ok">Kept for billions of years</span> (λ ≥ 36).':(lam>=15?'<span class="warn">Slowly lost</span> over geologic time (15 ≤ λ &lt; 36).':'<span class="warn">Escapes quickly</span> (λ &lt; 15).');
   $('n1').innerHTML=`${$('selSp').selectedOptions[0].text} at ${T} K on ${$('selPl').selectedOptions[0].text}, ${hk} km: ${keep}`;
-  $('math1').innerHTML=`m = ${mu} u = ${sci(m,4)} kg<br>v<sub>p</sub> = √(2k<sub>B</sub>T/m) = √(2·1.3806×10⁻²³·${T}/${sci(m,4)}) = ${(vp).toFixed(0)} m/s<br>⟨v⟩ = √(8k<sub>B</sub>T/πm) = ${vm.toFixed(0)} m/s ; v<sub>rms</sub> = √(3k<sub>B</sub>T/m) = ${vr.toFixed(0)} m/s<br>v<sub>esc</sub> = √(2GM/r) = √(2·6.674×10⁻¹¹·${sci(W.M,3)}/${sci(r,4)}) = ${ve.toFixed(0)} m/s<br>x = v<sub>esc</sub>/v<sub>p</sub> = ${x.toFixed(3)}, λ = x² = ${lam.toFixed(2)}, F = 10^${lf.toFixed(2)}`;
+  $('math1').innerHTML=`m = ${mu} u = ${sci(m,4)} kg<br>v<sub>p</sub> = √(2k<sub>B</sub>T/m) = √(2·1.3806×10⁻²³·${T}/${sci(m,4)}) = ${(vp).toFixed(0)} m/s<br>⟨v⟩ = √(8k<sub>B</sub>T/πm) = ${vm.toFixed(0)} m/s ; v<sub>rms</sub> = √(3k<sub>B</sub>T/m) = ${vr.toFixed(0)} m/s<br>v<sub>esc</sub> = √(2GM/r) = √(2·6.674×10⁻¹¹·${sci(W.M,3)}/${sci(r,4)}) = ${ve.toFixed(0)} m/s<br>x = v<sub>esc</sub>/v<sub>p</sub> = ${x.toFixed(3)}, λ = x² = ${lam.toFixed(2)}, F = 10^${lf.toFixed(2)}<br>Check λ the energy way: GMm/(k<sub>B</sub>T r) = ${(G*W.M*m/(KB*T*r)).toFixed(2)}<br>Jeans flux per unit density: Φ/n = v<sub>p</sub>(1+λ)e<sup>−λ</sup>/(2√π) = ${lphi>-3?Math.pow(10,lphi).toPrecision(3):e10(lphi)} m/s`;
   R.s1={gas:$('selSp').selectedOptions[0].text,T,world:$('selPl').value,h:hk,vp,vm,vr,ve,lam,lf};summary();
 }
 ['selSp','sT','selPl','sH1'].forEach(id=>$(id).addEventListener('input',st1));
@@ -432,8 +442,8 @@ chips('cases3',c=>{C3=c;st3();});
 // ---------- Station 4: worlds
 function setWorld(){const s=SURF[$('selW').value];$('sTw').value=s.T;$('sMw').value=s.m;$('sGw').value=s.g;syncControls();st4();}
 function st4(){const s=SURF[$('selW').value];const T=+$('sTw').value,mu=+$('sMw').value,gg=+$('sGw').value;const H=KB*T/(mu*U*gg)/1e3;
-  $('t4H').textContent=H.toFixed(1)+' km';$('t4P').textContent=sci(s.P)+' Pa';$('t4P20').textContent=sci(s.P*Math.exp(-20/H))+' Pa';$('t4rho').textContent=sci(s.P*mu*U/(KB*s.T))+' kg/m³';
-  $('n4').textContent=s.lab+'. Isothermal estimate; real atmospheres cool with height near the surface.';R.s4={world:$('selW').value,T,mu,g:gg,H};summary();}
+  $('t4H').textContent=H.toFixed(1)+' km';$('t4P').textContent=sci(s.P)+' Pa';$('t4P20').textContent=sci(s.P*Math.exp(-20/H))+' Pa';$('t4rho').textContent=sci(s.P*mu*U/(KB*T))+' kg/m³';
+  $('n4').textContent=s.lab+'. Isothermal estimate; real atmospheres cool with height near the surface.'+(s.fact?' Mission link: '+s.fact:'');R.s4={world:$('selW').value,T,mu,g:gg,H};summary();}
 $('selW').addEventListener('change',setWorld);['sTw','sMw','sGw'].forEach(id=>$(id).addEventListener('input',st4));
 // ---------- summary
 function summary(){const L=[];

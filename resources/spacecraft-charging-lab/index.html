@@ -106,6 +106,11 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
   <div class="chips" id="env">
     <span class="chip" data-k="leo">LEO, 400 km, day</span><span class="chip" data-k="leon">LEO, 400 km, night</span><span class="chip" data-k="aur">Polar LEO in an aurora (night)</span><span class="chip" data-k="sw">Solar wind, 1 AU</span><span class="chip" data-k="geoq">GEO, quiet</span><span class="chip on" data-k="geos">GEO substorm (NASA 90th percentile)</span>
   </div>
+  <div class="predict" data-answer="c" data-why="Photoemission at 1 AU is about 20 µA/m², roughly six times the substorm electron current of 3.3 µA/m². The surface loses electrons until it is a few volts positive, just enough to pull its own 2 eV photoelectrons back. Tick 'in sunlight' to check. Shaded surfaces on the same spacecraft stay negative, and that difference is the subject of Station 2.">
+    <div class="q">Predict, then check. In a GEO substorm, Kapton in eclipse floats near −30 kV. The satellite comes out of Earth's shadow. The sunlit surface now floats at about:</div>
+    <div class="opts"><span class="opt" data-k="a">−30 kV, as before</span><span class="opt" data-k="b">−15 kV</span><span class="opt" data-k="c">a few volts positive</span><span class="opt" data-k="d">+30 kV</span></div>
+    <div class="fb"></div>
+  </div>
   <div class="row"><select id="selMat"></select><label class="chk"><input type="checkbox" id="cbSun"> in sunlight</label></div>
   <div class="controls">
     <div class="ctl" data-unit="m⁻³ (log₁₀)" data-dec="1"><span class="lab">Electron density (hot population)</span><input type="range" id="sN" min="4" max="12.5" step="0.01" value="6.05"></div>
@@ -118,6 +123,13 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Average secondary yield δ̄ of this plasma</div><div class="v" id="tD">—</div></div>
     <div class="tile"><div class="k">Debye length</div><div class="v" id="tLD">—</div></div>
   </div>
+  <details class="math"><summary>Where this comes from, with your numbers</summary>
+    <p><b>Start.</b> In a plasma of density n and temperature T, particles cross any surface from one side at a rate ¼ n v̄, where v̄ = √(8kT/πm) is the mean speed. Multiply by the charge: J<sub>0</sub> = e n √(kT/2πm). Electrons are 1836 times lighter than protons, so at equal temperature J<sub>e0</sub> is about 43 times J<sub>i0</sub>, and an uncharged surface collects electrons.</p>
+    <p><b>Assume.</b> The surface goes negative. Only electrons with energy above e|V| still arrive, so their current falls as e<sup>eV/kT<sub>e</sub></sup> (the Boltzmann factor). Ions are attracted, and for a body smaller than the Debye length their current grows as (1 − eV/kT<sub>i</sub>). In low Earth orbit the spacecraft moves faster than the ions, so the ion current is the ram current e n v instead.</p>
+    <p><b>Result.</b> The potential settles where the currents cancel: J<sub>e0</sub>(1 − δ̄ − η) e<sup>eV/kT<sub>e</sub></sup> = J<sub>i0</sub>(1 + γ<sub>i</sub>)(1 − eV/kT<sub>i</sub>) + J<sub>ph</sub>. Here δ̄ and η are the secondary and backscattered electrons per incoming electron, γ<sub>i</sub> the secondaries per ion, and J<sub>ph</sub> the photoelectrons. Drop all of those and the ion attraction, and you get the first estimate V ≈ −(kT<sub>e</sub>/e) ln(J<sub>e0</sub>/J<sub>i0</sub>): a few times the electron temperature, in volts.</p>
+    <p><b>Your numbers.</b> <span id="ynE">—</span></p>
+  </details>
+  <p class="note">A real case: on April 5 2010 the Galaxy 15 communications satellite was near local midnight at GEO during a substorm when it stopped accepting commands. Its transponders kept broadcasting, and it drifted along the geostationary belt for about eight months until its battery drained and it reset in December 2010. Which of the presets above is closest to what it flew through?</p>
   <button id="btnLog0">Record</button>
 </section>
 
@@ -160,7 +172,7 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="s3">
   <h2><span class="station-num">3</span>Internal charging from real data: GOES-16, May 2024</h2>
   <p class="sub">Electrons that get through the spacecraft wall stop in cables and circuit boards. Choose the aluminum shielding; the tool finds the lowest electron energy that penetrates it and adds up the measured GOES-16 flux above that energy (all directions). The charge builds an electric field in the dielectric, which leaks away through its resistivity: dE/dt = J/ε − E/(ερ).</p>
-  <div class="predict" data-answer="a" data-why="Electron range grows quickly with energy: 1 mm of aluminum stops electrons below about 0.6 MeV, 3.3 mm (130 mil) below about 1.8 MeV. The spectrum falls steeply, so the flux reaching the dielectric drops by orders of magnitude. NASA-HDBK-4002B says about 130 mil of aluminum is generally enough at GEO.">
+  <div class="predict" data-answer="a" data-why="Electron range grows quickly with energy: 1 mm of aluminum stops electrons below about 0.7 MeV, 3.3 mm (130 mil) below about 1.9 MeV. The spectrum falls steeply, so the flux reaching the dielectric drops by orders of magnitude. NASA-HDBK-4002B says about 130 mil of aluminum is generally enough at GEO.">
     <div class="q">You triple the shielding from 1 mm to 3 mm of aluminum. The electron current reaching the dielectric:</div>
     <div class="opts"><span class="opt" data-k="a">falls by a factor of 10 or more</span><span class="opt" data-k="b">falls by a factor of 3</span><span class="opt" data-k="c">doesn't change: MeV electrons go through anything</span><span class="opt" data-k="d">increases, because of secondary electrons</span></div>
     <div class="fb"></div>
@@ -176,6 +188,13 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Charging time constant ε<sub>0</sub>ε<sub>r</sub>ρ (ε<sub>r</sub> = 2)</div><div class="v" id="t3tau">—</div></div>
     <div class="tile"><div class="k">Peak field / breakdown (2 × 10⁷ V/m)</div><div class="v" id="t3E">—</div></div>
   </div>
+  <details class="math"><summary>Where this comes from, with your numbers</summary>
+    <p><b>Start.</b> Electrons that stop in the dielectric deliver a current density J. Gauss's law turns the trapped charge into a field: ε dE/dt = J, if nothing leaks.</p>
+    <p><b>Assume.</b> The dielectric conducts slightly (Ohm's law), so a leakage current E/ρ flows back out: ε dE/dt = J − E/ρ.</p>
+    <p><b>Result.</b> For a steady J the field rises as E(t) = Jρ (1 − e<sup>−t/τ</sup>), with time constant τ = ερ. It levels off at E = Jρ, which does not depend on ε. A material with a long τ is slow to charge and just as slow to recover.</p>
+    <p><b>Your numbers.</b> <span id="yn3">—</span></p>
+  </details>
+  <p class="note"><b>Mission challenge.</b> Your GEO spacecraft has a cable whose insulation reaches ρ = 10¹⁷ Ω·m when it is cold. Find the thinnest aluminum shield that keeps the May 2024 peak field below 10 % of breakdown. Aluminum costs 2.7 kg per square meter for every millimeter. Would you thicken the whole electronics bay, spot-shield the cable, or change the insulation? Defend your choice with your recorded numbers.</p>
   <button id="btnLog3">Record</button>
 </section>
 
@@ -292,7 +311,7 @@ function vf(env,mat,sun){let lo=-2e5,hi=500;const f=V=>cur(V,env,mat,sun).net;if
 function fmtV(v){const a=Math.abs(v);return a>=1000?(v/1000).toFixed(a>=1e4?1:2)+' kV':a>=10?v.toFixed(0)+' V':v.toFixed(2)+' V';}
 function fmtJ(j){return j>=1e-6?(j*1e6).toPrecision(3)+' µA/m²':j>=1e-9?(j*1e9).toPrecision(3)+' nA/m²':(j*1e12).toPrecision(3)+' pA/m²';}
 Object.keys(MAT).forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;$('selMat').appendChild(o);});$('selMat').value='Kapton';
-function curEnv(){const b=ENV[ENVK];const n=Math.pow(10,+$('sN').value),T=Math.pow(10,+$('sT').value);const s=n/b.n;return Object.assign({},b,{n,T,ni:b.ram?b.ni:b.ni*s,Ti:b.ram?b.Ti:b.Ti*T/b.T});}
+function curEnv(){const b=ENV[ENVK];const ln=+$('sN').value,lT=+$('sT').value;const n=Math.abs(ln-Math.log10(b.n))<0.006?b.n:Math.pow(10,ln),T=Math.abs(lT-Math.log10(b.T))<0.006?b.T:Math.pow(10,lT);const s=n/b.n;return Object.assign({},b,{n,T,ni:b.ram?b.ni:b.ni*s,Ti:b.ram?b.Ti:b.Ti*T/b.T});}
 document.querySelectorAll('#env .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#env .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');ENVK=c.dataset.k;const b=ENV[ENVK];$('sN').value=Math.log10(b.n).toFixed(2);$('sT').value=Math.log10(b.T).toFixed(2);$('cbSun').checked=(ENVK==='sw'||ENVK==='leo');syncControls();drawAll();}));
 function drawIV(){const env=curEnv(),mat=$('selMat').value,sun=$('cbSun').checked;const V0=vf(env,mat,sun);
   const c=$('cvIV');const {g,w,h}=setupCanvas(c);const Vmax=Math.max(10,Math.pow(10,Math.ceil(Math.log10(Math.max(2,-V0*3)))));const xs=[];for(let i=0;i<=200;i++)xs.push(Math.pow(10,-2+i/200*(Math.log10(Vmax)+2)));
@@ -302,7 +321,10 @@ function drawIV(){const env=curEnv(),mat=$('selMat').value,sun=$('cbSun').checke
   comp.forEach(([k,lab,col],j)=>{const ys=C.map(o=>o[k]>0?Math.log10(o[k]):null);if(ys.every(y=>y==null))return;line(g,xs.map(Math.log10),ys,ax.X,ax.Y,col,2.2);g.fillStyle=col;g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillText(lab,ax.m.l+8,ax.m.t+14+15*j);});
   if(V0<0){g.strokeStyle=css('--ink');g.setLineDash([5,4]);g.beginPath();g.moveTo(ax.X(Math.log10(-V0)),ax.m.t);g.lineTo(ax.X(Math.log10(-V0)),h-ax.m.b);g.stroke();g.setLineDash([]);}
   const c0=cur(0,env,mat,sun);$('tVf').textContent=fmtV(V0);$('tJ').textContent=fmtJ(c0.Je0)+' / '+fmtJ(c0.Ji0);$('tD').textContent=c0.d.toFixed(2);
-  const lD=Math.sqrt(EPS0*env.T/(env.n*E));$('tLD').textContent=lD<1?(lD*1000).toPrecision(3)+' mm':lD.toPrecision(3)+' m';return V0;}
+  const lD=Math.sqrt(EPS0*env.T/(env.n*E));$('tLD').textContent=lD<1?(lD*1000).toPrecision(3)+' mm':lD.toPrecision(3)+' m';
+  const rr=c0.Je0/c0.Ji0,est=-env.T*Math.log(rr),back=c0.d+MAT[mat][2],Tt=env.T>=1000?(env.T/1000).toPrecision(3)+' kV':env.T.toPrecision(3)+' V';
+  $('ynE').innerHTML=`J<sub>e0</sub> = ${fmtJ(c0.Je0)} and J<sub>i0</sub> = ${fmtJ(c0.Ji0)}${env.ram?' (ram current)':''}, a ratio of ${rr.toPrecision(3)}. First estimate: V ≈ −${Tt} × ln(${rr.toPrecision(3)}) = ${fmtV(est)}. The full balance gives ${fmtV(V0)}. `+(back>=1?`Secondaries and backscatter return ${(100*back).toFixed(0)} % of the incoming electrons, so this plasma cannot charge this surface negative at all.`:`Secondaries and backscatter cancel ${(100*back).toFixed(0)} % of the incoming electrons${env.ram?'':', and each arriving ion counts '+(1+MAT[mat][4])+' times because of the secondaries it knocks out'}.`)+(sun?` In sunlight, photoemission (${fmtJ(MAT[mat][3])}) is ${(MAT[mat][3]/c0.Je0).toPrecision(2)} times the incoming electron current.`:'');
+  return V0;}
 function sup(s){return s.replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
 $('btnLog0').addEventListener('click',()=>{const env=curEnv();log(`[E] ${ENV[ENVK].lab}, ${$('selMat').value}, ${$('cbSun').checked?'sunlit':'eclipse'}, n=${env.n.toExponential(2)} m^-3, Te=${env.T.toPrecision(3)} eV: Vf = ${$('tVf').textContent}; Je0/Ji0 = ${$('tJ').textContent}; mean SEY ${$('tD').textContent}; Debye length ${$('tLD').textContent}`);});
 // Station 1
@@ -327,7 +349,7 @@ function drawDiff(){const env=curEnv(),mat=$('selMat').value;const Vfr=vf(env,'A
   g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillStyle=css('--amber');g.fillText(`shaded ${mat} blanket`,ax.m.l+8,ax.m.t+14);g.fillStyle=css('--teal');g.fillText('sunlit aluminum frame',ax.m.l+8,ax.m.t+30);
   $('t2f').textContent=fmtV(Vfr);$('t2b').textContent=fmtV(Vbl);$('t2d').textContent=fmtV(Vbl-Vfr);$('t2t').textContent=t500==null?'never (difference < 500 V)':(t500<60?t500.toPrecision(3)+' s':(t500/60).toPrecision(3)+' min');}
 ['sD','sEr'].forEach(id=>$(id).addEventListener('input',drawDiff));
-$('btnLog2').addEventListener('click',()=>log(`[2] ${ENV[ENVK].lab}, n=${Math.pow(10,+$('sN').value).toExponential(2)}, Te=${Math.pow(10,+$('sT').value).toPrecision(3)} eV; ${$('selMat').value} ${$('sD').value} µm, er=${$('sEr').value}: frame ${$('t2f').textContent}, blanket ${$('t2b').textContent}, difference ${$('t2d').textContent}, time to 500 V ${$('t2t').textContent}`));
+$('btnLog2').addEventListener('click',()=>log(`[2] ${ENV[ENVK].lab}, n=${curEnv().n.toExponential(2)}, Te=${curEnv().T.toPrecision(3)} eV; ${$('selMat').value} ${$('sD').value} µm, er=${$('sEr').value}: frame ${$('t2f').textContent}, blanket ${$('t2b').textContent}, difference ${$('t2d').textContent}, time to 500 V ${$('t2t').textContent}`));
 // Station 3: internal charging with GOES-16
 const G=GOES, NT=G.diff.length, t0=new Date(G.t0.replace(' ','T')+'Z').getTime();
 function rangeAl(EMeV){const R=EMeV<=2.5?0.412*Math.pow(EMeV,1.265-0.0954*Math.log(EMeV)):0.530*EMeV-0.106;return R/2.70*10;} // mm of Al
@@ -346,7 +368,7 @@ function drawInt(){const mm=+$('sSh').value,rho=Math.pow(10,+$('sRho').value);co
   g.setLineDash([5,4]);g.strokeStyle='#C8433E';g.beginPath();g.moveTo(ax.m.l,ax.Y(Math.log10(2e7)));g.lineTo(w-ax.m.r,ax.Y(Math.log10(2e7)));g.stroke();g.strokeStyle=css('--amber');g.beginPath();g.moveTo(ax.m.l,ax.Y(Math.log10(0.1)));g.lineTo(w-ax.m.r,ax.Y(Math.log10(0.1)));g.stroke();g.setLineDash([]);
   g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='left';g.fillStyle=css('--amber');g.fillText('current reaching the dielectric (pA/cm²); dashed: 0.1 pA/cm² guideline',ax.m.l+8,ax.m.t+14);g.fillStyle=css('--teal');g.fillText('electric field in the dielectric (V/m)',ax.m.l+8,ax.m.t+30);g.fillStyle='#C8433E';g.fillText('dashed: breakdown ≈ 2 × 10⁷ V/m',ax.m.l+8,ax.m.t+46);
   const daily=[];for(let d=0;d<31;d++){const a=J.slice(d*24,d*24+24).filter(x=>x!=null);if(a.length)daily.push(a.reduce((p,q)=>p+q,0)/a.length);}
-  $('t3e').textContent=(Ec>=1?Ec.toFixed(2)+' MeV':(Ec*1000).toFixed(0)+' keV');$('t3j').textContent=(Math.max(...daily)*1e8).toPrecision(3)+' pA/cm²';$('t3tau').textContent=tau>86400?(tau/86400).toPrecision(3)+' days':(tau/3600).toPrecision(3)+' h';$('t3E').textContent=mx.toExponential(1)+' V/m ('+(100*mx/2e7).toPrecision(2)+' %)';}
+  $('t3e').textContent=(Ec>=1?Ec.toFixed(2)+' MeV':(Ec*1000).toFixed(0)+' keV');$('t3j').textContent=(Math.max(...daily)*1e8).toPrecision(3)+' pA/cm²';$('t3tau').textContent=tau>86400?(tau/86400).toPrecision(3)+' days':(tau/3600).toPrecision(3)+' h';const Jd=Math.max(...daily),Ess=Jd*rho;$('yn3').textContent=`If the largest daily-mean current lasted forever, E = Jρ = ${(Jd*1e8).toPrecision(3)} pA/cm² × ${rho.toExponential(1)} Ω·m = ${Ess.toExponential(1)} V/m (${(100*Ess/2e7).toPrecision(2)} % of breakdown), reached after a few τ = ${$('t3tau').textContent}. The time-stepped peak for this month is ${mx.toExponential(1)} V/m. It differs because the current changes from hour to hour and the field lags behind it by about τ.`;$('t3E').textContent=mx.toExponential(1)+' V/m ('+(mx>=2e6?(100*mx/2e7).toFixed(0):(100*mx/2e7).toPrecision(2))+' %)';}
 ['sSh','sRho'].forEach(id=>$(id).addEventListener('input',drawInt));
 $('btnLog3').addEventListener('click',()=>log(`[3] shielding ${$('sSh').value} mm Al (electrons > ${$('t3e').textContent}), rho = 10^${$('sRho').value} ohm m: peak daily-mean current ${$('t3j').textContent}, time constant ${$('t3tau').textContent}, peak field ${$('t3E').textContent}`));
 function drawAll(){drawIV();drawDiff();}

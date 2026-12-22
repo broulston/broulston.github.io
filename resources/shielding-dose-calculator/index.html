@@ -106,6 +106,11 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
 <section class="panel" id="explorer">
   <h2>Explorer: dose behind a shield</h2>
   <p class="sub">Choose an orbit, a shield material and a mission length. The curve is the dose in silicon at the centre of a solid sphere of shielding (a standard, conservative geometry), from the trapped radiation belts, plus an optional solar particle event.</p>
+  <div class="predict" data-answer="c" data-why="By about 2 g/cm² the belt electrons are stopped. What is left is bremsstrahlung: the X-rays the electrons make as they stop in the shield. X-rays are absorbed slowly, so the 5-year dose only falls from 1.12 krad at 3 g/cm² to 0.33 krad at 10 g/cm². Past the knee, more aluminum buys very little, and a harder part or a thin high-Z layer does more than extra wall.">
+    <div class="q">At GEO, going from 1 to 3 g/cm² of aluminum cuts the 5-year dose about 100 times (114 krad to 1.1 krad). Going on from 3 to 10 g/cm² cuts it by about</div>
+    <div class="opts"><span class="opt" data-k="a">100× again</span><span class="opt" data-k="b">1000×</span><span class="opt" data-k="c">3×</span><span class="opt" data-k="d">nothing at all</span></div>
+    <div class="fb"></div>
+  </div>
   <div class="chips" id="orb"></div>
   <div class="row"><label>Shield <select id="selMat"></select></label><label>Add a solar event <select id="selSEP"><option value="">none</option></select></label></div>
   <div class="controls">
@@ -119,6 +124,20 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Trapped electrons / bremsstrahlung / protons</div><div class="v" id="t0c" style="font-size:16px">—</div></div>
     <div class="tile"><div class="k">Solar event (one)</div><div class="v" id="t0s">—</div></div>
   </div>
+  <details class="math"><summary>Leaving Earth orbit: Mars, the asteroids, Jupiter</summary>
+    <p>Choose <b>Deep space</b> and add a solar event. There are no belts, so the total dose is one or more solar events plus a slow drip of cosmic rays. Compare how each one responds to more shielding.</p>
+    <p><b>What is included:</b> cosmic-ray ions from hydrogen to nickel at solar minimum (the worst case for cosmic rays), slowed in the shield. The secondary particles they make are left out. The solar events are the ones measured near Earth.</p>
+    <p><b>Scaling to another distance d (in AU):</b> a first estimate for a solar event is <span class="eq">fluence ∝ 1/d²</span>, because the particles spread out as they leave the Sun. At Mars (1.52 AU) that is 0.43 of the value here. Single events can be far from this average. The European space-environment standard (ECSS-E-ST-10-04C) scales as 1/d² inside 1 AU but keeps the full 1 AU value beyond it, to be safe.</p>
+    <p><b>What is not covered:</b> Jupiter's radiation belts. They are far more intense than Earth's, and a mission there needs a Jupiter belt model, not a scaled Earth orbit.</p>
+    <p class="note">For Earth orbits this page leaves cosmic-ray dose out. In deep space this model gives about 15 rad per year behind a thin shield (the Curiosity rover's detector measured about 12 rad per year in silicon on the way to Mars in 2011 and 2012, when the Sun was more active), which matters for total dose only behind very thick shields. Cosmic rays matter far more for single-event upsets (Station 3) and for crews.</p>
+  </details>
+  <details class="math"><summary>Where this curve comes from</summary>
+    <p><b>Start:</b> dose is energy deposited per mass. A fluence Φ (particles per cm²) of particles with mass stopping power S (MeV cm²/g) deposits <span class="eq">D = Φ × S</span> MeV per gram, and 1 MeV/g = 1.602×10⁻⁸ rad.</p>
+    <p><b>Through the shield:</b> a proton that enters with energy E loses range. It comes out with the energy E<sub>res</sub> whose range is <span class="eq">R(E<sub>res</sub>) = R(E) − t</span>. If R(E) is less than t it never arrives.</p>
+    <p><b>Sum over the spectrum:</b> the environment models give the integral fluence F(&gt;E). Its slope f = −dF/dE is the number of particles per MeV, so <span class="eq">D(t) = 1.602×10⁻⁸ rad × ∫ f(E) S<sub>Si</sub>(E<sub>res</sub>) dE</span>.</p>
+    <p><b>Assumed:</b> straight paths, the shield as a solid sphere around the part, protons lost to nuclear collisions but no secondary particles. Electrons are stopped at their practical range, and a small share of their energy goes on as bremsstrahlung X-rays. You can redo the proton part of this sum yourself in a short script from a spectrum file and the NIST range table.</p>
+    <div class="yours" id="y0"></div>
+  </details>
   <button id="btnLog0">Record</button>
 </section>
 
@@ -141,6 +160,13 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Stopping power at entry</div><div class="v" id="t1s" style="font-size:18px">—</div></div>
     <div class="tile"><div class="k">Peak / entrance dose</div><div class="v" id="t1p">—</div></div>
   </div>
+  <details class="math"><summary>Where this comes from: the Bethe formula, with your numbers</summary>
+    <p><b>Start:</b> a fast proton loses energy in many small collisions with the electrons of the material. Add up the energy given to every electron along the path, from the gentlest collisions (set by the mean excitation energy I) to the hardest head-on kick (T<sub>max</sub>).</p>
+    <p><b>Result:</b> <span class="eq">S = K z² (Z/A) / β² × [ ½ ln(2m<sub>e</sub>c² β²γ² T<sub>max</sub> / I²) − β² ]</span> with K = 0.3071 MeV cm²/g and z = 1 for a proton.</p>
+    <p><b>Read it:</b> 1/β² means slow particles lose energy fastest, which makes the Bragg peak. Z/A is electrons per gram, which is why hydrogen-rich polyethylene wins per gram. Everything else sits inside a logarithm.</p>
+    <p><b>Left out:</b> shell corrections (matter below about 10 MeV and in heavy elements) and the density effect (above about 1 GeV). Try 10 MeV in tungsten to see the formula drift from the table.</p>
+    <div class="yours" id="y1"></div>
+  </details>
   <button id="btnLog1">Record</button>
 </section>
 
@@ -163,12 +189,17 @@ footer{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid va
     <div class="tile"><div class="k">Aluminum needed</div><div class="v" id="t2t" style="font-size:18px">—</div></div>
     <div class="tile"><div class="k">Wall mass of the box</div><div class="v" id="t2m">—</div></div>
   </div>
+  <details class="math"><summary>Mission challenge: thicker walls or a harder part?</summary>
+    <p>Set GEO and 10 years. Your part fails at 30 krad(Si) and sits in a 10 cm box with RDM = 2. Record the wall mass. A radiation-hardened version of the same part survives 100 krad but costs far more.</p>
+    <p>1. How much wall mass does the hard part save in GEO? Repeat in GTO. 2. Now keep the cheap part and shield only a 5 cm box around it. 3. Which of the three would you fly, and why? Defend it with your numbers, and say what happens to your answer if the environment model is wrong by a factor of 2.</p>
+    <p class="note">A real answer: the Juno spacecraft at Jupiter keeps its main electronics in a titanium vault with walls about 1 cm thick (about 4.5 g/cm²). The vault has a mass of about 200 kg. Titanium was chosen partly because lead is too soft to survive the vibrations of launch.</p>
+  </details>
   <button id="btnLog2">Record</button>
 </section>
 
 <section class="panel" id="s3">
   <h2><span class="station-num">3</span>Single-event upsets: real test data → an upset rate</h2>
-  <p class="sub">Points: heavy-ion test of a 1 Gbit DDR2 memory (NASA Goddard). Fit a Weibull curve σ(L) by hand, then fold it with the cosmic-ray LET spectrum at GEO (no geomagnetic shielding) to get the upset rate.</p>
+  <p class="sub">Points: heavy-ion test of a 1 Gbit DDR2 memory by NASA Goddard (ISSI IS46DR16640B; Wilcox et al. 2022, NASA/TM-20220000613). Fit a Weibull curve σ(L) by hand, then fold it with the cosmic-ray LET spectrum at GEO (no geomagnetic shielding) to get the upset rate.</p>
   <div class="predict" data-answer="b" data-why="Cosmic rays are modulated by the solar wind: the flux of heavy ions at a few hundred MeV per nucleon is 2–3 times higher at solar minimum, so GCR upset rates peak at solar minimum. Shielding hardly helps because GCR ions are so energetic.">
     <div class="q">Move the modulation potential from 400 MV (solar minimum) to 800 MV (solar maximum). The upset rate:</div>
     <div class="opts"><span class="opt" data-k="a">increases about 3×</span><span class="opt" data-k="b">decreases about 3×</span><span class="opt" data-k="c">doesn't change</span><span class="opt" data-k="d">drops to zero</span></div>
@@ -253,7 +284,12 @@ function doseProtons(E,f,t,sh,tg,nuc=true){const lE=E.map(Math.log),lf=f.map(v=>
 function doseElectrons(E,f,t,sh,tg){const De=trapz(E.map((e,i)=>{const res=R_kp(e)-t;if(res<=0)return 0;const Er=E_from_Rkp(res);return Er>1e-3?f[i]*S_e(tg,Math.max(Er,1e-2)):0;}),E)*MEVG_GY;
   const Db=0.5*trapz(E.map((e,i)=>{const Eg=Math.max(e/3,0.01);return f[i]*e*Y_e(sh,e)*MU(tg,Eg,true)*Math.exp(-MU(sh,Eg)*t);}),E)*MEVG_GY;return [De,Db];}
 const YR=3.156e7;
-function orbitDose(name,t,sh,years){const o=DD.trap.orbits[name];const EE=DD.trap.EE,EP=DD.trap.EP;
+// Cosmic-ray energy (MeV/n) outside the shield for an ion that leaves it with tr. The range tables stop at 10 GeV/n; above 9 GeV/n the shield loss is small next to the energy, so take T0 = tr.
+function gcrT0(sh,tr,Z,A,t){return tr>=9e3?tr:E_from_R(sh,(R_p(sh,tr)*A/(Z*Z)+t)*Z*Z/A);}
+// cosmic-ray dose in silicon (rad per year): primary ions H to Ni slowed in the shield, secondaries not included
+function gcrDose(phi,t,sh){const Tr=logspace(0,5,300);let tot=0;for(const ion in DD.gcr){const [Z,A]=DD.gcr[ion],att=Math.exp(-t/DD.mat[sh].lam[ion]);
+  tot+=trapz(Tr.map(tr=>{const T0=gcrT0(sh,tr,Z,A,t);return gcrJ(phi,ion,T0)*S_p(sh,T0)/S_p(sh,tr)*S_p('Si',tr)*Z*Z*4*Math.PI*att;}),Tr);}return tot*YR*MEVG_GY*100;}
+function orbitDose(name,t,sh,years){if(name===DEEP){const c=gcrDose(400,t,sh)*years;return {e:0,b:0,p:0,c,tot:c};}const o=DD.trap.orbits[name];const EE=DD.trap.EE,EP=DD.trap.EP;
   const EF=logspace(Math.log10(EE[0]),Math.log10(EE[EE.length-1]),300);const lEE=EE.map(Math.log),lFe=o.e.map(v=>Math.log(Math.max(v,1e-30)));const Fe=EF.map(e=>Math.exp(interp(Math.log(e),lEE,lFe)));const fe=diffFromInt(EF,Fe).map(v=>v*YR*years),fp=diffFromInt(EP,o.p.map(v=>Math.max(v,1e-30))).map(v=>v*YR*years);
   const [De,Db]=doseElectrons(EF,fe,t,sh,'Si');const Dp=doseProtons(EP,fp,t,sh,'Si');return {e:De*100,b:Db*100,p:Dp*100,tot:(De+Db+Dp)*100};}
 function sepSpectrum(name){const EF=logspace(0,3,200);const Fi=intInterp(DD.sepE,DD.sep[name],EF);return [EF,diffFromInt(EF,Fi)];}
@@ -264,8 +300,8 @@ function gcrJ(phi,ion,T){const [Z,A,ab]=DD.gcr[ion];const P=phi*Z/A,m=938.272;re
 function zeff(Z,T){const g=1+T/931.494,b=Math.sqrt(1-1/(g*g));return Z*(1-Math.exp(-125*b*Math.pow(Z,-2/3)));}
 function letSpectrum(phi,t,sh,L){const Tr=logspace(-1,5,900);const F=new Array(L.length).fill(0);
   for(const ion in DD.gcr){const [Z,A]=DD.gcr[ion];const att=Math.exp(-t/DD.mat[sh].lam[ion]);
-    const ph=[],LET=[];for(const tr of Tr){const T0=E_from_R(sh,(R_p(sh,tr)*A/(Z*Z)+t)*Z*Z/A);const ok=T0<1e5;
-      ph.push(ok?gcrJ(phi,ion,Math.min(T0,1e5))*S_p(sh,Math.min(T0,1e5))/S_p(sh,tr)*4*Math.PI*86400*att:0);LET.push(S_p('Si',tr)*Math.pow(zeff(Z,tr),2)/1000);}
+    const ph=[],LET=[];for(const tr of Tr){const T0=gcrT0(sh,tr,Z,A,t);
+      ph.push(gcrJ(phi,ion,T0)*S_p(sh,T0)/S_p(sh,tr)*4*Math.PI*86400*att);LET.push(S_p('Si',tr)*Math.pow(zeff(Z,tr),2)/1000);}
     for(let i=0;i<L.length;i++)F[i]+=trapz(ph.map((p,k)=>LET[k]>L[i]?p:0),Tr);}
   return F;}
 function weibull(L,L0,W,s,sig){return L>L0?sig*(1-Math.exp(-Math.pow((L-L0)/W,s))):0;}
@@ -362,7 +398,7 @@ function syncControls(){ document.querySelectorAll('input[type=range]').forEach(
 // Shielding & Dose Calculator
 const $=id=>document.getElementById(id);
 const LOG=[]; function log(s){LOG.push(s);$('summary').textContent=LOG.join('\n');}
-const ORBS=Object.keys(DD.trap.orbits); let ORB=ORBS[3];
+const DEEP='Deep space (1 AU, no belts)';const ORBS=Object.keys(DD.trap.orbits).concat(DEEP); let ORB=ORBS[3];
 const SHORT=n=>n.split(' (')[0];
 const MATS=['Al','PE','H2O','W','Pb'];
 const COL={e:'#C99700',b:'#5E50D6',p:'#1E9E7A',s:'#C8433E',tot:'#1E2B28'};
@@ -374,7 +410,7 @@ function fmtPow(v){if(Math.abs(v-Math.round(v))>1e-6)return '';const n=Math.roun
 function sup(n){return String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
 // ---------- Explorer
 ORBS.forEach(n=>{const c=document.createElement('span');c.className='chip'+(n===ORB?' on':'');c.textContent=n;c.dataset.k=n;$('orb').appendChild(c);});
-$('orb').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;ORB=c.dataset.k;[...$('orb').children].forEach(x=>x.classList.toggle('on',x===c));drawDD();drawD2();});
+$('orb').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;ORB=c.dataset.k;[...$('orb').children].forEach(x=>x.classList.toggle('on',x===c));if(ORB===DEEP&&!$('selSEP').value)$('selSEP').value='Oct 1989';drawDD();drawD2();});
 MATS.forEach(m=>{for(const s of ['selMat','selMat4']){const o=document.createElement('option');o.value=m;o.textContent=DD.mat[m].name;$(s).appendChild(o);}});
 Object.keys(DD.sep).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n+' (GOES)';$('selSEP').appendChild(o);});
 const TG=[];for(let i=0;i<=36;i++)TG.push(Math.pow(10,-1.3+2.6*i/36));
@@ -386,14 +422,21 @@ function drawDD(){const m=$('selMat').value,yrs=+$('sYr').value,t=Math.pow(10,+$
   const {g,w,h}=setupCanvas($('cvDD'));const ax=logAxes(g,w,h,{x0:-1.3,x1:1.3,y0:-1,y1:9,xl:'shield thickness (g/cm²)',yl:'mission dose in silicon (rad)'});
   const lx=TG.map(Math.log10),L=a=>a.map(v=>v>0?Math.log10(v):null);
   line(g,lx,L(C.map(c=>c.e)),ax.X,ax.Y,COL.e,1.5);line(g,lx,L(C.map(c=>c.b)),ax.X,ax.Y,COL.b,1.5);line(g,lx,L(C.map(c=>c.p)),ax.X,ax.Y,COL.p,1.5);
+  if(ORB===DEEP)line(g,lx,L(C.map(c=>c.c)),ax.X,ax.Y,COL.p,1.5);
   if(S)line(g,lx,L(S),ax.X,ax.Y,COL.s,2);
   line(g,lx,L(C.map((c,i)=>c.tot+(S?S[i]:0))),ax.X,ax.Y,COL.tot,2.8);
   g.strokeStyle=css('--muted');g.setLineDash([4,4]);g.beginPath();g.moveTo(ax.X(Math.log10(t)),ax.m.t);g.lineTo(ax.X(Math.log10(t)),h-ax.m.b);g.stroke();g.setLineDash([]);
   g.font='12px "Atkinson Hyperlegible",sans-serif';g.textAlign='right';let y=ax.m.t+14;
-  [['total',COL.tot],['trapped electrons',COL.e],['bremsstrahlung',COL.b],['trapped protons',COL.p]].concat(S?[['solar event',COL.s]]:[]).forEach(([s,c])=>{g.fillStyle=c;g.fillText(s,w-ax.m.r-6,y);y+=15;});
+  [['total',COL.tot]].concat(ORB===DEEP?[['cosmic rays',COL.p]]:[['trapped electrons',COL.e],['bremsstrahlung',COL.b],['trapped protons',COL.p]]).concat(S?[['solar event',COL.s]]:[]).forEach(([s,c])=>{g.fillStyle=c;g.fillText(s,w-ax.m.r-6,y);y+=15;});
   const d=orbitDose(ORB,t,m,yrs),sd=sep?sepDose(sep,t,m):0;
-  $('t0t').textContent=thick(t,m);$('t0d').textContent=fmtD(d.tot+sd);$('t0c').textContent=fmtD(d.e)+' / '+fmtD(d.b)+' / '+fmtD(d.p);$('t0s').textContent=sep?fmtD(sd):'—';}
-['sYr','sT'].forEach(id=>$(id).addEventListener('input',drawDD));['selMat','selSEP'].forEach(id=>$(id).addEventListener('change',drawDD));
+  $('t0t').textContent=thick(t,m);$('t0d').textContent=fmtD(d.tot+sd);$('t0c').textContent=ORB===DEEP?'no belts; cosmic rays '+fmtD(d.c):fmtD(d.e)+' / '+fmtD(d.b)+' / '+fmtD(d.p);$('t0s').textContent=sep?fmtD(sd):'—';yours0(t,m,d);}
+function yours0(t,m,d){const Ep=E_from_R(m,t),Ee=E_from_Rkp(t),top=DD.trap.EE[DD.trap.EE.length-1],pc=x=>d.tot>0?(100*x/d.tot).toFixed(x/d.tot<0.1?1:0)+'%':'0%';
+  $('y0').textContent='Your shield: '+thick(t,m)+'\n'
+   +'Protons need more than '+Ep.toPrecision(3)+' MeV to get through (that is the energy whose range equals the shield).\n'
+   +(Ee<=top?'Electrons need more than about '+Ee.toPrecision(2)+' MeV.':'Electrons would need about '+Ee.toPrecision(2)+' MeV. The belt model has none above '+top+' MeV, so none get through.')+'\n'
+   +(ORB===DEEP?'No trapped dose here. Cosmic rays give '+fmtD(d.c)+' over the mission.':'Trapped dose here: '+pc(d.e)+' electrons, '+pc(d.b)+' bremsstrahlung, '+pc(d.p)+' protons.')+'\n'
+   +'Scale check: 10⁹ protons/cm² reaching the part at 100 MeV give 10⁹ × '+S_p('Si',100).toFixed(2)+' × 1.602×10⁻⁸ = '+(1e9*S_p('Si',100)*1.602e-8).toFixed(0)+' rad(Si).';}
+['sYr','sT'].forEach(id=>$(id).addEventListener('input',drawDD));['selMat','selSEP'].forEach(id=>$(id).addEventListener('change',drawDD));$('selSEP').addEventListener('change',()=>drawD2());
 $('btnLog0').addEventListener('click',()=>log(`[E] ${SHORT(ORB)}, ${$('sYr').value} yr, ${$('t0t').textContent}: total ${$('t0d').textContent} (e/brems/p ${$('t0c').textContent})${$('selSEP').value?'; + one '+$('selSEP').value+' event: '+$('t0s').textContent:''}`));
 // ---------- Station 1
 let BM='Al';
@@ -405,13 +448,24 @@ function drawB(){const E0=+$('sE').value;const b=bragg(E0,BM);const others=['Al'
   others.forEach(([m,o])=>{const e=o.D[Math.min(5,o.D.length-1)];line(g,o.z,o.D.map(v=>v/e),ax.X,ax.Y,css('--grid')==''?'#ccc':'#B8C0BE',1.2);g.fillStyle='#8A9592';g.font='11px sans-serif';g.textAlign='center';g.fillText(DD.mat[m].name,ax.X(o.R0),ax.Y(0.3));});
   line(g,b.z,b.D.map(v=>v/ent),ax.X,ax.Y,css('--amber'),2.6);
   const ip=b.D.indexOf(mx);$('t1r').textContent=b.R0.toPrecision(3)+' g/cm²';const cm=b.R0/DD.mat[BM].rho;$('t1c').textContent=cm>=1?cm.toPrecision(3)+' cm':(cm*10).toPrecision(3)+' mm';
-  $('t1s').textContent=S_p(BM,E0).toPrecision(3)+' MeV cm²/g';$('t1p').textContent=(mx/ent).toFixed(1)+' at '+b.z[ip].toPrecision(3)+' g/cm²';}
+  $('t1s').textContent=S_p(BM,E0).toPrecision(3)+' MeV cm²/g';$('t1p').textContent=(mx/ent).toFixed(1)+' at '+b.z[ip].toPrecision(3)+' g/cm²';yours1(E0);}
+const BETHE={Al:[0.4818,166],PE:[0.5703,57.4],H2O:[0.5551,75.0],W:[0.4025,727],Pb:[0.3958,823]};
+function yours1(E){const [ZA,IeV]=BETHE[BM],M=938.272,me=0.510999,g=1+E/M,b2=1-1/(g*g),Tm=2*me*b2*g*g/(1+2*g*me/M+(me/M)*(me/M)),I=IeV*1e-6;
+  const br=0.5*Math.log(2*me*b2*g*g*Tm/(I*I))-b2,pre=0.307075*ZA/b2,S=pre*br,N=S_p(BM,E),df=(S/N-1)*100;
+  $('y1').textContent=E+' MeV protons in '+DD.mat[BM].name.toLowerCase()+' (Z/A = '+ZA+', I = '+IeV+' eV)\n'
+   +'γ = 1 + '+E+'/938.3 = '+g.toFixed(4)+'    β² = 1 − 1/γ² = '+b2.toFixed(4)+'\n'
+   +'T_max = '+Tm.toPrecision(3)+' MeV (hardest kick to one electron)\n'
+   +'bracket = ½ ln(2 m_e c² β²γ² T_max / I²) − β² = '+br.toFixed(2)+'\n'
+   +'prefactor = 0.3071 × '+ZA+' / '+b2.toFixed(4)+' = '+pre.toPrecision(3)+' MeV cm²/g\n'
+   +'S = '+pre.toPrecision(3)+' × '+br.toFixed(2)+' = '+S.toPrecision(3)+' MeV cm²/g    NIST table: '+N.toPrecision(3)+' ('+(df>=0?'+':'−')+Math.abs(df).toFixed(1)+'%)\n'
+   +'In length units: S × ρ = '+(S*DD.mat[BM].rho).toPrecision(3)+' MeV/cm';}
 $('sE').addEventListener('input',drawB);
 $('btnLog1').addEventListener('click',()=>log(`[1] ${$('sE').value} MeV protons in ${DD.mat[BM].name}: range ${$('t1r').textContent} (${$('t1c').textContent}), S(entry) ${$('t1s').textContent}, peak/entrance ${$('t1p').textContent}`));
 // ---------- Station 2
-function solveT(orb,yrs,allowed){let lo=Math.log10(0.02),hi=Math.log10(50);const f=l=>orbitDose(orb,Math.pow(10,l),'Al',yrs).tot-allowed;if(f(lo)<0)return 0.02;if(f(hi)>0)return null;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m;}return Math.pow(10,(lo+hi)/2);}
+function deepSep(){return ORB===DEEP?$('selSEP').value:'';}
+function solveT(orb,yrs,allowed){let lo=Math.log10(0.02),hi=Math.log10(50);const ev=deepSep();const f=l=>orbitDose(orb,Math.pow(10,l),'Al',yrs).tot+(ev?sepDose(ev,Math.pow(10,l),'Al'):0)-allowed;if(f(lo)<0)return 0.02;if(f(hi)>0)return null;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m;}return Math.pow(10,(lo+hi)/2);}
 function drawD2(){const yrs=+$('sYr').value,tol=+$('sTol').value*1000,rdm=+$('sRDM').value,a=+$('sBox').value;const allowed=tol/rdm;const t=solveT(ORB,yrs,allowed);
-  const C=curve(ORB,'Al',yrs);const {g,w,h}=setupCanvas($('cvD2'));const ax=logAxes(g,w,h,{x0:-1.3,x1:1.3,y0:-1,y1:9,xl:'aluminum (g/cm²)',yl:'mission dose (rad)'});
+  const ev2=deepSep();let C=curve(ORB,'Al',yrs);if(ev2){const s2=sepCurve(ev2,'Al');C=C.map((c,i)=>({tot:c.tot+s2[i]}));}const {g,w,h}=setupCanvas($('cvD2'));const ax=logAxes(g,w,h,{x0:-1.3,x1:1.3,y0:-1,y1:9,xl:'aluminum (g/cm²)',yl:'mission dose (rad)'});
   line(g,TG.map(Math.log10),C.map(c=>c.tot>0?Math.log10(c.tot):null),ax.X,ax.Y,css('--ink'),2.4);
   g.strokeStyle='#C8433E';g.setLineDash([5,4]);g.beginPath();g.moveTo(ax.m.l,ax.Y(Math.log10(allowed)));g.lineTo(w-ax.m.r,ax.Y(Math.log10(allowed)));g.stroke();g.setLineDash([]);
   g.fillStyle='#C8433E';g.font='12px sans-serif';g.textAlign='left';g.fillText('allowed = failure dose / RDM',ax.m.l+6,ax.Y(Math.log10(allowed))-6);
@@ -419,7 +473,7 @@ function drawD2(){const yrs=+$('sYr').value,tol=+$('sTol').value*1000,rdm=+$('sR
   $('t2a').textContent=fmtD(allowed);$('t2t').textContent=t==null?'> 50 g/cm²':(t<=0.02?'< 0.02 g/cm²':thick(t,'Al'));
   $('t2m').textContent=t==null?'—':(6*a*a*Math.max(t,0.02)/1000).toPrecision(3)+' kg';}
 ['sTol','sRDM','sBox','sYr'].forEach(id=>$(id).addEventListener('input',drawD2));
-$('btnLog2').addEventListener('click',()=>log(`[2] ${SHORT(ORB)}, ${$('sYr').value} yr, part fails at ${$('sTol').value} krad, RDM ${$('sRDM').value}: allowed ${$('t2a').textContent}, needs ${$('t2t').textContent}; ${$('sBox').value} cm box walls ${$('t2m').textContent}`));
+$('btnLog2').addEventListener('click',()=>log(`[2] ${SHORT(ORB)}${deepSep()?' + '+deepSep()+' event':''}, ${$('sYr').value} yr, part fails at ${$('sTol').value} krad, RDM ${$('sRDM').value}: allowed ${$('t2a').textContent}, needs ${$('t2t').textContent}; ${$('sBox').value} cm box walls ${$('t2m').textContent}`));
 // ---------- Station 3
 const LG3=logspace(-3,2,300);let LSPEC=null,LKEY='';
 function getL(){const k=$('sPhi').value+'|'+$('sSh').value;if(k!==LKEY){LSPEC=letSpectrum(+$('sPhi').value,+$('sSh').value,'Al',LG3);LKEY=k;}return LSPEC;}
